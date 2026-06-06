@@ -34,7 +34,7 @@ This project is designed so that a motivated student anywhere could pick it up a
 
 ## Quick start
 
-You need [Python 3.12+](https://python.org) and [uv](https://docs.astral.sh/uv/).
+You need [Python 3.13+](https://python.org) and [uv](https://docs.astral.sh/uv/).
 
 ```bash
 git clone <repo-url>
@@ -43,7 +43,7 @@ uv sync
 uv run jupyter lab
 ```
 
-Jupyter will open in your browser. Start with `notebooks/00_welcome.ipynb`.
+Jupyter will open in your browser. **Open `notebooks/00_welcome.ipynb` first** — it explains how to use the series, walks you through Jupyter basics, and gives you a first taste of what's ahead before you dive into the lessons.
 
 ---
 
