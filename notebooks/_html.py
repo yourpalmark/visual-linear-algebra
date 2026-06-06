@@ -33,15 +33,16 @@ def esc(code: str) -> str:
     """
     HTML-escape code content for safe use inside <pre> blocks.
 
-    Jupyter's markdown renderer processes content inside <pre> tags, which
-    causes two problems:
-      - # at the start of a line becomes an H1 heading
-      - < and > are interpreted as HTML tags
-    This function prevents both.
+    Jupyter's markdown renderer processes content inside <pre> tags, causing:
+      - # at the start of a line → rendered as an H1 heading (giant text)
+      - < and >                  → interpreted as HTML tags (breaks rendering)
+      - ** around text           → rendered as bold (e.g. x**2 becomes x2)
+    This function prevents all three.
     """
     code = code.replace('&', '&amp;')
     code = code.replace('<', '&lt;')
     code = code.replace('>', '&gt;')
+    code = code.replace('*', '&#42;')
     code = re.sub(r'^#', '&#35;', code, flags=re.MULTILINE)
     return code
 

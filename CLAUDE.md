@@ -115,7 +115,8 @@ correct ones.
 - `esc()` is not optional. Jupyter's markdown renderer processes content inside `<pre>` tags:
   - `#` at the start of a line → rendered as an H1 heading (giant text)
   - `<` and `>` → interpreted as HTML tags (breaks rendering)
-  `esc()` prevents both by HTML-encoding these characters.
+  - `**text**` → rendered as bold (e.g. `x**2` becomes `x2`)
+  `esc()` prevents all three by HTML-encoding `&`, `<`, `>`, `*`, and leading `#`.
 
 **Interactive widgets — output above, controls below:**
 - Always `display(output, controls)` — never `display(controls, output)`.
@@ -145,8 +146,15 @@ correct ones.
 
 The code must also be modern. This is separate from being well-written — both matter.
 
-**Python version:** Target the current stable release. As of this writing: **Python 3.14**.
-Update `pyproject.toml` and `.python-version` when a new stable ships.
+**Python version:** Target the latest stable release that the Jupyter ecosystem supports.
+As of this writing: **Python 3.13**. Python 3.14 exists but ipykernel/ZMQ haven't fully
+adapted to its stricter asyncio enforcement, causing noisy "Task was destroyed" warnings
+on every kernel shutdown. Update `pyproject.toml` and `.python-version` when the
+ecosystem catches up.
+
+**Forward references:** Use `from __future__ import annotations` in library files to
+enable lazy annotation evaluation (PEP 563). This is required on 3.13 for self-referencing
+type hints like `def __add__(self, other: Vector) -> Vector`.
 
 **Type hints — always, and always modern:**
 - All function signatures must have full type annotations (parameters and return types)
