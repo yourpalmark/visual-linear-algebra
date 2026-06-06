@@ -146,15 +146,16 @@ correct ones.
 
 The code must also be modern. This is separate from being well-written — both matter.
 
-**Python version:** Target the latest stable release that the Jupyter ecosystem supports.
-As of this writing: **Python 3.13**. Python 3.14 exists but ipykernel/ZMQ haven't fully
-adapted to its stricter asyncio enforcement, causing noisy "Task was destroyed" warnings
-on every kernel shutdown. Update `pyproject.toml` and `.python-version` when the
-ecosystem catches up.
+**Python version:** Target the current stable release. As of this writing: **Python 3.14**.
+Update `pyproject.toml` and `.python-version` when a new stable ships.
 
-**Forward references:** Use `from __future__ import annotations` in library files to
-enable lazy annotation evaluation (PEP 563). This is required on 3.13 for self-referencing
-type hints like `def __add__(self, other: Vector) -> Vector`.
+**Forward references:** `from __future__ import annotations` is included in library files
+for PEP 563 lazy evaluation. On 3.14 this is redundant (PEP 649 makes it the default),
+but it keeps the code compatible with 3.13 and does no harm.
+
+**Known environment note:** Python 3.14 + ipykernel occasionally emits "Task was destroyed
+but it is pending" warnings on kernel shutdown (page refresh). These are cosmetic — the
+notebook works correctly. Always run all cells after a kernel restart.
 
 **Type hints — always, and always modern:**
 - All function signatures must have full type annotations (parameters and return types)
