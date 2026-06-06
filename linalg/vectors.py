@@ -9,7 +9,10 @@ Scale one and it blows harder or softer, but always in the same direction.
 import numpy as np
 import matplotlib.pyplot as plt
 import matplotlib.patches as mpatches
+from numpy.typing import NDArray
 from . import style
+
+ORIGIN: tuple[float, float] = (0.0, 0.0)
 
 
 class Vector:
@@ -27,32 +30,34 @@ class Vector:
     v.show(u)                 # draw both vectors together
     """
 
-    def __init__(self, x: float, y: float):
+    _data: NDArray[np.float64]
+
+    def __init__(self, x: float, y: float) -> None:
         self.x = float(x)
         self.y = float(y)
-        self._data = np.array([self.x, self.y])
+        self._data = np.array([self.x, self.y], dtype=np.float64)
 
     # ── Arithmetic ──────────────────────────────────────────────────────────
 
-    def __add__(self, other: "Vector") -> "Vector":
+    def __add__(self, other: Vector) -> Vector:
         return Vector(self.x + other.x, self.y + other.y)
 
-    def __sub__(self, other: "Vector") -> "Vector":
+    def __sub__(self, other: Vector) -> Vector:
         return Vector(self.x - other.x, self.y - other.y)
 
-    def __mul__(self, scalar: float) -> "Vector":
+    def __mul__(self, scalar: float) -> Vector:
         return Vector(self.x * scalar, self.y * scalar)
 
-    def __rmul__(self, scalar: float) -> "Vector":
+    def __rmul__(self, scalar: float) -> Vector:
         return self.__mul__(scalar)
 
-    def __neg__(self) -> "Vector":
+    def __neg__(self) -> Vector:
         return Vector(-self.x, -self.y)
 
     def __eq__(self, other: object) -> bool:
         if not isinstance(other, Vector):
             return NotImplemented
-        return np.isclose(self.x, other.x) and np.isclose(self.y, other.y)
+        return bool(np.isclose(self.x, other.x) and np.isclose(self.y, other.y))
 
     def __repr__(self) -> str:
         return f"Vector({self.x}, {self.y})"
@@ -66,7 +71,7 @@ class Vector:
         """
         return float(np.linalg.norm(self._data))
 
-    def normalize(self) -> "Vector":
+    def normalize(self) -> Vector:
         """
         Shrink (or stretch) the vector to exactly length 1.
         Same direction, pure direction — no strength left, just intent.
@@ -77,7 +82,7 @@ class Vector:
             raise ValueError("Can't normalize the zero vector — it points nowhere.")
         return Vector(self.x / mag, self.y / mag)
 
-    def dot(self, other: "Vector") -> float:
+    def dot(self, other: Vector) -> float:
         """
         The dot product — a single number that measures alignment.
 
@@ -90,28 +95,28 @@ class Vector:
         """
         return float(np.dot(self._data, other._data))
 
-    def angle_to(self, other: "Vector") -> float:
+    def angle_to(self, other: Vector) -> float:
         """
         The angle between two vectors, in degrees.
         Uses the dot product relationship: cos(θ) = (a·b) / (|a||b|)
         """
         cos_theta = self.dot(other) / (self.magnitude() * other.magnitude())
-        cos_theta = np.clip(cos_theta, -1.0, 1.0)
+        cos_theta = float(np.clip(cos_theta, -1.0, 1.0))
         return float(np.degrees(np.arccos(cos_theta)))
 
     def angle(self) -> float:
         """Angle this vector makes with the positive x-axis, in degrees."""
         return float(np.degrees(np.arctan2(self.y, self.x)))
 
-    def scale(self, scalar: float) -> "Vector":
+    def scale(self, scalar: float) -> Vector:
         """Same as multiplication — stretch or shrink. Alias for clarity."""
         return self * scalar
 
-    def project_onto(self, other: "Vector") -> "Vector":
+    def project_onto(self, other: Vector) -> Vector:
         """
-        Cast this vector's shadow onto 'other'.
-        Like shining a light straight down — only the component that aligns
-        with 'other' survives. The rest is dropped.
+        Project this vector onto 'other'.
+        Like shining a light perpendicular to 'other' — only the component
+        that aligns with 'other' survives. The rest drops away.
         """
         other_norm = other.normalize()
         scalar = self.dot(other_norm)
@@ -119,48 +124,62 @@ class Vector:
 
     # ── Visualization ────────────────────────────────────────────────────────
 
-    def show(self, *others: "Vector", labels: list[str] | None = None, title: str | None = None):
+    def show(
+        self,
+        *others: Vector,
+        labels: list[str] | None = None,
+        title: str | None = None,
+        fixed_limit: float | None = None,
+    ) -> None:
         """
         Draw this vector — and optionally others — as arrows on a 2D plane.
-
-        The dashed lines show the x and y components (the horizontal and vertical
-        reach). The arc at the origin shows the angle from the x-axis.
 
         Parameters
         ----------
         *others : Vector
             Additional vectors to draw alongside this one.
-        labels : list of str, optional
+        labels : list[str] | None
             Names for each vector. First label is for self, then others in order.
-        title : str, optional
+        title : str | None
             A title for the plot.
+        fixed_limit : float | None
+            Pin the view to ±fixed_limit on both axes. Pass this from interactive
+            widgets so the grid never changes as the slider moves.
         """
-        all_vectors = [self] + list(others)
+        all_vectors = [self, *others]
 
-        # Auto-size the view to fit all vectors with some breathing room
-        all_coords = [(v.x, v.y) for v in all_vectors]
-        max_extent = max(max(abs(x), abs(y)) for x, y in all_coords)
-        padding = max(max_extent * 0.4, 1.5)
-        limit = max_extent + padding
-
-        fig, ax = style.make_axes(xlim=(-limit, limit), ylim=(-limit, limit))
+        if fixed_limit is not None:
+            # View extends slightly past the tick range so arrows at the edge aren't clipped
+            view = fixed_limit * 1.05
+            fig, ax = style.make_axes(
+                xlim=(-view, view), ylim=(-view, view), tick_limit=fixed_limit
+            )
+            limit = view
+        else:
+            all_coords = [(v.x, v.y) for v in all_vectors]
+            max_extent = max(max(abs(x), abs(y)) for x, y in all_coords)
+            padding = max(max_extent * 0.4, 1.5)
+            limit = max_extent + padding
+            fig, ax = style.make_axes(xlim=(-limit, limit), ylim=(-limit, limit))
 
         default_labels = [f"v{i}" for i in range(len(all_vectors))]
+        resolved_labels: list[str]
         if labels is None:
-            labels = default_labels
+            resolved_labels = default_labels
         else:
-            labels = list(labels) + default_labels[len(labels):]
+            resolved_labels = list(labels) + default_labels[len(labels):]
 
         legend_patches = []
 
-        for i, (vec, label) in enumerate(zip(all_vectors, labels)):
+        for i, (vec, label) in enumerate(zip(all_vectors, resolved_labels)):
             color = style.PALETTE[i % len(style.PALETTE)]
+            tail = ORIGIN
+            head = (vec.x, vec.y)
 
-            # Main arrow
             ax.annotate(
                 "",
-                xy=(vec.x, vec.y),
-                xytext=(0, 0),
+                xy=head,
+                xytext=tail,
                 arrowprops=dict(
                     arrowstyle="-|>",
                     color=color,
@@ -170,24 +189,35 @@ class Vector:
                 zorder=4,
             )
 
-            # Component dashed lines (the x and y "shadows")
-            ax.plot([0, vec.x], [0, 0], color=color, lw=1, linestyle="--", alpha=0.4, zorder=2)
-            ax.plot([vec.x, vec.x], [0, vec.y], color=color, lw=1, linestyle="--", alpha=0.4, zorder=2)
+            # Component lines — dashed lines showing x and y reach
+            ax.plot([tail[0], head[0]], [tail[1], tail[1]], color=color, lw=1, linestyle="--", alpha=0.4, zorder=2)
+            ax.plot([head[0], head[0]], [tail[1], head[1]], color=color, lw=1, linestyle="--", alpha=0.4, zorder=2)
 
-            # Tip dot
-            ax.scatter([vec.x], [vec.y], color=color, s=40, zorder=5)
+            ax.scatter([head[0]], [head[1]], color=color, s=40, zorder=5)
 
-            # Label near the tip
-            offset_x = limit * 0.04
-            offset_y = limit * 0.04
+            # Offset the label perpendicular to the arrow so it never sits on the line.
+            # Use the CCW perpendicular; flip to CW if that would point downward.
+            perp_dist = limit * 0.12
+            mag_vec = vec.magnitude()
+            if mag_vec > 1e-10:
+                ux, uy = vec.x / mag_vec, vec.y / mag_vec
+                px, py = -uy, ux          # CCW perpendicular
+                if py < -0.1:             # pointing mostly downward — flip
+                    px, py = uy, -ux
+            else:
+                px, py = 0.0, 1.0
+            coord = f"({vec.x:g}, {vec.y:g})"
             ax.text(
-                vec.x + offset_x,
-                vec.y + offset_y,
-                label,
+                vec.x + px * perp_dist,
+                vec.y + py * perp_dist,
+                f"{label}\n{coord}",
                 color=color,
-                fontsize=11,
+                fontsize=10,
                 fontfamily="monospace",
+                ha="center",
+                va="center",
                 zorder=6,
+                linespacing=1.6,
             )
 
             mag = vec.magnitude()
@@ -199,12 +229,11 @@ class Vector:
                 )
             )
 
-        # Arc at origin for first vector's angle
         first_vec = all_vectors[0]
         first_color = style.PALETTE[0]
         arc_radius = limit * 0.15
         arc = mpatches.Arc(
-            (0, 0),
+            ORIGIN,
             arc_radius * 2,
             arc_radius * 2,
             angle=0,
@@ -228,8 +257,7 @@ class Vector:
             fontfamily="monospace",
         )
 
-        # Legend
-        legend = ax.legend(
+        ax.legend(
             handles=legend_patches,
             loc="upper left",
             framealpha=0.15,
@@ -251,13 +279,13 @@ class Vector:
         plt.tight_layout()
         plt.show()
 
-    def show_addition(self, other: "Vector"):
+    def show_addition(self, other: Vector) -> None:
         """
         Visualize vector addition — the tip-to-tail method.
 
         Place the second vector at the tip of the first.
         The result (sum) is the straight line from origin to where you end up.
-        Like walking: go 3 steps east, then 2 steps north — you're the sum.
+        Like walking: go 3 steps east, then 2 steps north — you end up at the sum.
         """
         result = self + other
 
@@ -272,7 +300,7 @@ class Vector:
         color_b = style.PALETTE[1]
         color_r = style.PALETTE[2]
 
-        def draw_arrow(ax, start, end, color, lw=2.2, alpha=1.0, linestyle="solid"):
+        def draw_arrow(start: tuple[float, float], end: tuple[float, float], color: str, lw: float = 2.2) -> None:
             ax.annotate(
                 "",
                 xy=end,
@@ -281,21 +309,15 @@ class Vector:
                     arrowstyle="-|>",
                     color=color,
                     lw=lw,
-                    linestyle=linestyle,
                     mutation_scale=16,
-                    alpha=alpha,
                 ),
                 zorder=4,
             )
 
-        # v from origin
-        draw_arrow(ax, (0, 0), (self.x, self.y), color_a)
-        # u placed at tip of v (tip-to-tail)
-        draw_arrow(ax, (self.x, self.y), (self.x + other.x, self.y + other.y), color_b)
-        # result from origin
-        draw_arrow(ax, (0, 0), (result.x, result.y), color_r, lw=2.8)
+        draw_arrow(ORIGIN, (self.x, self.y), color_a)
+        draw_arrow((self.x, self.y), (self.x + other.x, self.y + other.y), color_b)
+        draw_arrow(ORIGIN, (result.x, result.y), color_r, lw=2.8)
 
-        # Labels
         offset = limit * 0.035
         ax.text(self.x / 2 - offset * 2, self.y / 2 + offset, "a", color=color_a, fontsize=12, fontfamily="monospace")
         ax.text(self.x + other.x / 2 + offset, self.y + other.y / 2, "b", color=color_b, fontsize=12, fontfamily="monospace")
@@ -321,13 +343,12 @@ class Vector:
         plt.tight_layout()
         plt.show()
 
-    def show_dot_product(self, other: "Vector"):
+    def show_dot_product(self, other: Vector) -> None:
         """
         Visualize the dot product — how much two vectors agree.
 
         Shows both vectors, the projection of self onto other,
-        and highlights the angle between them. The dot product
-        is the length of that projection times the length of other.
+        and highlights the angle between them.
         """
         projection = self.project_onto(other)
         result_dot = self.dot(other)
@@ -344,7 +365,7 @@ class Vector:
         color_b = style.PALETTE[1]
         color_p = style.PALETTE[4]
 
-        def draw_arrow(ax, start, end, color, lw=2.2, alpha=1.0):
+        def draw_arrow(start: tuple[float, float], end: tuple[float, float], color: str, lw: float = 2.2) -> None:
             ax.annotate(
                 "",
                 xy=end,
@@ -354,28 +375,24 @@ class Vector:
                     color=color,
                     lw=lw,
                     mutation_scale=16,
-                    alpha=alpha,
                 ),
                 zorder=4,
             )
 
-        draw_arrow(ax, (0, 0), (self.x, self.y), color_a)
-        draw_arrow(ax, (0, 0), (other.x, other.y), color_b)
+        draw_arrow(ORIGIN, (self.x, self.y), color_a)
+        draw_arrow(ORIGIN, (other.x, other.y), color_b)
 
-        # Projection: draw it along other
         if projection.magnitude() > 1e-10:
-            draw_arrow(ax, (0, 0), (projection.x, projection.y), color_p, lw=2.8)
-            # Drop line from self tip to projection tip (right angle)
+            draw_arrow(ORIGIN, (projection.x, projection.y), color_p, lw=2.8)
             ax.plot(
                 [self.x, projection.x],
                 [self.y, projection.y],
-                color=color_p, lw=1.0, linestyle="--", alpha=0.5, zorder=2
+                color=color_p, lw=1.0, linestyle="--", alpha=0.5, zorder=2,
             )
 
-        # Angle arc
         arc_r = limit * 0.18
         arc = mpatches.Arc(
-            (0, 0), arc_r * 2, arc_r * 2,
+            ORIGIN, arc_r * 2, arc_r * 2,
             angle=0,
             theta1=min(self.angle(), other.angle()),
             theta2=max(self.angle(), other.angle()),
