@@ -3,8 +3,12 @@ Visual style — a palette drawn from forest floors, tide pools, and evening ski
 Dark backgrounds let color breathe, the way stars need night to shine.
 """
 
+import math
+
+import numpy as np
 import matplotlib.pyplot as plt
-import matplotlib as mpl
+import matplotlib.axes
+
 
 BACKGROUND = "#12161a"
 GRID = "#1e2830"
@@ -23,15 +27,49 @@ TEXT = "#c8d8e0"
 TEXT_DIM = "#5a7080"
 
 
-def make_axes(figsize=(8, 8), xlim=(-5, 5), ylim=(-5, 5)):
-    """Create a styled figure and axes — the canvas before any math appears."""
+def _nice_step(limit: float) -> int:
+    """
+    Pick a grid step based on the padded view limit.
+
+    Step stays at 1 for any limit up to ~14, which covers vectors up to
+    magnitude 10 (the interactive notebook range) after 40% padding is added.
+    Beyond that, steps grow gradually through natural intervals.
+    """
+    if limit <= 14:   return 1   # extent  ≤ 10
+    if limit <= 28:   return 2   # extent  ≤ 20
+    if limit <= 70:   return 5   # extent  ≤ 50
+    if limit <= 140:  return 10  # extent  ≤ 100
+    if limit <= 350:  return 50  # extent  ≤ 250
+    if limit <= 700:  return 100 # extent  ≤ 500
+    return max(1, int(limit / 5))
+
+
+def make_axes(
+    figsize: tuple[float, float] = (8, 8),
+    xlim: tuple[float, float] = (-5, 5),
+    ylim: tuple[float, float] = (-5, 5),
+    tick_limit: float | None = None,
+) -> tuple[plt.Figure, matplotlib.axes.Axes]:
+    """Create a styled figure and axes — the canvas before any math appears.
+
+    tick_limit : float | None
+        When set, ticks are computed from this value instead of xlim/ylim.
+        Use this to keep the grid fixed at a known range (e.g. 10) while
+        the view extends slightly further for visual breathing room.
+    """
     fig, ax = plt.subplots(figsize=figsize, facecolor=BACKGROUND)
     ax.set_facecolor(BACKGROUND)
 
     ax.set_xlim(xlim)
     ax.set_ylim(ylim)
 
-    # Grid
+    # Ticks from tick_limit when provided, otherwise from the view bounds
+    limit_val = tick_limit if tick_limit is not None else max(abs(xlim[0]), xlim[1], abs(ylim[0]), ylim[1])
+    step = _nice_step(limit_val)
+    max_tick = math.ceil(limit_val / step) * step
+    ticks = np.arange(-max_tick, max_tick + 1, step)
+    ax.set_xticks(ticks)
+    ax.set_yticks(ticks)
     ax.grid(True, color=GRID, linewidth=0.8, linestyle="-", zorder=0)
     ax.set_axisbelow(True)
 
@@ -39,7 +77,6 @@ def make_axes(figsize=(8, 8), xlim=(-5, 5), ylim=(-5, 5)):
     ax.axhline(0, color=AXIS, linewidth=1.2, zorder=1)
     ax.axvline(0, color=AXIS, linewidth=1.2, zorder=1)
 
-    # Ticks and spine styling
     ax.tick_params(colors=TEXT_DIM, labelsize=9)
     for spine in ax.spines.values():
         spine.set_visible(False)
@@ -49,7 +86,16 @@ def make_axes(figsize=(8, 8), xlim=(-5, 5), ylim=(-5, 5)):
     return fig, ax
 
 
-def style_text(ax, x, y, text, color=None, fontsize=11, ha="left", va="bottom"):
+def style_text(
+    ax: matplotlib.axes.Axes,
+    x: float,
+    y: float,
+    text: str,
+    color: str | None = None,
+    fontsize: int = 11,
+    ha: str = "left",
+    va: str = "bottom",
+) -> None:
     ax.text(
         x, y, text,
         color=color or TEXT,
