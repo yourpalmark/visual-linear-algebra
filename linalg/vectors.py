@@ -6,6 +6,8 @@ and a strength (magnitude). Add two winds together and you get a new wind.
 Scale one and it blows harder or softer, but always in the same direction.
 """
 
+from __future__ import annotations
+
 import numpy as np
 import matplotlib.pyplot as plt
 import matplotlib.patches as mpatches
