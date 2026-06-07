@@ -3,20 +3,97 @@ Tests for the Vector class.
 These verify the math is right before you trust the visuals.
 """
 
-import math
 import pytest
+import numpy as np
 from linalg import Vector
 
 
+class TestConstruction:
+    def test_2d(self):
+        v = Vector(3, 4)
+        assert v.x == 3.0
+        assert v.y == 4.0
+        assert v.dim == 2
+
+    def test_3d(self):
+        v = Vector(1, 2, 3)
+        assert v.x == 1.0
+        assert v.y == 2.0
+        assert v.z == 3.0
+        assert v.dim == 3
+
+    def test_nd(self):
+        v = Vector(1, 2, 3, 4, 5)
+        assert v.dim == 5
+        assert v[4] == 5.0
+
+    def test_empty_raises(self):
+        with pytest.raises(ValueError):
+            Vector()
+
+    def test_z_on_2d_raises(self):
+        with pytest.raises(AttributeError):
+            _ = Vector(1, 2).z
+
+    def test_y_on_1d_raises(self):
+        with pytest.raises(AttributeError):
+            _ = Vector(1).y
+
+
+class TestIndexingAndProperties:
+    def test_getitem(self):
+        v = Vector(3, 4, 5)
+        assert v[0] == 3.0
+        assert v[1] == 4.0
+        assert v[2] == 5.0
+
+    def test_len(self):
+        assert len(Vector(1, 2)) == 2
+        assert len(Vector(1, 2, 3)) == 3
+        assert len(Vector(1, 2, 3, 4, 5)) == 5
+
+    def test_components_returns_array(self):
+        v = Vector(3, 4)
+        c = v.components
+        assert isinstance(c, np.ndarray)
+        assert list(c) == [3.0, 4.0]
+
+    def test_components_is_copy(self):
+        v = Vector(3, 4)
+        c = v.components
+        c[0] = 99.0
+        assert v.x == 3.0  # original unchanged
+
+    def test_repr_2d(self):
+        assert repr(Vector(3, 4)) == "Vector(3, 4)"
+
+    def test_repr_3d(self):
+        assert repr(Vector(1, 2, 3)) == "Vector(1, 2, 3)"
+
+    def test_repr_float(self):
+        assert repr(Vector(1.5, 2.5)) == "Vector(1.5, 2.5)"
+
+
 class TestArithmetic:
-    def test_add(self):
+    def test_add_2d(self):
         assert Vector(1, 2) + Vector(3, 4) == Vector(4, 6)
+
+    def test_add_3d(self):
+        assert Vector(1, 2, 3) + Vector(4, 5, 6) == Vector(5, 7, 9)
 
     def test_add_negative(self):
         assert Vector(1, -3) + Vector(-1, 3) == Vector(0, 0)
 
+    def test_add_dimension_mismatch_raises(self):
+        with pytest.raises(ValueError):
+            Vector(1, 2) + Vector(1, 2, 3)
+
     def test_subtract(self):
         assert Vector(5, 7) - Vector(2, 3) == Vector(3, 4)
+
+    def test_subtract_dimension_mismatch_raises(self):
+        with pytest.raises(ValueError):
+            Vector(1, 2) - Vector(1, 2, 3)
 
     def test_scalar_multiply(self):
         assert Vector(2, 3) * 2 == Vector(4, 6)
@@ -24,16 +101,27 @@ class TestArithmetic:
     def test_scalar_multiply_left(self):
         assert 3 * Vector(1, 2) == Vector(3, 6)
 
+    def test_scalar_multiply_3d(self):
+        assert Vector(1, 2, 3) * 2 == Vector(2, 4, 6)
+
     def test_scalar_zero(self):
         assert Vector(5, 5) * 0 == Vector(0, 0)
 
     def test_negate(self):
         assert -Vector(3, -4) == Vector(-3, 4)
 
+    def test_negate_3d(self):
+        assert -Vector(1, 2, 3) == Vector(-1, -2, -3)
+
+    def test_eq_same_dimension(self):
+        assert Vector(1, 2) == Vector(1, 2)
+
+    def test_eq_different_dimension(self):
+        assert Vector(1, 2) != Vector(1, 2, 0)
+
 
 class TestMagnitude:
     def test_3_4_5_triangle(self):
-        # The classic Pythagorean triple — a 3-4-5 right triangle
         assert Vector(3, 4).magnitude() == pytest.approx(5.0)
 
     def test_unit_vector_on_axis(self):
@@ -46,43 +134,51 @@ class TestMagnitude:
     def test_magnitude_is_always_positive(self):
         assert Vector(-3, -4).magnitude() == pytest.approx(5.0)
 
+    def test_3d_magnitude(self):
+        # 1² + 2² + 2² = 9, sqrt(9) = 3
+        assert Vector(1, 2, 2).magnitude() == pytest.approx(3.0)
+
+    def test_nd_magnitude(self):
+        # All ones: sqrt(n)
+        v = Vector(1, 1, 1, 1)
+        assert v.magnitude() == pytest.approx(2.0)
+
 
 class TestNormalize:
     def test_normalized_has_unit_length(self):
-        v = Vector(3, 4).normalize()
-        assert v.magnitude() == pytest.approx(1.0)
+        assert Vector(3, 4).normalize().magnitude() == pytest.approx(1.0)
 
     def test_normalized_direction_preserved(self):
         v = Vector(3, 4)
         n = v.normalize()
-        # Normalized vector should point the same direction as original
         assert n.x / n.y == pytest.approx(v.x / v.y)
 
     def test_already_unit_vector(self):
-        v = Vector(1, 0).normalize()
-        assert v == Vector(1, 0)
+        assert Vector(1, 0).normalize() == Vector(1, 0)
 
     def test_zero_vector_raises(self):
         with pytest.raises(ValueError):
             Vector(0, 0).normalize()
 
+    def test_normalize_3d(self):
+        n = Vector(1, 2, 2).normalize()
+        assert n.magnitude() == pytest.approx(1.0)
+
+    def test_normalize_nd(self):
+        n = Vector(1, 1, 1, 1).normalize()
+        assert n.magnitude() == pytest.approx(1.0)
+
 
 class TestDotProduct:
     def test_parallel_vectors(self):
-        # Same direction: dot product = product of magnitudes
-        a = Vector(1, 0)
-        b = Vector(5, 0)
-        assert a.dot(b) == pytest.approx(5.0)
+        assert Vector(1, 0).dot(Vector(5, 0)) == pytest.approx(5.0)
 
     def test_perpendicular_vectors_are_zero(self):
-        # Perpendicular vectors share no direction — dot product is 0
         assert Vector(1, 0).dot(Vector(0, 1)) == pytest.approx(0.0)
 
     def test_dot_product_formula(self):
         # a · b = ax*bx + ay*by
-        a = Vector(2, 3)
-        b = Vector(4, -1)
-        assert a.dot(b) == pytest.approx(2 * 4 + 3 * (-1))
+        assert Vector(2, 3).dot(Vector(4, -1)) == pytest.approx(2 * 4 + 3 * (-1))
 
     def test_dot_product_is_commutative(self):
         a = Vector(2, 3)
@@ -90,9 +186,61 @@ class TestDotProduct:
         assert a.dot(b) == pytest.approx(b.dot(a))
 
     def test_opposite_vectors_negative(self):
-        a = Vector(1, 0)
-        b = Vector(-1, 0)
-        assert a.dot(b) == pytest.approx(-1.0)
+        assert Vector(1, 0).dot(Vector(-1, 0)) == pytest.approx(-1.0)
+
+    def test_dot_product_3d(self):
+        # (1,2,3) · (4,5,6) = 4 + 10 + 18 = 32
+        assert Vector(1, 2, 3).dot(Vector(4, 5, 6)) == pytest.approx(32.0)
+
+    def test_dot_product_nd(self):
+        a = Vector(1, 0, 0, 1)
+        b = Vector(0, 1, 0, 1)
+        assert a.dot(b) == pytest.approx(1.0)
+
+    def test_dot_dimension_mismatch_raises(self):
+        with pytest.raises(ValueError):
+            Vector(1, 2).dot(Vector(1, 2, 3))
+
+
+class TestCrossProduct:
+    def test_standard_basis_vectors(self):
+        # x̂ × ŷ = ẑ
+        i = Vector(1, 0, 0)
+        j = Vector(0, 1, 0)
+        k = Vector(0, 0, 1)
+        assert i.cross(j) == k
+
+    def test_anticommutative(self):
+        # a × b = -(b × a)
+        a = Vector(1, 2, 3)
+        b = Vector(4, 5, 6)
+        assert a.cross(b) == -b.cross(a)
+
+    def test_parallel_vectors_give_zero(self):
+        a = Vector(1, 0, 0)
+        b = Vector(2, 0, 0)
+        assert a.cross(b) == Vector(0, 0, 0)
+
+    def test_magnitude_equals_parallelogram_area(self):
+        # Unit vectors at 90° form a unit square — area = 1
+        i = Vector(1, 0, 0)
+        j = Vector(0, 1, 0)
+        assert i.cross(j).magnitude() == pytest.approx(1.0)
+
+    def test_cross_product_formula(self):
+        a = Vector(2, 3, 4)
+        b = Vector(5, 6, 7)
+        result = a.cross(b)
+        # (3*7 - 4*6, 4*5 - 2*7, 2*6 - 3*5) = (-3, 6, -3)
+        assert result == Vector(-3, 6, -3)
+
+    def test_cross_requires_3d(self):
+        with pytest.raises(ValueError):
+            Vector(1, 2).cross(Vector(3, 4))
+
+    def test_cross_requires_both_3d(self):
+        with pytest.raises(ValueError):
+            Vector(1, 2, 3).cross(Vector(1, 2))
 
 
 class TestAngles:
@@ -102,32 +250,50 @@ class TestAngles:
     def test_angle_of_up_vector(self):
         assert Vector(0, 1).angle() == pytest.approx(90.0)
 
-    def test_angle_between_perpendiculars(self):
-        assert Vector(1, 0).angle_to(Vector(0, 1)) == pytest.approx(90.0)
-
-    def test_angle_between_parallel(self):
-        assert Vector(1, 0).angle_to(Vector(3, 0)) == pytest.approx(0.0)
-
-    def test_angle_between_opposite(self):
-        assert Vector(1, 0).angle_to(Vector(-1, 0)) == pytest.approx(180.0)
-
     def test_angle_45_degrees(self):
         assert Vector(1, 1).angle() == pytest.approx(45.0)
+
+    def test_angle_raises_for_3d(self):
+        with pytest.raises(ValueError):
+            Vector(1, 0, 0).angle()
+
+    def test_angle_to_perpendicular(self):
+        assert Vector(1, 0).angle_to(Vector(0, 1)) == pytest.approx(90.0)
+
+    def test_angle_to_parallel(self):
+        assert Vector(1, 0).angle_to(Vector(3, 0)) == pytest.approx(0.0)
+
+    def test_angle_to_opposite(self):
+        assert Vector(1, 0).angle_to(Vector(-1, 0)) == pytest.approx(180.0)
+
+    def test_angle_to_works_in_3d(self):
+        i = Vector(1, 0, 0)
+        j = Vector(0, 1, 0)
+        assert i.angle_to(j) == pytest.approx(90.0)
+
+    def test_angle_to_works_in_nd(self):
+        a = Vector(1, 0, 0, 0)
+        b = Vector(0, 1, 0, 0)
+        assert a.angle_to(b) == pytest.approx(90.0)
 
 
 class TestProjection:
     def test_project_onto_axis(self):
-        # Projecting (3, 4) onto the x-axis gives (3, 0)
-        p = Vector(3, 4).project_onto(Vector(1, 0))
-        assert p == Vector(3, 0)
+        assert Vector(3, 4).project_onto(Vector(1, 0)) == Vector(3, 0)
 
     def test_project_onto_itself(self):
-        # A vector projected onto itself is itself
         v = Vector(2, 3)
-        p = v.project_onto(v)
-        assert p.magnitude() == pytest.approx(v.magnitude())
+        assert v.project_onto(v).magnitude() == pytest.approx(v.magnitude())
 
     def test_project_perpendicular_is_zero(self):
-        # (0, 5) projected onto (1, 0) is zero — they share no direction
         p = Vector(0, 5).project_onto(Vector(1, 0))
         assert p.magnitude() == pytest.approx(0.0)
+
+    def test_project_3d(self):
+        # (1,2,3) projected onto x-axis = (1,0,0)
+        p = Vector(1, 2, 3).project_onto(Vector(1, 0, 0))
+        assert p == Vector(1, 0, 0)
+
+    def test_project_dimension_mismatch_raises(self):
+        with pytest.raises(ValueError):
+            Vector(1, 2).project_onto(Vector(1, 2, 3))

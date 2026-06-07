@@ -19,6 +19,13 @@ the math in the real world. Write to that standard.
 **Primary goal:** Deep, genuine understanding of Linear Algebra.
 This is part of a longer journey: Linear Algebra → Calculus → further.
 
+**The code serves the math, not the other way around.** A student finishing a notebook
+should understand Linear Algebra more deeply. They should also see good, modern Python —
+but if those two goals ever conflict, Linear Algebra wins. Never let a programming concept
+take the spotlight from the math being taught. Introduce only as much code as the concept
+requires, and always frame it as "here is how we express this idea in code" — not as a
+Python lesson that happens to use vectors.
+
 ## The three-layer rule
 
 **Every concept in every notebook must have all three:**
@@ -26,6 +33,11 @@ This is part of a longer journey: Linear Algebra → Calculus → further.
 1. **The math** — *primary focus.* Start with a nature or design analogy that builds intuition.
    Then introduce the formula. Show it working step by step. Explain why it's true, not just
    that it is true.
+   - **Define every symbol the first time it appears.** Name it, say what it means in plain
+     language, and anchor it to something familiar. `|v|` → "the vertical bars mean *the length
+     of*". `θ` → "Greek letter theta — the standard symbol for an angle". `v̂` → "the hat means
+     *unit vector* — a vector scaled to length 1". Never drop notation on the reader without
+     introducing it first.
 
 2. **The visuals** — beautiful, interactive. Nature-inspired palette. Organic not clinical.
    Sliders that let you *feel* how a concept works. The visual should make the math obvious.
@@ -54,11 +66,29 @@ notebooks/      — the lessons. This is where learning happens.
 tests/          — verify the math so the visuals can be trusted
 ```
 
+## The 2D → 3D → nD teaching arc
+
+This course teaches vectors of all sizes — 2D, 3D, and the high-dimensional vectors
+used in ML, data science, and physics. Every concept follows the same three-stage arc:
+
+1. **2D** — build geometric intuition fully. Everything is visible on screen. Interactive
+   widgets let you *feel* the concept before the formula lands.
+2. **3D** — extend the idea. Still visualizable with matplotlib's 3D axes. The cross
+   product lives here, as do real-world analogies from graphics and physics.
+3. **nD** — generalize algebraically. Visualized differently: component heatmaps,
+   projections, and the algebraic pattern that makes the jump feel inevitable.
+
+**Lesson 01 is the exception:** it stays 2D throughout, closing with a brief algebraic
+generalization (magnitude, unit vector) that previews the arc without overloading the
+first lesson. 3D is introduced properly at the start of lesson 02.
+
 ## Lesson progression
 
 ```
-01_vectors.ipynb                — direction, magnitude, components, unit vectors
-02_vector_operations.ipynb      — addition, scaling, dot product, projection
+01_vectors.ipynb                — direction, magnitude, components, unit vectors (2D);
+                                  closes with algebraic generalization teaser to nD
+02_vector_operations.ipynb      — opens with 3D introduction; addition, subtraction,
+                                  scaling, dot product, cross product (3D), projection
 03_vector_spaces.ipynb          — span, linear independence, basis, dimension
 04_matrices.ipynb               — matrix structure, operations, matrix-vector multiplication
 05_linear_transformations.ipynb — rotation, scaling, shear — what matrices do to space
@@ -79,6 +109,17 @@ Each notebook follows this structure per concept:
 - Interactive widget to play with it
 - The raw code that powers the visualization, explained
 - Where this shows up in the real world
+
+## The Vector class — n-dimensional by design
+
+`Vector` handles arbitrary n-dimensional vectors. The primary API is:
+- `v[i]` — index into any component
+- `v.components` — the full NumPy array
+- `v.x`, `v.y`, `v.z` — convenience properties, available only for 2D and 3D vectors
+
+The 2D notebooks use `v.x` / `v.y` freely — that's appropriate for the geometric intuition
+stage. As lessons generalize to nD, switch to `v[i]` and `v.components`. Never add new
+code that assumes 2D unless it is explicitly in a 2D-only section of a notebook.
 
 ## Code quality — good code, not just modern code
 
@@ -122,6 +163,36 @@ correct ones.
 - Always `display(output, controls)` — never `display(controls, output)`.
 - The user looks at the visual first, then reaches for the slider. The layout should
   match that natural reading order.
+
+**Vector labels use `style.label_near_tip()`:**
+- Always use `label_near_tip(ax, tip_x, tip_y, text, limit=limit, color=color)` for any label
+  placed near a vector's arrowhead. It handles radial placement, direction-aware alignment,
+  far-edge clamping, dark bbox, and clip_on automatically.
+- Defined in `linalg/style.py`. Imported alongside `make_axes` in every notebook setup cell.
+- Scatter dots at the arrowhead still need `zorder=8` to render above the label bbox.
+
+**Vector labels use radial placement — pushed just past the arrowhead:**
+- Place the label at `tip + cos_a * push, tip + sin_a * push` — along the arrow direction,
+  not perpendicular to it. This keeps the label stable as the vector rotates; perpendicular
+  offsets change sides when the angle crosses certain thresholds, which looks like a jump.
+- Clamp with `np.clip` to keep labels inside the view.
+- Use the same `push` constant for all labels in a widget for visual consistency.
+- Always add a dark `bbox` background: `dict(facecolor=BACKGROUND, edgecolor='none', alpha=0.75, pad=2.5)`.
+  This keeps labels readable when they happen to overlap another element.
+- Always set `clip_on=True` on labels with a bbox. This clips the background patch to the
+  axes boundary so it can never cause the figure to expand when the label is near an edge.
+- Draw scatter dots (arrowhead markers) at `zorder=8`, labels at `zorder=7`, arrows at `zorder=4`.
+  Dots must always render on top of label backgrounds — never the other way around.
+- Use `push = limit * 0.09` as the standard. The dot at `zorder=8` renders on top of any
+  bbox overlap at the arrowhead, so the tip always shows through. Some bbox overlap at the
+  arrowhead is acceptable — the dot remaining visible is what matters.
+
+**Widget functions must never return early — always call `plt.show()`:**
+- Set up the figure and axes at the top of the function, before any conditional logic.
+- Handle edge cases (zero vector, invalid input, degenerate state) as content drawn
+  inside the plot — a centered message, a dimmed label — never as a reason to `return`
+  before `plt.show()`. An early return leaves the Output widget blank, which looks broken.
+- The axes must always render. What's drawn inside them can vary.
 
 **Consistency:**
 - One way to do a thing, done the same way everywhere. If vectors are drawn with `tail`/`head`

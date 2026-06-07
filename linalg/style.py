@@ -86,6 +86,64 @@ def make_axes(
     return fig, ax
 
 
+def label_near_tip(
+    ax: matplotlib.axes.Axes,
+    tip_x: float,
+    tip_y: float,
+    text: str,
+    *,
+    limit: float,
+    color: str,
+    push_fraction: float = 0.09,
+    label_w_fraction: float = 0.32,
+    fontsize: int = 10,
+    alpha: float = 1.0,
+    zorder: int = 6,
+    linespacing: float = 1.6,
+    **kwargs,
+) -> None:
+    """Place a text label just past a vector's arrowhead, always inside the view.
+
+    Uses direction-aware alignment (ha='left' when pointing right, 'right' when
+    pointing left) so the near text edge — not the center — clears the shaft.
+    Clips the far edge using label_w_fraction so the label never goes off-screen.
+    The dark bbox background is always applied.
+    """
+    mag = math.hypot(tip_x, tip_y)
+    if mag < 1e-10:
+        return
+
+    cos_a = tip_x / mag
+    sin_a = tip_y / mag
+    push   = limit * push_fraction
+    label_w = limit * label_w_fraction
+
+    ha = "left" if cos_a > 0.05 else ("right" if cos_a < -0.05 else "center")
+
+    if ha == "left":
+        lx = float(np.clip(tip_x + cos_a * push, -limit, limit - label_w))
+    elif ha == "right":
+        lx = float(np.clip(tip_x + cos_a * push, -limit + label_w, limit))
+    else:
+        lx = float(np.clip(tip_x + cos_a * push, -limit + label_w * 0.5, limit - label_w * 0.5))
+
+    ly = float(np.clip(tip_y + sin_a * push, -limit * 0.88, limit * 0.88))
+
+    ax.text(
+        lx, ly, text,
+        color=color,
+        fontsize=fontsize,
+        fontfamily="monospace",
+        ha=ha, va="center",
+        alpha=alpha,
+        zorder=zorder,
+        linespacing=linespacing,
+        clip_on=True,
+        bbox=dict(facecolor=BACKGROUND, edgecolor="none", alpha=0.75, pad=2.5),
+        **kwargs,
+    )
+
+
 def style_text(
     ax: matplotlib.axes.Axes,
     x: float,
