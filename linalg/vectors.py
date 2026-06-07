@@ -12,6 +12,7 @@ from __future__ import annotations
 import numpy as np
 import matplotlib.pyplot as plt
 import matplotlib.patches as mpatches
+import mpl_toolkits.mplot3d  # noqa: F401 — registers the '3d' projection
 from numpy.typing import NDArray
 from . import style
 
@@ -205,6 +206,114 @@ class Vector:
                 f"3D visualization is introduced in lesson 02."
             )
 
+    def _show_3d(
+        self,
+        *others: Vector,
+        labels: list[str] | None = None,
+        title: str | None = None,
+    ) -> None:
+        """Draw 3D vectors as arrows. Called by show() when dim == 3."""
+        for v in others:
+            if v.dim != 3:
+                raise ValueError(
+                    f"All vectors must be 3D when show() is called on a 3D vector. "
+                    f"Got a {v.dim}D vector."
+                )
+
+        all_vectors = [self, *others]
+
+        max_extent = max(max(abs(float(c)) for c in v.components) for v in all_vectors)
+        limit = max(max_extent * 1.5, 2.0)
+
+        default_labels = [f"v{i}" for i in range(len(all_vectors))]
+        resolved_labels: list[str] = (
+            list(labels) + default_labels[len(labels):]
+            if labels is not None
+            else default_labels
+        )
+
+        fig = plt.figure(figsize=(8, 8), facecolor=style.BACKGROUND)
+        ax = fig.add_subplot(111, projection="3d")
+        ax.set_facecolor(style.BACKGROUND)
+        fig.patch.set_facecolor(style.BACKGROUND)
+
+        for pane in [ax.xaxis.pane, ax.yaxis.pane, ax.zaxis.pane]:
+            pane.fill = False
+            pane.set_edgecolor(style.GRID)
+
+        ax.grid(True, color=style.GRID, linewidth=0.6, linestyle="-")
+        ax.tick_params(colors=style.TEXT_DIM, labelsize=8)
+
+        for set_label, label_text in [
+            (ax.set_xlabel, "x"),
+            (ax.set_ylabel, "y"),
+            (ax.set_zlabel, "z"),
+        ]:
+            set_label(label_text, fontfamily="monospace", labelpad=6)
+
+        ax.xaxis.label.set_color(style.TEXT_DIM)
+        ax.yaxis.label.set_color(style.TEXT_DIM)
+        ax.zaxis.label.set_color(style.TEXT_DIM)
+
+        ax.set_xlim(-limit, limit)
+        ax.set_ylim(-limit, limit)
+        ax.set_zlim(-limit, limit)
+        ax.view_init(elev=20, azim=45)
+
+        legend_patches = []
+
+        for i, (vec, label) in enumerate(zip(all_vectors, resolved_labels)):
+            color = style.PALETTE[i % len(style.PALETTE)]
+
+            ax.quiver(
+                0, 0, 0, vec.x, vec.y, vec.z,
+                color=color,
+                arrow_length_ratio=0.12,
+                linewidth=2.2,
+            )
+
+            ax.plot([0, vec.x], [0, vec.y], [0, 0], color=color, lw=1.0, ls="--", alpha=0.3)
+            ax.plot([vec.x, vec.x], [vec.y, vec.y], [0, vec.z], color=color, lw=1.0, ls="--", alpha=0.3)
+
+            push = 0.12
+            ax.text(
+                vec.x * (1 + push), vec.y * (1 + push), vec.z * (1 + push),
+                f"{label}  ({vec.x:g}, {vec.y:g}, {vec.z:g})",
+                color=color, fontsize=9, fontfamily="monospace",
+            )
+
+            legend_patches.append(
+                mpatches.Patch(
+                    color=color,
+                    label=(
+                        f"{label}  ({vec.x:+.2f}, {vec.y:+.2f}, {vec.z:+.2f})"
+                        f"   |{label}| = {vec.magnitude():.3f}"
+                    ),
+                )
+            )
+
+        ax.legend(
+            handles=legend_patches,
+            loc="upper left",
+            framealpha=0.15,
+            facecolor=style.BACKGROUND,
+            edgecolor=style.AXIS,
+            labelcolor=style.TEXT,
+            fontsize=9,
+            prop={"family": "monospace"},
+        )
+
+        ax.set_title(
+            title or "Vectors (3D)",
+            color=style.TEXT,
+            fontsize=13,
+            pad=12,
+            fontfamily="monospace",
+        )
+
+        plt.tight_layout()
+        plt.show()
+
     def show(
         self,
         *others: Vector,
@@ -227,12 +336,18 @@ class Vector:
             Pin the view to ±fixed_limit on both axes. Pass this from interactive
             widgets so the grid never changes as the slider moves.
         """
-        self._require_2d("show()")
+        if self.dim == 3:
+            self._show_3d(*others, labels=labels, title=title)
+            return
+        if self.dim != 2:
+            raise NotImplementedError(
+                f"show() supports 2D and 3D vectors only. "
+                f"This is a {self.dim}D vector."
+            )
         for v in others:
             if v.dim != 2:
                 raise NotImplementedError(
-                    "show() supports 2D vectors only. "
-                    "3D visualization is introduced in lesson 02."
+                    f"All vectors must be 2D in a 2D plot. Got a {v.dim}D vector."
                 )
 
         all_vectors = [self, *others]
