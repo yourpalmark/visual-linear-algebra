@@ -34,7 +34,7 @@ This project is designed so that a motivated student anywhere could pick it up a
 
 ## Quick start
 
-You need [Python 3.13+](https://python.org) and [uv](https://docs.astral.sh/uv/).
+You need [Python 3.14+](https://python.org) and [uv](https://docs.astral.sh/uv/).
 
 ```bash
 git clone <repo-url>
