@@ -187,6 +187,25 @@ correct ones.
   bbox overlap at the arrowhead, so the tip always shows through. Some bbox overlap at the
   arrowhead is acceptable — the dot remaining visible is what matters.
 
+**Component guide lines — consistent visual weight (2D):**
+- Draw x/y component guides as dashed lines at `lw=1.2, linestyle='--', alpha=0.65`.
+- This applies to `Vector.show()`, every 2D widget, and any standalone diagram. Never use
+  `alpha < 0.5` — they become too dim to read comfortably on the dark background.
+
+**3D plots — axis lines, labels, and origin:**
+- Axis lines through origin: `color=style.TEXT, linewidth=1.2, linestyle='-'` (solid — they
+  mark the coordinate frame, not component guides).
+- Component guide lines (shadow projections onto the floor/wall): `lw=1.2, ls='--', alpha=0.6`.
+- x/y/z labels: place with `ax.text(limit*1.08, 0, 0, 'x', ...)` at the positive tip of each
+  axis line, using `color=style.TEXT, fontsize=11, fontfamily='monospace'`. Never use
+  `set_xlabel / set_ylabel / set_zlabel` — `set_zlabel` is silently clipped by matplotlib at
+  `azim=45` and cannot be made reliable. Stub them out with `ax.set_zlabel('')` to suppress
+  the default label slots.
+- Origin dot: `ax.scatter([0],[0],[0], color=style.TEXT_DIM, s=25, zorder=9)`.
+- Pane edges: `pane.fill = False; pane.set_edgecolor(style.GRID)` for all three axes.
+- Default camera: `view_init(elev=20, azim=45)` for `_show_3d()`, `elev=25, azim=45` for widgets.
+- Never call `plt.tight_layout()` on 3D figures — it clips the axis label region.
+
 **Widget functions must never return early — always call `plt.show()`:**
 - Set up the figure and axes at the top of the function, before any conditional logic.
 - Handle edge cases (zero vector, invalid input, degenerate state) as content drawn
