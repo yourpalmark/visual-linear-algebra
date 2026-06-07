@@ -145,6 +145,14 @@ correct ones.
 - Collapsed by default. Click the summary line to expand. No widgets, no extensions needed.
 - Do NOT use `w.Accordion` or `IPython.display` — `<details>` is simpler and more reliable.
 
+**`<details>` blocks must render collapsed — follow the lesson 01 structure exactly:**
+- Each `<p>` tag and ALL its content must be on a single line — no line breaks within `<p>...</p>`.
+  Multi-line `<p>` content causes Jupyter's markdown renderer to break out of the HTML block,
+  leaving the `<details>` expanded by default.
+- The `<div>` must run immediately into its first child with no blank line between them.
+- Use double quotes for ALL HTML attribute values (`style="..."`, never `style='...'`).
+- `<pre>` blocks may have internal line breaks — only `<p>` content must stay single-line.
+
 **Generating `<details>` HTML — always use `notebooks/_html.py`:**
 - All style constants, helper functions (`h`, `p`, `c`, `pre`, `wrap`, `details`), and
   the `esc()` function live in `notebooks/_html.py`. Import from there, don't re-derive.
