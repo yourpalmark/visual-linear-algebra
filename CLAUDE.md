@@ -33,11 +33,19 @@ Python lesson that happens to use vectors.
 1. **The math** — *primary focus.* Start with a nature or design analogy that builds intuition.
    Then introduce the formula. Show it working step by step. Explain why it's true, not just
    that it is true.
-   - **Define every symbol the first time it appears.** Name it, say what it means in plain
-     language, and anchor it to something familiar. `|v|` → "the vertical bars mean *the length
-     of*". `θ` → "Greek letter theta — the standard symbol for an angle". `v̂` → "the hat means
-     *unit vector* — a vector scaled to length 1". Never drop notation on the reader without
-     introducing it first.
+   - **Define every term the first time it appears** — math symbols, code identifiers,
+     and library calls alike. Name it, say what it means in plain language, and anchor it
+     to something familiar. This applies to:
+     - *Math notation*: `|v|` → "the vertical bars mean *the length of*". `θ` → "Greek
+       letter theta — the standard symbol for an angle". `v̂` → "the hat means *unit vector*
+       — a vector scaled to length 1".
+     - *Code terms*: `self.dim` → "a property on `Vector` that returns the number of
+       components". `@property` → explain what it does the first time it appears. Never
+       assume the reader knows what a Python term means — introduce it.
+     - *Library calls*: `ax.quiver()`, `np.cross()`, `ax.annotate()` — each one gets a
+       comment or inline explanation the first time it appears. Anything a reader couldn't
+       guess from the name alone must be explained.
+     Never drop a term — math, code, or library — on the reader without introducing it first.
 
 2. **The visuals** — beautiful, interactive. Nature-inspired palette. Organic not clinical.
    Sliders that let you *feel* how a concept works. The visual should make the math obvious.
@@ -140,8 +148,19 @@ correct ones.
 - Exception: in notebooks, comments on library calls explain what the function does —
   because readers may not know the library. This is educational context, not code smell.
 
-**Code sections are collapsible — math flows uninterrupted:**
-- "Under the hood" sections are **markdown cells** containing a native HTML `<details>` element.
+**Code cells that generate graphs are hidden by default:**
+- Every code cell must have `"metadata": {"jupyter": {"source_hidden": true}}` set in the
+  notebook JSON — including the imports/setup cell at the top. No exceptions.
+- This is a native JupyterLab feature — the cell output is visible, the source is collapsed.
+  The student sees graphs and output immediately; they click the cell gutter to reveal code.
+- When writing or editing notebook JSON directly, always include this metadata on every code
+  cell in the notebook.
+
+**"Under the hood" sections explain the code — separate from the hidden code cells:**
+- Each concept has a **markdown cell** containing a native HTML `<details>` element that
+  explains how the visualization code works (traces `__init__`, method calls, library calls).
+- These are separate from the hidden code cells above. The hidden cell *runs* the code;
+  the `<details>` block *explains* it. Both must be present.
 - Collapsed by default. Click the summary line to expand. No widgets, no extensions needed.
 - Do NOT use `w.Accordion` or `IPython.display` — `<details>` is simpler and more reliable.
 
@@ -214,6 +233,90 @@ correct ones.
 - Default camera: `view_init(elev=20, azim=45)` for `_show_3d()`, `elev=25, azim=45` for widgets.
 - Never call `plt.tight_layout()` on 3D figures — it clips the axis label region.
 
+**Every figure must call `configure_canvas(fig)` immediately after creation:**
+- `configure_canvas(fig)` is defined in `linalg/style.py` and strips all ipympl chrome:
+  toolbar, footer, resize handle, and padding. It is safe with any backend (no-ops if
+  ipympl is not active).
+- `make_axes()` calls it automatically — no extra call needed there.
+- Any code that calls `plt.figure()` or `plt.subplots()` directly must call
+  `configure_canvas(fig)` on the very next line.
+- Import it alongside `make_axes`: `from linalg.style import make_axes, configure_canvas, ...`
+
+**Figure layout standard — dynamic, consistent padding:**
+
+All layout helpers live in `linalg/style.py`. The reference implementation and visual
+verification tool is `notebooks/test_layout.ipynb` — run it after any layout change.
+
+Two rules drive every layout decision:
+1. **The bottom of the lowest control row is always at `slider_y(0)` = 0.045**, giving the
+   same bottom margin whether there is 1 row or 4.  Extra rows stack upward.
+2. **Figure height scales with row count** so the plot area stays width-constrained and
+   the title always has the same breathing room above it.
+
+*Static graphs (no embedded controls)* — use `make_axes()`. One call; no extra setup.
+```python
+fig, ax = make_axes(xlim=(-6.3, 6.3), ylim=(-6.3, 6.3), tick_limit=6)
+ax.set_title("My title", **TITLE_KW)
+plt.show()
+```
+
+*2D slider widgets* — pick the right figsize for the number of rows, then call `slider_rect`.
+`slider_y(row)` gives the y-coordinate for each row (row 0 = lowest, nearest figure bottom).
+```python
+# 1-row widget
+fig = plt.figure(figsize=GRAPH_FIGSIZE, facecolor=BACKGROUND)   # (8, 8.2)
+configure_canvas(fig)
+ax = fig.add_axes(slider_rect(1))                               # == GRAPH_RECT
+sl_x = fig.add_axes([0.10, slider_y(0), 0.36, 0.030])
+sl_y = fig.add_axes([0.54, slider_y(0), 0.36, 0.030])
+
+# 2-row widget (taller figure keeps axes width-constrained — same title headroom)
+fig = plt.figure(figsize=GRAPH_FIGSIZE_2ROW, facecolor=BACKGROUND)   # (8, 8.5)
+configure_canvas(fig)
+ax = fig.add_axes(slider_rect(2))
+sl_ax = fig.add_axes([0.10, slider_y(0), 0.36, 0.030])   # row 0 (bottom)
+sl_bx = fig.add_axes([0.10, slider_y(1), 0.36, 0.030])   # row 1 (top)
+```
+
+*3D figures* — use `slider_rect_3d(n_rows, has_title)` for the axes rect. Always place the
+title with `fig.text()`, never `ax.set_title()` (unreliable on 3D axes).
+```python
+fig = plt.figure(figsize=GRAPH_FIGSIZE, facecolor=BACKGROUND)
+configure_canvas(fig)
+ax = fig.add_axes(slider_rect_3d(1, has_title=True), projection='3d')
+# ... 3D styling + draw ...
+fig.text(0.5, TITLE_3D_Y, "My 3D title", **TITLE_3D_KW)
+# sliders (same slider_y positions as 2D):
+sl = fig.add_axes([0.10, slider_y(0), 0.36, 0.028])
+plt.show()
+```
+
+*Slider styling* — always match this pattern so every slider looks the same:
+```python
+_TRACK  = "#2a3540"   # slider track fill
+_BORDER = "#3a4d5a"   # slider spine colour
+
+for _a in [sl_ax_x, sl_ax_y]:
+    _a.set_facecolor(BACKGROUND)
+    for sp in _a.spines.values():
+        sp.set_edgecolor(_BORDER); sp.set_linewidth(0.8)
+
+sl = mwidgets.Slider(sl_ax_x, "x", -6, 6, valinit=3,
+                     color=PALETTE[0], track_color=_TRACK, valstep=1, initcolor="none")
+sl.label.set_color(PALETTE[0]); sl.label.set_fontfamily("monospace"); sl.label.set_fontsize(10)
+sl.valtext.set_color(TEXT);     sl.valtext.set_fontfamily("monospace"); sl.valtext.set_fontsize(10)
+```
+
+*In the 2D draw function* — `style_ax()` after `ax.clear()`, `set_title(**TITLE_KW)` at the end:
+```python
+def draw(val=None):
+    ax.clear()
+    style_ax(ax, xlim=(-view, view), ylim=(-view, view), tick_limit=6)
+    # ... draw content ...
+    ax.set_title("My title", **TITLE_KW)
+    fig.canvas.draw_idle()
+```
+
 **Widget functions must never return early — always call `plt.show()`:**
 - Set up the figure and axes at the top of the function, before any conditional logic.
 - Handle edge cases (zero vector, invalid input, degenerate state) as content drawn
@@ -225,6 +328,29 @@ correct ones.
 - One way to do a thing, done the same way everywhere. If vectors are drawn with `tail`/`head`
   in one method, they're drawn with `tail`/`head` in all methods.
 - Naming conventions don't drift across files.
+
+**Research before implementing — don't reinvent the wheel:**
+- This project teaches code alongside math. Every line of code a student reads should
+  reflect how things are actually done in Python, matplotlib, NumPy, and the broader
+  ecosystem. Non-standard or invented solutions teach bad habits.
+- Before implementing anything — a calculation, a visualization, a layout, an interaction
+  — ask: does Python, NumPy, matplotlib, or the Jupyter stack already have a standard
+  way to do this? If uncertain, look it up. Use `WebFetch` or `WebSearch` to check the
+  current recommended approach before writing a line of code.
+- A missing package is never a reason to invent a workaround. It is a reason to install
+  the package. Always ask the user before assuming something can't be done correctly.
+- Don't start coding until you're confident you're on the right path. A few minutes of
+  research beats hours of untangling a home-grown solution that turns out to be wrong.
+- This applies to everything: math operations, array manipulation, plot styling, widget
+  interaction, layout, file I/O, type annotations — all of it.
+
+**Test your own work before reporting it done:**
+- Before saying a code change is complete, run it. Use `uv run python3 -c "..."` to
+  verify library API calls, method signatures, and property names against the actual
+  installed version. Never assume an API works — confirm it.
+- When using a method you haven't used before (e.g. `set_check_props`, `set_frame_props`),
+  run `help(ClassName.method)` first to see the exact signature and accepted parameters.
+- A fix that introduces a new error is not a fix.
 
 **Prefer native solutions over custom ones:**
 - Before building something, ask: does the platform already do this?

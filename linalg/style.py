@@ -44,26 +44,41 @@ def _nice_step(limit: float) -> int:
     return max(1, int(limit / 5))
 
 
-def make_axes(
-    figsize: tuple[float, float] = (8, 8),
+def configure_canvas(fig: plt.Figure) -> None:
+    """Strip ipympl chrome from a figure — toolbar, footer, resize handle, padding.
+
+    Safe to call with any backend; only applies settings when ipympl is active.
+    Call immediately after every plt.figure() or plt.subplots() call.
+    """
+    canvas = fig.canvas
+    if not hasattr(canvas, 'toolbar_visible'):
+        return
+    canvas.header_visible = False
+    canvas.toolbar_visible = False
+    canvas.footer_visible = False
+    canvas.resizable = False
+    canvas.layout.padding = '0'
+    canvas.layout.margin = '0'
+    # toolbar_visible=False uses visibility:hidden (preserves space); display:none removes it
+    if hasattr(canvas, 'toolbar'):
+        canvas.toolbar.layout.display = 'none'
+
+
+def style_ax(
+    ax: matplotlib.axes.Axes,
     xlim: tuple[float, float] = (-5, 5),
     ylim: tuple[float, float] = (-5, 5),
     tick_limit: float | None = None,
-) -> tuple[plt.Figure, matplotlib.axes.Axes]:
-    """Create a styled figure and axes — the canvas before any math appears.
+) -> None:
+    """Apply the standard grid/axis styling to an existing axes.
 
-    tick_limit : float | None
-        When set, ticks are computed from this value instead of xlim/ylim.
-        Use this to keep the grid fixed at a known range (e.g. 10) while
-        the view extends slightly further for visual breathing room.
+    Used by make_axes and by widgets that manage their own figure lifecycle
+    (e.g. matplotlib.widgets-based interactive figures that update in-place).
     """
-    fig, ax = plt.subplots(figsize=figsize, facecolor=BACKGROUND)
     ax.set_facecolor(BACKGROUND)
-
     ax.set_xlim(xlim)
     ax.set_ylim(ylim)
 
-    # Ticks from tick_limit when provided, otherwise from the view bounds
     limit_val = tick_limit if tick_limit is not None else max(abs(xlim[0]), xlim[1], abs(ylim[0]), ylim[1])
     step = _nice_step(limit_val)
     max_tick = math.ceil(limit_val / step) * step
@@ -73,7 +88,6 @@ def make_axes(
     ax.grid(True, color=GRID, linewidth=0.8, linestyle="-", zorder=0)
     ax.set_axisbelow(True)
 
-    # Axis lines through origin
     ax.axhline(0, color=AXIS, linewidth=1.2, zorder=1)
     ax.axvline(0, color=AXIS, linewidth=1.2, zorder=1)
 
@@ -83,6 +97,115 @@ def make_axes(
 
     ax.set_aspect("equal")
 
+
+# ── Figure sizes ──────────────────────────────────────────────────────────────
+GRAPH_FIGSIZE        = (8, 8.2)   # 1-row slider widgets
+GRAPH_FIGSIZE_2ROW   = (8, 8.5)   # 2-row slider widgets (keeps axes width-constrained)
+GRAPH_FIGSIZE_STATIC = (8, 7.9)   # no embedded controls — used by make_axes()
+
+# ── Axes rect for static graphs (no embedded controls) ────────────────────────
+GRAPH_RECT_STATIC = [0.08, 0.07, 0.84, 0.87]   # top≈55 px, bot≈40 px
+
+# ── Dynamic slider layout ─────────────────────────────────────────────────────
+# The bottom of the LOWEST slider row is always at _SL_PAD — giving a consistent
+# bottom margin regardless of how many rows there are.  Additional rows stack
+# upward.  The axes bottom adjusts to stay above the top slider row.
+#
+# GRAPH_RECT is derived from these constants (n_rows = 1) and kept as a named
+# alias so existing code that references it still works.
+_SL_H   = 0.030   # height of one slider row (fraction of figure height)
+_SL_PAD = 0.045   # y-coordinate of the bottom edge of row 0 (= bottom margin)
+_SL_GAP = 0.014   # vertical gap between consecutive slider rows
+_SL_AX  = 0.020   # gap from the top of the highest slider row to the axes bottom
+
+_AXES_TOP = 0.950   # 2D axes top fraction (with title)
+
+GRAPH_RECT = [0.08, 0.095, 0.84, 0.855]   # == slider_rect(1), kept for compatibility
+
+TITLE_KW: dict = dict(color=TEXT, fontsize=13, pad=12, fontfamily="monospace")
+
+# ── 3D title and layout constants ─────────────────────────────────────────────
+# 3D titles go via fig.text() — ax.set_title() is unreliable on 3D axes.
+# Place with:  fig.text(0.5, TITLE_3D_Y, "Title", **TITLE_3D_KW)
+TITLE_3D_Y  = 0.965   # y-fraction for fig.text title (va='top' → ~27 px from figure top)
+TITLE_3D_KW: dict = dict(ha="center", va="top", color=TEXT, fontsize=13, fontfamily="monospace")
+
+# 3D axes rect parameters — empirically tuned for elev=25, azim=45
+_3D_L              = 0.03    # left margin (symmetric right margin = 1 - 0.03 - 0.94 = 0.03)
+_3D_W              = 0.94    # axes width
+_3D_TOP_TITLE      = 0.930   # axes top when a title is present (10 px gap below title text)
+_3D_TOP_NO_TITLE   = 1.000   # axes top when no title (fills to figure top)
+_3D_BOT_NO_CTRL    = 0.030   # axes bottom when no slider controls present
+
+
+def slider_rect(n_rows: int = 1, has_title: bool = True) -> list[float]:
+    """Return the 2D axes rect [left, bottom, width, height] for a slider widget.
+
+    n_rows    — number of embedded slider rows (0 = static/no controls)
+    has_title — if False, the axes extends higher (no title reserve at top)
+
+    The bottom of the lowest slider is always at _SL_PAD, so the visual bottom
+    margin is identical whether there is 1 row or 4.  Use slider_y(row) to get
+    the y-coordinate for each slider row.
+
+    Use GRAPH_FIGSIZE for 1-row widgets, GRAPH_FIGSIZE_2ROW for 2-row widgets.
+    """
+    top = _AXES_TOP if has_title else 0.980
+    if n_rows == 0:
+        bottom = 0.060
+    else:
+        bottom = _SL_PAD + n_rows * _SL_H + (n_rows - 1) * _SL_GAP + _SL_AX
+    return [0.08, round(bottom, 4), 0.84, round(top - bottom, 4)]
+
+
+def slider_rect_3d(n_rows: int = 0, has_title: bool = True) -> list[float]:
+    """Return a 3D axes rect for a GRAPH_FIGSIZE figure.
+
+    n_rows    — number of embedded slider rows (0 = no controls)
+    has_title — controls the top margin (leave room for fig.text title)
+
+    The rect uses small side margins (3 % each) so the 3D box has breathing room
+    and is never clipped at the figure edges.  The top extends to _3D_TOP_TITLE
+    (with title) or _3D_TOP_NO_TITLE (no title).
+
+    Always use fig.text(0.5, TITLE_3D_Y, title, **TITLE_3D_KW) for 3D titles.
+    """
+    bottom = _3D_BOT_NO_CTRL if n_rows == 0 else slider_rect(n_rows)[1]
+    top = _3D_TOP_TITLE if has_title else _3D_TOP_NO_TITLE
+    return [_3D_L, round(bottom, 4), _3D_W, round(top - bottom, 4)]
+
+
+def slider_y(row: int) -> float:
+    """Return the y-coordinate for slider row `row` (row 0 = lowest/first).
+
+    Use with GRAPH_FIGSIZE / GRAPH_FIGSIZE_2ROW figures.  Pass to fig.add_axes():
+        fig.add_axes([0.10, slider_y(0), 0.36, 0.030])   # left slider, row 0
+        fig.add_axes([0.54, slider_y(0), 0.36, 0.030])   # right slider, row 0
+        fig.add_axes([0.10, slider_y(1), 0.36, 0.030])   # left slider, row 1
+    """
+    return round(_SL_PAD + row * (_SL_H + _SL_GAP), 4)
+
+
+def make_axes(
+    figsize: tuple[float, float] = GRAPH_FIGSIZE_STATIC,
+    xlim: tuple[float, float] = (-5, 5),
+    ylim: tuple[float, float] = (-5, 5),
+    tick_limit: float | None = None,
+) -> tuple[plt.Figure, matplotlib.axes.Axes]:
+    """Create a styled figure and axes — the canvas before any math appears.
+
+    Uses add_axes() with GRAPH_RECT so every graph has an identical top
+    margin and title position, regardless of xlim/ylim/figsize.
+
+    tick_limit : float | None
+        When set, ticks are computed from this value instead of xlim/ylim.
+        Use this to keep the grid fixed at a known range (e.g. 10) while
+        the view extends slightly further for visual breathing room.
+    """
+    fig = plt.figure(figsize=figsize, facecolor=BACKGROUND)
+    configure_canvas(fig)
+    ax = fig.add_axes(GRAPH_RECT_STATIC)
+    style_ax(ax, xlim, ylim, tick_limit)
     return fig, ax
 
 
