@@ -253,6 +253,26 @@ Two rules drive every layout decision:
 2. **Figure height scales with row count** so the plot area stays width-constrained and
    the title always has the same breathing room above it.
 
+**Always embed sliders in the figure (mwidgets) — never use ipywidgets sliders for graphs.**
+Every interactive graph uses `matplotlib.widgets.Slider` placed inside the figure with
+`fig.add_axes(...)`.  ipywidgets sliders (`w.IntSlider`, `w.interactive_output`) produce a
+different visual style and cannot be positioned consistently.  The `_make_slider` helper
+(defined in `b1000003` and available notebook-wide) creates a correctly styled slider:
+```python
+_TRACK  = "#2a3540"
+_BORDER = "#3a4d5a"
+
+def _make_slider(ax, label, label_color, valmin, valmax, valinit, step=1):
+    ax.set_facecolor(BACKGROUND)
+    for sp in ax.spines.values():
+        sp.set_edgecolor(_BORDER); sp.set_linewidth(0.8)
+    sl = mwidgets.Slider(ax, label, valmin, valmax, valinit=valinit,
+                         color=label_color, track_color=_TRACK, valstep=step, initcolor="none")
+    sl.label.set_color(label_color); sl.label.set_fontfamily("monospace"); sl.label.set_fontsize(10)
+    sl.valtext.set_color(TEXT);      sl.valtext.set_fontfamily("monospace"); sl.valtext.set_fontsize(10)
+    return sl
+```
+
 *Static graphs (no embedded controls)* — use `make_axes()`. One call; no extra setup.
 ```python
 fig, ax = make_axes(xlim=(-6.3, 6.3), ylim=(-6.3, 6.3), tick_limit=6)
@@ -260,69 +280,77 @@ ax.set_title("My title", **TITLE_KW)
 plt.show()
 ```
 
-*2D slider widgets* — pick the right figsize for the number of rows, then call `slider_rect`.
-`slider_y(row)` gives the y-coordinate for each row (row 0 = lowest, nearest figure bottom).
+*2D slider widgets* — figure + axes + sliders are created ONCE at cell level (not inside any
+function).  The draw function clears + redraws; `fig.canvas.draw_idle()` updates the display.
+Pick figsize by row count; `slider_y(row)` gives each row's y-coordinate (row 0 = lowest).
 ```python
-# 1-row widget
-fig = plt.figure(figsize=GRAPH_FIGSIZE, facecolor=BACKGROUND)   # (8, 8.2)
+# ── 1-row widget ──────────────────────────────────────────────────────────────
+fig = plt.figure(figsize=GRAPH_FIGSIZE, facecolor=BACKGROUND)    # (8, 8.2)
 configure_canvas(fig)
-ax = fig.add_axes(slider_rect(1))                               # == GRAPH_RECT
-sl_x = fig.add_axes([0.10, slider_y(0), 0.36, 0.030])
-sl_y = fig.add_axes([0.54, slider_y(0), 0.36, 0.030])
+ax = fig.add_axes(slider_rect(1))                                 # == GRAPH_RECT
+sl_x = _make_slider(fig.add_axes([0.10, slider_y(0), 0.36, 0.030]), 'x', PALETTE[0], -6, 6, 3)
+sl_y = _make_slider(fig.add_axes([0.54, slider_y(0), 0.36, 0.030]), 'y', PALETTE[1], -6, 6, 4)
 
-# 2-row widget (taller figure keeps axes width-constrained — same title headroom)
-fig = plt.figure(figsize=GRAPH_FIGSIZE_2ROW, facecolor=BACKGROUND)   # (8, 8.5)
-configure_canvas(fig)
-ax = fig.add_axes(slider_rect(2))
-sl_ax = fig.add_axes([0.10, slider_y(0), 0.36, 0.030])   # row 0 (bottom)
-sl_bx = fig.add_axes([0.10, slider_y(1), 0.36, 0.030])   # row 1 (top)
-```
-
-*3D figures* — use `slider_rect_3d(n_rows, has_title)` for the axes rect. Always place the
-title with `fig.text()`, never `ax.set_title()` (unreliable on 3D axes).
-```python
-fig = plt.figure(figsize=GRAPH_FIGSIZE, facecolor=BACKGROUND)
-configure_canvas(fig)
-ax = fig.add_axes(slider_rect_3d(1, has_title=True), projection='3d')
-# ... 3D styling + draw ...
-fig.text(0.5, TITLE_3D_Y, "My 3D title", **TITLE_3D_KW)
-# sliders (same slider_y positions as 2D):
-sl = fig.add_axes([0.10, slider_y(0), 0.36, 0.028])
-plt.show()
-```
-
-*Slider styling* — always match this pattern so every slider looks the same:
-```python
-_TRACK  = "#2a3540"   # slider track fill
-_BORDER = "#3a4d5a"   # slider spine colour
-
-for _a in [sl_ax_x, sl_ax_y]:
-    _a.set_facecolor(BACKGROUND)
-    for sp in _a.spines.values():
-        sp.set_edgecolor(_BORDER); sp.set_linewidth(0.8)
-
-sl = mwidgets.Slider(sl_ax_x, "x", -6, 6, valinit=3,
-                     color=PALETTE[0], track_color=_TRACK, valstep=1, initcolor="none")
-sl.label.set_color(PALETTE[0]); sl.label.set_fontfamily("monospace"); sl.label.set_fontsize(10)
-sl.valtext.set_color(TEXT);     sl.valtext.set_fontfamily("monospace"); sl.valtext.set_fontsize(10)
-```
-
-*In the 2D draw function* — `style_ax()` after `ax.clear()`, `set_title(**TITLE_KW)` at the end:
-```python
 def draw(val=None):
     ax.clear()
     style_ax(ax, xlim=(-view, view), ylim=(-view, view), tick_limit=6)
     # ... draw content ...
     ax.set_title("My title", **TITLE_KW)
     fig.canvas.draw_idle()
+
+sl_x.on_changed(draw); sl_y.on_changed(draw)
+draw()
+plt.show()
+
+# ── 2-row widget (taller figure keeps axes width-constrained) ──────────────────
+fig = plt.figure(figsize=GRAPH_FIGSIZE_2ROW, facecolor=BACKGROUND)  # (8, 8.5)
+configure_canvas(fig)
+ax = fig.add_axes(slider_rect(2))
+# Row 0 (bottom): first set of controls
+sl_ax = _make_slider(fig.add_axes([0.10, slider_y(0), 0.36, 0.030]), 'a.x', PALETTE[0], -5, 5, 3)
+sl_ay = _make_slider(fig.add_axes([0.54, slider_y(0), 0.36, 0.030]), 'a.y', PALETTE[0], -5, 5, 1)
+# Row 1 (top): second set of controls
+sl_bx = _make_slider(fig.add_axes([0.10, slider_y(1), 0.36, 0.030]), 'b.x', PALETTE[1], -5, 5, 2)
+sl_by = _make_slider(fig.add_axes([0.54, slider_y(1), 0.36, 0.030]), 'b.y', PALETTE[1], -5, 5, 3)
+# Wide single slider (full row): use [0.10, slider_y(row), 0.80, 0.030]
 ```
 
-**Widget functions must never return early — always call `plt.show()`:**
-- Set up the figure and axes at the top of the function, before any conditional logic.
-- Handle edge cases (zero vector, invalid input, degenerate state) as content drawn
-  inside the plot — a centered message, a dimmed label — never as a reason to `return`
-  before `plt.show()`. An early return leaves the Output widget blank, which looks broken.
-- The axes must always render. What's drawn inside them can vary.
+*3D slider widgets* — same structure as 2D but use `slider_rect_3d(n_rows, has_title)` for
+the axes rect.  Set up static 3D styling once; use an `_artists` list to remove and redraw
+dynamic content.  Always place the title with `fig.text()` — `ax.set_title()` is unreliable
+on 3D axes.
+```python
+fig = plt.figure(figsize=GRAPH_FIGSIZE, facecolor=BACKGROUND)
+configure_canvas(fig)
+ax = fig.add_axes(slider_rect_3d(2, has_title=True), projection='3d')
+# ... one-time 3D setup (panes, grid, axis lines, labels, origin dot) ...
+fig.text(0.5, TITLE_3D_Y, "3D title", **TITLE_3D_KW)   # static title
+sl_x = _make_slider(fig.add_axes([0.10, slider_y(0), 0.36, 0.028]), 'x', PALETTE[0], -5, 5, 3)
+
+_artists = []
+def draw(val=None):
+    for a in _artists:
+        try: a.remove()
+        except: pass
+    _artists.clear()
+    # ... create quivers/text and append to _artists ...
+    # dynamic title (if it includes slider values):
+    ttl = fig.text(0.5, TITLE_3D_Y, f"dynamic title {val}", **TITLE_3D_KW)
+    _artists.append(ttl)
+    fig.canvas.draw_idle()
+
+sl_x.on_changed(draw)
+draw()
+plt.show()
+```
+
+**Draw function rules:**
+- Never return early. Handle edge cases (zero vector, degenerate state) as content drawn
+  inside the axes — a centered message, a dimmed label — not as a reason to skip drawing.
+  An early return leaves the canvas blank, which looks broken.
+- The axes (or artist list) must always be updated. What's drawn inside can vary.
+- Always end with `fig.canvas.draw_idle()`, never `plt.show()` inside the draw function.
+  `plt.show()` is called ONCE at cell level after registering all callbacks.
 
 **Consistency:**
 - One way to do a thing, done the same way everywhere. If vectors are drawn with `tail`/`head`
