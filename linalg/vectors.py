@@ -223,7 +223,7 @@ class Vector:
         all_vectors = [self, *others]
 
         max_extent = max(max(abs(float(c)) for c in v.components) for v in all_vectors)
-        limit = max(max_extent * 1.5, 2.0)
+        limit = max(max_extent * 1.25, 2.0)
 
         default_labels = [f"v{i}" for i in range(len(all_vectors))]
         resolved_labels: list[str] = (
@@ -243,22 +243,27 @@ class Vector:
 
         ax.grid(True, color=style.GRID, linewidth=0.6, linestyle="-")
         ax.tick_params(colors=style.TEXT_DIM, labelsize=8)
-
-        for set_label, label_text in [
-            (ax.set_xlabel, "x"),
-            (ax.set_ylabel, "y"),
-            (ax.set_zlabel, "z"),
-        ]:
-            set_label(label_text, fontfamily="monospace", labelpad=6)
-
-        ax.xaxis.label.set_color(style.TEXT_DIM)
-        ax.yaxis.label.set_color(style.TEXT_DIM)
-        ax.zaxis.label.set_color(style.TEXT_DIM)
+        ax.set_xlabel("")
+        ax.set_ylabel("")
+        ax.set_zlabel("")
 
         ax.set_xlim(-limit, limit)
         ax.set_ylim(-limit, limit)
         ax.set_zlim(-limit, limit)
         ax.view_init(elev=20, azim=45)
+
+        # Dashed axis lines through origin with labels at their positive tips
+        lbl = limit * 1.08
+        for xs, ys, zs in [
+            ([-limit, limit], [0, 0], [0, 0]),
+            ([0, 0], [-limit, limit], [0, 0]),
+            ([0, 0], [0, 0], [-limit, limit]),
+        ]:
+            ax.plot(xs, ys, zs, color=style.TEXT, linewidth=1.2, linestyle="-", zorder=1)
+        ax.text(lbl, 0, 0, "x", color=style.TEXT, fontsize=11, fontfamily="monospace", ha="center", va="center")
+        ax.text(0, lbl, 0, "y", color=style.TEXT, fontsize=11, fontfamily="monospace", ha="center", va="center")
+        ax.text(0, 0, lbl, "z", color=style.TEXT, fontsize=11, fontfamily="monospace", ha="center", va="center")
+        ax.scatter([0], [0], [0], color=style.TEXT_DIM, s=25, zorder=9)
 
         legend_patches = []
 
@@ -272,8 +277,8 @@ class Vector:
                 linewidth=2.2,
             )
 
-            ax.plot([0, vec.x], [0, vec.y], [0, 0], color=color, lw=1.0, ls="--", alpha=0.3)
-            ax.plot([vec.x, vec.x], [vec.y, vec.y], [0, vec.z], color=color, lw=1.0, ls="--", alpha=0.3)
+            ax.plot([0, vec.x], [0, vec.y], [0, 0], color=color, lw=1.2, ls="--", alpha=0.6)
+            ax.plot([vec.x, vec.x], [vec.y, vec.y], [0, vec.z], color=color, lw=1.2, ls="--", alpha=0.6)
 
             push = 0.12
             ax.text(
@@ -311,7 +316,6 @@ class Vector:
             fontfamily="monospace",
         )
 
-        plt.tight_layout()
         plt.show()
 
     def show(
@@ -392,8 +396,8 @@ class Vector:
                 zorder=4,
             )
 
-            ax.plot([origin[0], head[0]], [origin[1], origin[1]], color=color, lw=1, linestyle="--", alpha=0.4, zorder=2)
-            ax.plot([head[0], head[0]], [origin[1], head[1]], color=color, lw=1, linestyle="--", alpha=0.4, zorder=2)
+            ax.plot([origin[0], head[0]], [origin[1], origin[1]], color=color, lw=1.2, linestyle="--", alpha=0.65, zorder=2)
+            ax.plot([head[0], head[0]], [origin[1], head[1]], color=color, lw=1.2, linestyle="--", alpha=0.65, zorder=2)
             ax.scatter([head[0]], [head[1]], color=color, s=40, zorder=8)
 
             style.label_near_tip(
