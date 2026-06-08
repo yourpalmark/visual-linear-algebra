@@ -224,6 +224,13 @@ correct ones.
 - This applies to every arrow drawn with `ax.annotate` in every notebook and library file,
   static or interactive.
 
+**Arrow line weights — dashed thinner than solid, consistent across states:**
+- Dashed arrows (component paths, tip-to-tail segments): `lw=1.5`.
+- Solid arrows (results, primary vectors): `lw=2.5`.
+- Never override these per-state (e.g. when a checkbox is ticked). The weight is set by
+  style (dashed vs solid), not by which UI state is active. A dashed arrow must look the
+  same whether it is the only thing on screen or one of four overlapping paths.
+
 **Component guide lines — consistent visual weight (2D):**
 - Draw x/y component guides as dashed lines at `lw=1.2, linestyle='--', alpha=0.65`.
 - This applies to `Vector.show()`, every 2D widget, and any standalone diagram. Never use
