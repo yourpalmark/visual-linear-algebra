@@ -186,6 +186,22 @@ correct ones.
   - `**text**` → rendered as bold (e.g. `x**2` becomes `x2`)
   `esc()` prevents all three by HTML-encoding `&`, `<`, `>`, `*`, and leading `#`.
 
+## Styleguide
+
+**All visual and style decisions must follow `STYLEGUIDE.md`** at the project root.
+Check it before implementing any color, widget, overlay, or layout choice.
+Key rules are summarised below; `STYLEGUIDE.md` is the authoritative reference.
+
+**Never use ipywidgets for graph controls.** All controls that interact with
+matplotlib figures (sliders, checkboxes, toggle buttons) must be matplotlib
+widgets embedded in the figure via `fig.add_axes(...)`. ipywidgets live outside
+the figure and cannot be positioned consistently with the graph content.
+
+**Widget placement — the one rule:**
+> *Does this control change a **number**, or does it change what's **visible**?*
+> - Changes a number (coordinate, angle, magnitude) → **slider below the graph**
+> - Changes visibility or mode (show/hide, switch projection) → **toggle overlay on graph**
+
 **Interactive widgets — output above, controls below:**
 - Always `display(output, controls)` — never `display(controls, output)`.
 - The user looks at the visual first, then reaches for the slider. The layout should
