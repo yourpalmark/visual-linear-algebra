@@ -99,9 +99,9 @@ def style_ax(
 
 
 # ── Figure sizes ──────────────────────────────────────────────────────────────
-GRAPH_FIGSIZE        = (8, 8.2)   # 1-row slider widgets
-GRAPH_FIGSIZE_2ROW   = (8, 8.5)   # 2-row slider widgets (keeps axes width-constrained)
-GRAPH_FIGSIZE_3ROW   = (8, 8.8)   # 3-row slider widgets
+GRAPH_FIGSIZE        = (8, 8.4)   # 1-row slider widgets
+GRAPH_FIGSIZE_2ROW   = (8, 8.7)   # 2-row slider widgets (keeps axes width-constrained)
+GRAPH_FIGSIZE_3ROW   = (8, 9.0)   # 3-row slider widgets
 GRAPH_FIGSIZE_STATIC = (8, 7.9)   # no embedded controls — used by make_axes()
 
 # ── Axes rect for static graphs (no embedded controls) ────────────────────────
@@ -117,11 +117,11 @@ GRAPH_RECT_STATIC = [0.08, 0.07, 0.84, 0.87]   # top≈55 px, bot≈40 px
 _SL_H   = 0.030   # height of one slider row (fraction of figure height)
 _SL_PAD = 0.045   # y-coordinate of the bottom edge of row 0 (= bottom margin)
 _SL_GAP = 0.014   # vertical gap between consecutive slider rows
-_SL_AX  = 0.020   # gap from the top of the highest slider row to the axes bottom
+_SL_AX  = 0.045   # gap from the top of the highest slider row to the axes bottom
 
 _AXES_TOP = 0.950   # 2D axes top fraction (with title)
 
-GRAPH_RECT = [0.08, 0.095, 0.84, 0.855]   # == slider_rect(1), kept for compatibility
+GRAPH_RECT = [0.08, 0.120, 0.84, 0.830]   # == slider_rect(1), kept for compatibility
 
 TITLE_KW: dict = dict(color=TEXT, fontsize=13, pad=12, fontfamily="monospace")
 
