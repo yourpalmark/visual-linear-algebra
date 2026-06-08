@@ -400,8 +400,8 @@ class Vector:
                 annotation_clip=False,
             )
 
-            ax.plot([origin[0], head[0]], [origin[1], origin[1]], color=color, lw=1.2, linestyle="--", alpha=0.65, zorder=2)
-            ax.plot([head[0], head[0]], [origin[1], head[1]], color=color, lw=1.2, linestyle="--", alpha=0.65, zorder=2)
+            ax.plot([origin[0], head[0]], [origin[1], origin[1]], color=style.PALETTE[1], lw=1.2, linestyle="--", alpha=0.65, zorder=2)
+            ax.plot([head[0], head[0]], [origin[1], head[1]], color=style.PALETTE[2], lw=1.2, linestyle="--", alpha=0.65, zorder=2)
             ax.scatter([head[0]], [head[1]], color=color, s=40, zorder=8)
 
             style.label_near_tip(
@@ -420,7 +420,6 @@ class Vector:
             )
 
         first_vec = all_vectors[0]
-        first_color = style.PALETTE[0]
         arc_radius = limit * 0.15
         arc = mpatches.Arc(
             origin,
@@ -429,7 +428,7 @@ class Vector:
             angle=0,
             theta1=0,
             theta2=first_vec.angle(),
-            color=first_color,
+            color=style.PALETTE[3],
             lw=1.2,
             alpha=0.6,
         )
@@ -439,9 +438,8 @@ class Vector:
             arc_radius * 1.3 * np.cos(arc_mid_angle),
             arc_radius * 1.3 * np.sin(arc_mid_angle),
             f"{first_vec.angle():.1f}°",
-            color=first_color,
+            color=style.PALETTE[3],
             fontsize=8,
-            alpha=0.7,
             ha="center",
             va="center",
             fontfamily="monospace",
