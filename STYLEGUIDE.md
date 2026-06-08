@@ -78,11 +78,33 @@ Component guide lines always: `lw=1.2, ls='--', alpha=0.65`
 
 - Embedded in figure via `fig.add_axes([left, slider_y(row), width, height])`
 - Standard x position: `left=0.10` (left slider) or `left=0.54` (right slider)
-- Standard width: `0.36` max — never wider than half the graph
+- **Maximum width: `0.36`** — never more than half the 0.84 plot area. A lone slider on a row still goes at `[0.10, slider_y(row), 0.36, height]`, left-aligned. No full-row wide sliders.
 - Labels ≥ 4 chars: right slider at `0.57`, width `0.33` (extra gap prevents value-text overlap)
 - Height: `0.030` for 2D widgets, `0.028` for 3D
 - Color: label color matches what the slider controls (x → PALETTE[1], y → PALETTE[2], θ → PALETTE[3], per-vector → that vector's color)
 - Use `_make_slider()` helper for consistent styling
+
+### Slider ordering — parameters in natural reading order
+
+Controls should appear in the order a student would naturally encounter them: **the first/primary parameter occupies the highest row** (closest to the graph). Reading the slider panel from top to bottom mirrors reading the parameter list left to right.
+
+- `x` before `y` before `z` → x at highest row, z at row 0 (bottom)
+- `a` before `b` before `c` → a at highest row, c at row 0
+- `x₁` before `x₂` → x₁ at the higher row
+- Within a single row, left comes before right (x on the left, y on the right)
+
+```python
+# 3 rows: x/y/z on separate rows — x is top, z is bottom
+sl_x = _make_slider(fig.add_axes([0.10, slider_y(2), 0.36, 0.028]), 'x', ...)  # top
+sl_y = _make_slider(fig.add_axes([0.10, slider_y(1), 0.36, 0.028]), 'y', ...)  # middle
+sl_z = _make_slider(fig.add_axes([0.10, slider_y(0), 0.36, 0.028]), 'z', ...)  # bottom
+
+# 2 rows: two vectors — a is top row, b is bottom row
+sl_ax = _make_slider(fig.add_axes([0.10, slider_y(1), 0.36, 0.030]), 'a.x', ...)  # top-left
+sl_ay = _make_slider(fig.add_axes([0.54, slider_y(1), 0.36, 0.030]), 'a.y', ...)  # top-right
+sl_bx = _make_slider(fig.add_axes([0.10, slider_y(0), 0.36, 0.030]), 'b.x', ...)  # bottom-left
+sl_by = _make_slider(fig.add_axes([0.54, slider_y(0), 0.36, 0.030]), 'b.y', ...)  # bottom-right
+```
 
 ### Toggle buttons / checkboxes (overlaid on graph)
 
@@ -189,11 +211,14 @@ State management: maintain a single mutable list `_state = ['option_a']`. In the
 |---|---|---|
 | `GRAPH_FIGSIZE` | `(8, 8.2)` | 1-row slider widget |
 | `GRAPH_FIGSIZE_2ROW` | `(8, 8.5)` | 2-row slider widget |
+| `GRAPH_FIGSIZE_3ROW` | `(8, 8.8)` | 3-row slider widget |
 | `GRAPH_RECT` | `[0.08, 0.095, 0.84, 0.855]` | Static graph (no controls) |
 | `slider_rect(1)` | `[0.08, 0.095, 0.84, 0.855]` | 1-row interactive widget |
 | `slider_rect(2)` | `[0.08, 0.139, 0.84, 0.811]` | 2-row interactive widget |
-| `slider_y(0)` | `0.045` | y-position of bottom slider row |
+| `slider_rect(3)` | `[0.08, 0.183, 0.84, 0.767]` | 3-row interactive widget |
+| `slider_y(0)` | `0.045` | y-position of bottom slider row (first in code, last parameter) |
 | `slider_y(1)` | `~0.090` | y-position of second slider row |
+| `slider_y(2)` | `~0.134` | y-position of third slider row (top, first parameter) |
 
 The **bottom of the lowest control row is always `slider_y(0) = 0.045`**, giving the same bottom margin for any row count.
 
@@ -267,5 +292,6 @@ ax.text(0,   0,   lbl, 'z', color=_Z_COLOR, fontsize=11, fontfamily='monospace',
 - Origin dot: `ax.scatter([0],[0],[0], color=TEXT_DIM, s=25, zorder=9)`
 - Camera: `view_init(elev=25, azim=45)`
 - Default camera for `_show_3d()`: `view_init(elev=20, azim=45)`
+- **Always call `ax.disable_mouse_rotation()` immediately after creating a 3D axes.** Mouse drag rotation is disabled by default — enable it only when a figure is explicitly designed for free exploration.
 - Never `plt.tight_layout()` on 3D figures
 - Static title via `fig.text(0.5, TITLE_3D_Y, ..., **TITLE_3D_KW)`

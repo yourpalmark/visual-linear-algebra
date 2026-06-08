@@ -101,6 +101,7 @@ def style_ax(
 # ── Figure sizes ──────────────────────────────────────────────────────────────
 GRAPH_FIGSIZE        = (8, 8.2)   # 1-row slider widgets
 GRAPH_FIGSIZE_2ROW   = (8, 8.5)   # 2-row slider widgets (keeps axes width-constrained)
+GRAPH_FIGSIZE_3ROW   = (8, 8.8)   # 3-row slider widgets
 GRAPH_FIGSIZE_STATIC = (8, 7.9)   # no embedded controls — used by make_axes()
 
 # ── Axes rect for static graphs (no embedded controls) ────────────────────────

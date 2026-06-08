@@ -333,8 +333,17 @@ def _make_slider(ax, label, label_color, valmin, valmax, valinit, step=1):
 **Slider width — never wider than half the graph, always left-justified:**
 - Maximum slider width is `0.36` (figure fraction) — half of the 0.84 plot area.
   Never use a wider slider. The standard two-slider row is left at `0.10` and right at `0.54`,
-  both width `0.36`. A single slider goes at `[0.10, slider_y(row), 0.36, 0.030]` — left edge
-  at `0.10`, same as the left column. Never center or right-align a slider.
+  both width `0.36`. A single slider on a row goes at `[0.10, slider_y(row), 0.36, 0.030]` —
+  left edge at `0.10`, same as the left column. Never center, right-align, or stretch a slider
+  to fill the row.
+
+**Slider ordering — parameters in natural reading order, top to bottom:**
+- The first/primary parameter gets the highest row (closest to the graph). Reading the slider
+  panel from top (graph edge) to bottom gives the natural parameter order.
+- `x` before `y` before `z` → x at `slider_y(2)`, y at `slider_y(1)`, z at `slider_y(0)`
+- `a` before `b` → a at `slider_y(1)`, b at `slider_y(0)` (for a 2-row widget)
+- Within a row, left before right: `a.x` on the left, `a.y` on the right
+- See STYLEGUIDE.md for full examples.
 
 **Overlay checkboxes — always anchored to the graph grid's bottom-left corner:**
 - Position: `[0.08, slider_rect(n_rows)[1], width, height]` — the x matches the graph left
@@ -382,13 +391,12 @@ plt.show()
 fig = plt.figure(figsize=GRAPH_FIGSIZE_2ROW, facecolor=BACKGROUND)  # (8, 8.5)
 configure_canvas(fig)
 ax = fig.add_axes(slider_rect(2))
-# Row 0 (bottom): first set of controls
-sl_ax = _make_slider(fig.add_axes([0.10, slider_y(0), 0.36, 0.030]), 'a.x', PALETTE[0], -5, 5, 3)
-sl_ay = _make_slider(fig.add_axes([0.54, slider_y(0), 0.36, 0.030]), 'a.y', PALETTE[0], -5, 5, 1)
-# Row 1 (top): second set of controls
-sl_bx = _make_slider(fig.add_axes([0.10, slider_y(1), 0.36, 0.030]), 'b.x', PALETTE[1], -5, 5, 2)
-sl_by = _make_slider(fig.add_axes([0.54, slider_y(1), 0.36, 0.030]), 'b.y', PALETTE[1], -5, 5, 3)
-# Wide single slider (full row): use [0.10, slider_y(row), 0.80, 0.030]
+# Row 1 (top, closest to graph): first parameter — a
+sl_ax = _make_slider(fig.add_axes([0.10, slider_y(1), 0.36, 0.030]), 'a.x', PALETTE[0], -5, 5, 3)
+sl_ay = _make_slider(fig.add_axes([0.54, slider_y(1), 0.36, 0.030]), 'a.y', PALETTE[0], -5, 5, 1)
+# Row 0 (bottom): second parameter — b
+sl_bx = _make_slider(fig.add_axes([0.10, slider_y(0), 0.36, 0.030]), 'b.x', PALETTE[1], -5, 5, 2)
+sl_by = _make_slider(fig.add_axes([0.54, slider_y(0), 0.36, 0.030]), 'b.y', PALETTE[1], -5, 5, 3)
 ```
 
 *3D slider widgets* — same structure as 2D but use `slider_rect_3d(n_rows, has_title)` for
@@ -399,6 +407,7 @@ on 3D axes.
 fig = plt.figure(figsize=GRAPH_FIGSIZE, facecolor=BACKGROUND)
 configure_canvas(fig)
 ax = fig.add_axes(slider_rect_3d(2, has_title=True), projection='3d')
+ax.disable_mouse_rotation()   # always — 3D graphs are non-interactive by default
 # ... one-time 3D setup (panes, grid, axis lines, labels, origin dot) ...
 fig.text(0.5, TITLE_3D_Y, "3D title", **TITLE_3D_KW)   # static title
 sl_x = _make_slider(fig.add_axes([0.10, slider_y(0), 0.36, 0.028]), 'x', PALETTE[0], -5, 5, 3)
