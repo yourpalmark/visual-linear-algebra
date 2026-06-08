@@ -192,6 +192,12 @@ correct ones.
 Check it before implementing any color, widget, overlay, or layout choice.
 Key rules are summarised below; `STYLEGUIDE.md` is the authoritative reference.
 
+**STYLEGUIDE.md is the single source of truth for style.** When establishing or
+changing any visual rule — color, sizing, placement, widget type, overlay spec —
+always add it to or update `STYLEGUIDE.md` first, then implement it in the notebooks.
+Never make one-off style decisions inline or document them only in CLAUDE.md.
+If a rule already exists in CLAUDE.md but belongs in the styleguide, move it there.
+
 **Never use ipywidgets for graph controls.** All controls that interact with
 matplotlib figures (sliders, checkboxes, toggle buttons) must be matplotlib
 widgets embedded in the figure via `fig.add_axes(...)`. ipywidgets live outside
