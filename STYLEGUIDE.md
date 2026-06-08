@@ -291,12 +291,16 @@ ax.text(0,   0,   lbl, 'z', color=_Z_COLOR, fontsize=11, fontfamily='monospace',
 
 - **Component guide lines match axis colors** — x → `_X_COLOR` (#d45050), y → `_Y_COLOR` (#50b070), z → `_Z_COLOR` (#5070d4). Never use the vector color or a generic color for component guides. This also applies to 2D: x guide → `PALETTE[1]` (seafoam), y guide → `PALETTE[2]` (terracotta).
 - Component guides: `lw=1.2, ls='--', alpha=0.6`
-- **Always draw all three component lines** — x, y, and z — as a staircase from origin to tip:
+- **Always draw all three component lines** — x, y, and z. Use the **parallel-to-axis** pattern so no guide overlaps the axes themselves:
   ```python
-  gx, = ax.plot([0, vx], [0, 0],   [0, 0],  color=_X_COLOR, lw=1.2, ls='--', alpha=0.6)
+  # gx: parallel to x-axis at y=vy — shows x extent without overlapping the x-axis
+  gx, = ax.plot([0, vx], [vy, vy], [0, 0],  color=_X_COLOR, lw=1.2, ls='--', alpha=0.6)
+  # gy: parallel to y-axis at x=vx — shows y extent without overlapping the y-axis
   gy, = ax.plot([vx, vx], [0, vy], [0, 0],  color=_Y_COLOR, lw=1.2, ls='--', alpha=0.6)
+  # gz: vertical from floor to tip — shows z component
   gz, = ax.plot([vx, vx], [vy, vy], [0, vz], color=_Z_COLOR, lw=1.2, ls='--', alpha=0.6)
   ```
+  Never draw a component guide along an axis itself — it becomes invisible against the axis line.
 - Origin dot: `ax.scatter([0],[0],[0], color=TEXT_DIM, s=25, zorder=9)`
 - Camera: `view_init(elev=25, azim=45)`
 - Default camera for `_show_3d()`: `view_init(elev=20, azim=45)`
