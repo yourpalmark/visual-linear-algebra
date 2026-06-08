@@ -191,12 +191,16 @@ correct ones.
 - The user looks at the visual first, then reaches for the slider. The layout should
   match that natural reading order.
 
-**Vector labels use `style.label_near_tip()`:**
-- Always use `label_near_tip(ax, tip_x, tip_y, text, limit=limit, color=color)` for any label
-  placed near a vector's arrowhead. It handles radial placement, direction-aware alignment,
-  far-edge clamping, dark bbox, and clip_on automatically.
+**Vector name labels use `style.seg_label()` — midpoint, perpendicular offset:**
+- Always use `seg_label(ax, x0, y0, x1, y1, text, color, side=±1)` to label a vector by
+  name ('a', 'b', 'v', 'a+b', etc.). Places the label at the segment midpoint, offset
+  perpendicular to the arrow direction, with a dark bbox that punches through the line.
+- `side=+1` puts the label to the left of travel (CCW); `side=-1` puts it to the right.
+  Alternate sides when two paths share a direction to prevent stacking.
 - Defined in `linalg/style.py`. Imported alongside `make_axes` in every notebook setup cell.
 - Scatter dots at the arrowhead still need `zorder=8` to render above the label bbox.
+- Use `label_near_tip()` only for coordinate values displayed past the arrowhead (e.g.
+  the result point `(x, y)` in the addition widget). Never use it for vector name labels.
 
 **Vector labels use radial placement — pushed just past the arrowhead:**
 - Place the label at `tip + cos_a * push, tip + sin_a * push` — along the arrow direction,
