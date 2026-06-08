@@ -231,16 +231,18 @@ correct ones.
   style (dashed vs solid), not by which UI state is active. A dashed arrow must look the
   same whether it is the only thing on screen or one of four overlapping paths.
 
-**x/y color standard — consistent across ALL graphs in all lessons:**
-- **x component / x slider**: always `PALETTE[1]` (seafoam).
-- **y component / y slider**: always `PALETTE[2]` (terracotta).
-- This applies to: component dashed lines, slider label colors, arc/angle markers when
-  the arc represents θ tied to the θ slider, and any inline text labeling x or y.
-- The vector itself keeps its own color (typically `PALETTE[0]` gold). x/y colors are
-  strictly for the *components*, not the vector arrow.
-- When a widget has an angle slider (θ), the angle arc color must match the θ slider color.
-- Slider label colors are set via `_make_slider(ax, label, PALETTE[1], ...)` for x and
-  `PALETTE[2]` for y — never use `PALETTE[0]` for an x or y slider label.
+**Color palette roles — consistent across ALL graphs in all lessons:**
+- **x component / x slider**: always `PALETTE[1]` (seafoam `#5fc4a0`).
+- **y component / y slider**: always `PALETTE[2]` (terracotta `#e07b5a`).
+- **θ angle arc / standalone θ slider**: always `PALETTE[3]` (sky blue `#8bb4e8`).
+  - "Standalone" means a generic angle — e.g. the `θ` slider in the scale/direction widget.
+  - Per-vector angle sliders (`θ(a)`, `θ(b)`) stay coded by their vector color (`PALETTE[0]`/`[1]`).
+  - The angle-between arc in the dot product uses `PALETTE[3]`.
+- **Unit vector v̂**: always `PALETTE[4]` (violet `#c78cd4`) — distinct from both v and its components.
+- The vector itself keeps its own color (typically `PALETTE[0]` gold). x/y/θ colors are
+  strictly for components and angles, not the vector arrow itself.
+- Slider label colors are set via `_make_slider(ax, label, PALETTE[1], ...)` for x,
+  `PALETTE[2]` for y, and `PALETTE[3]` for standalone θ sliders.
 - **Longer labels (≥ 4 chars) need more gap:** right slider at `0.57` width `0.33` instead
   of the standard `0.54`/`0.36`. This prevents the right label from overlapping the left
   slider's value text (e.g. `θ(a)`, `θ(b)`, `θ(b̂)` all need this treatment).
