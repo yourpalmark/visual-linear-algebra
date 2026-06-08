@@ -231,6 +231,20 @@ correct ones.
   style (dashed vs solid), not by which UI state is active. A dashed arrow must look the
   same whether it is the only thing on screen or one of four overlapping paths.
 
+**x/y color standard — consistent across ALL graphs in all lessons:**
+- **x component / x slider**: always `PALETTE[1]` (seafoam).
+- **y component / y slider**: always `PALETTE[2]` (terracotta).
+- This applies to: component dashed lines, slider label colors, arc/angle markers when
+  the arc represents θ tied to the θ slider, and any inline text labeling x or y.
+- The vector itself keeps its own color (typically `PALETTE[0]` gold). x/y colors are
+  strictly for the *components*, not the vector arrow.
+- When a widget has an angle slider (θ), the angle arc color must match the θ slider color.
+- Slider label colors are set via `_make_slider(ax, label, PALETTE[1], ...)` for x and
+  `PALETTE[2]` for y — never use `PALETTE[0]` for an x or y slider label.
+- **Longer labels (≥ 4 chars) need more gap:** right slider at `0.57` width `0.33` instead
+  of the standard `0.54`/`0.36`. This prevents the right label from overlapping the left
+  slider's value text (e.g. `θ(a)`, `θ(b)`, `θ(b̂)` all need this treatment).
+
 **Component guide lines — consistent visual weight (2D):**
 - Draw x/y component guides as dashed lines at `lw=1.2, linestyle='--', alpha=0.65`.
 - This applies to `Vector.show()`, every 2D widget, and any standalone diagram. Never use
