@@ -302,7 +302,7 @@ the figure and cannot be positioned consistently with the graph content.
 **Figure layout standard — dynamic, consistent padding:**
 
 All layout helpers live in `linalg/style.py`. The reference implementation and visual
-verification tool is `notebooks/test_layout.ipynb` — run it after any layout change.
+verification tool is `notebooks/test_styleguide.ipynb` — run it after any layout or style change.
 
 Two rules drive every layout decision:
 1. **The bottom of the lowest control row is always at `slider_y(0)` = 0.045**, giving the
