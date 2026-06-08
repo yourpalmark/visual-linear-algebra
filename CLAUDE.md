@@ -347,18 +347,19 @@ def _make_slider(ax, label, label_color, valmin, valmax, valinit, step=1):
 - Within a row, left before right: `a.x` on the left, `a.y` on the right
 - See STYLEGUIDE.md for full examples.
 
-**Overlay checkboxes — always anchored to the graph grid's bottom-left corner:**
-- Position: `[0.08, slider_rect(n_rows)[1], width, height]` — the x matches the graph left
-  edge (`0.08`) and the y matches the graph axes bottom (which varies by row count).
-  - 1-row widget: `[0.08, 0.120, width, height]`
-  - 2-row widget: `[0.08, 0.164, width, height]`
-- The checkbox box sits at the very bottom-left of the plot area, never floating mid-graph.
-- Width: match the widest label text. Height: ~0.046 per label row.
-- Color each label individually to match its corresponding vector color in the plot.
-  Never use a single loop that sets all labels to `TEXT` — color them with `cb.labels[i].set_color(color)`.
-  Longer slider gaps: widgets with 4-char labels (e.g. `θ(a)`, `θ(b)`) need the right slider
-  at `0.57` with width `0.33` to prevent the label of the right slider overlapping the value
-  text of the left slider.
+**Overlay controls — always use the three helpers from `linalg/style.py`:**
+
+```python
+from linalg.style import text_overlay, checkbox_overlay, toggle_overlay, _OC_ACTIVE, _OC_BG
+```
+
+- `text_overlay(fig, lines, n_widget_rows)` — plain text rows
+- `checkbox_overlay(fig, labels, colors, checked, n_widget_rows)` — color-coded checkboxes
+- `toggle_overlay(fig, btn_specs, text_lines, n_widget_rows)` → `(bg, [btns…], [texts…])`
+
+All three anchor automatically to the bottom-left corner at the bottom-most gridline (the helpers
+account for the centering offset from `set_aspect('equal')` so you never compute positions manually).
+See `STYLEGUIDE.md → Overlay System` for the full spec and usage examples.
 
 *Static graphs (no embedded controls)* — use `make_axes()`. One call; no extra setup.
 ```python
