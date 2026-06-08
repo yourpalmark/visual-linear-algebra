@@ -4,6 +4,12 @@ An interactive, visual approach to learning Linear Algebra — built for people 
 
 Every concept is taught three ways: the **math** (intuition first, formula second), the **visuals** (beautiful, interactive, nature-inspired), and the **code** (the actual NumPy and Matplotlib calls, explained). Nothing is a black box.
 
+<p align="center">
+  <img src="assets/screenshot_2d.png" width="48%" alt="2D vector addition" />
+  &nbsp;
+  <img src="assets/screenshot_3d.png" width="48%" alt="3D cross product" />
+</p>
+
 ---
 
 ## Who this is for
