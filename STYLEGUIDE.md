@@ -89,10 +89,13 @@ Component guide lines always: `lw=1.2, ls='--', alpha=0.65`
 Anything that shows/hides a graph element or switches a view mode goes **on top of the graph** as an overlay, never below as an external widget.
 
 - Position: lower-left of the graph area, **above** any info overlay box
+- Gap from info box top: `0.008` figure fraction
 - Background: the axes facecolor serves as the overlay background (no separate Rectangle needed)
 - Border: `edgecolor='#3a4d5a', linewidth=0.8`
-- Height: `0.032` figure fraction (same visual weight as sliders)
-- Width per button: `0.155` figure fraction (two fit side-by-side starting at x=0.08)
+- **Height: `0.026`** figure fraction — tight padding around 9pt text
+- **Width per button: `0.115`** figure fraction — fits 8-char label with ~3mm side padding
+- Gap between buttons: `0.004` figure fraction
+- Two buttons side-by-side: A at `[0.08, y, 0.115, 0.026]`, B at `[0.199, y, 0.115, 0.026]`
 
 **Never use ipywidgets (w.ToggleButtons, w.Checkbox, etc.) for graph controls.** All controls that interact with matplotlib figures must be matplotlib widgets so they can be positioned inside the figure.
 
@@ -132,7 +135,7 @@ box_w = n_chars * _OVL_CW + 2 * _OVL_PAD
 box_h = n_rows  * _OVL_RH + 2 * _OVL_PAD
 ```
 
-For widgets with small data ranges (e.g. dot product ±1.5), use a **fixed box width** to avoid autoscaling issues. Always call `ax.autoscale(False)` after `style_ax` and re-lock limits at the end of the draw function.
+For widgets with bounded data ranges (e.g. dot product ±3.45), use a **fixed box width** to avoid autoscaling issues, or set `ax.autoscale(False)` immediately after `style_ax` and re-lock limits at the end of the draw function. Always call `ax.autoscale(False)` after `style_ax` and re-lock limits at the end of the draw function.
 
 ---
 
