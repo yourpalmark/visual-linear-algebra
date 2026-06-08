@@ -290,6 +290,12 @@ def _make_slider(ax, label, label_color, valmin, valmax, valinit, step=1):
     return sl
 ```
 
+**Slider width — never wider than half the graph, always left-justified:**
+- Maximum slider width is `0.36` (figure fraction) — half of the 0.84 plot area.
+  Never use a wider slider. The standard two-slider row is left at `0.10` and right at `0.54`,
+  both width `0.36`. A single slider goes at `[0.10, slider_y(row), 0.36, 0.030]` — left edge
+  at `0.10`, same as the left column. Never center or right-align a slider.
+
 *Static graphs (no embedded controls)* — use `make_axes()`. One call; no extra setup.
 ```python
 fig, ax = make_axes(xlim=(-6.3, 6.3), ylim=(-6.3, 6.3), tick_limit=6)
