@@ -426,6 +426,25 @@ plt.show()
 - Always end with `fig.canvas.draw_idle()`, never `plt.show()` inside the draw function.
   `plt.show()` is called ONCE at cell level after registering all callbacks.
 
+**Displayed formula values must be self-consistent — always derive from rounded display values:**
+- When a formula shows `A × B = C` or `y / |v| = sin θ`, every value the reader sees must
+  agree with every other value they see. Never compute the result from full-precision
+  intermediates and then display rounded inputs alongside it.
+- Round the inputs to their display precision first, then compute the displayed result from
+  those rounded values:
+  ```python
+  # Wrong — inputs rounded independently, result from full-precision intermediate:
+  line = f'{shadow:.2f} × {onto_mag:.2f} = {d:.2f}'   # -0.17 × 2.00 = -0.35 ✗
+
+  # Right — result computed from the same rounded values shown:
+  s = round(shadow, 2); m = round(onto_mag, 2)
+  line = f'{s:.2f} × {m:.2f} = {round(s * m, 2):.2f}'  # -0.17 × 2.00 = -0.34 ✓
+  ```
+- The same rule applies to any quantity derived from a displayed intermediate: if `sin θ` is
+  shown as `y / |v|`, compute `sin_v = round(y / mag_disp, 3)` where `mag_disp = round(mag, 3)`.
+  "Unavoidable floating-point rounding" is never an excuse — use the displayed values and be
+  consistent.
+
 **Consistency:**
 - One way to do a thing, done the same way everywhere. If vectors are drawn with `tail`/`head`
   in one method, they're drawn with `tail`/`head` in all methods.
