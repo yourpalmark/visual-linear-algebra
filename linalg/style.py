@@ -267,6 +267,50 @@ def label_near_tip(
     )
 
 
+def seg_label(
+    ax: matplotlib.axes.Axes,
+    x0: float,
+    y0: float,
+    x1: float,
+    y1: float,
+    text: str,
+    color: str,
+    *,
+    side: int = 1,
+    pad_fraction: float = 0.05,
+    fontsize: int = 11,
+    alpha: float = 1.0,
+) -> None:
+    """Place a label at the midpoint of a vector segment, offset perpendicular to it.
+
+    Like a river carving a canyon — the label sits beside the flow, not in it.
+    The dark bbox background occludes the arrow line so the text is always readable.
+
+    side=+1  places the label to the left  of the travel direction (CCW perpendicular).
+    side=-1  places the label to the right of the travel direction (CW perpendicular).
+    Alternate sides when two paths share a direction to keep labels from stacking.
+    """
+    mx, my = (x0 + x1) / 2, (y0 + y1) / 2
+    dx, dy = x1 - x0, y1 - y0
+    length = max(math.hypot(dx, dy), 1e-9)
+    px = -dy / length * side
+    py =  dx / length * side
+    xlim = ax.get_xlim()
+    view = (xlim[1] - xlim[0]) / 2
+    pad = view * pad_fraction
+    ax.text(
+        mx + px * pad, my + py * pad, text,
+        color=color,
+        fontsize=fontsize,
+        fontfamily="monospace",
+        ha="center", va="center",
+        alpha=alpha,
+        zorder=7,
+        clip_on=True,
+        bbox=dict(facecolor=BACKGROUND, edgecolor="none", alpha=0.85, pad=3.0),
+    )
+
+
 def style_text(
     ax: matplotlib.axes.Axes,
     x: float,
