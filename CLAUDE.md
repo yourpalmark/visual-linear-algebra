@@ -296,6 +296,19 @@ def _make_slider(ax, label, label_color, valmin, valmax, valinit, step=1):
   both width `0.36`. A single slider goes at `[0.10, slider_y(row), 0.36, 0.030]` — left edge
   at `0.10`, same as the left column. Never center or right-align a slider.
 
+**Overlay checkboxes — always anchored to the graph grid's bottom-left corner:**
+- Position: `[0.08, slider_rect(n_rows)[1], width, height]` — the x matches the graph left
+  edge (`0.08`) and the y matches the graph axes bottom (which varies by row count).
+  - 1-row widget: `[0.08, 0.095, width, height]`
+  - 2-row widget: `[0.08, 0.139, width, height]`
+- The checkbox box sits at the very bottom-left of the plot area, never floating mid-graph.
+- Width: match the widest label text. Height: ~0.046 per label row.
+- Color each label individually to match its corresponding vector color in the plot.
+  Never use a single loop that sets all labels to `TEXT` — color them with `cb.labels[i].set_color(color)`.
+  Longer slider gaps: widgets with 4-char labels (e.g. `θ(a)`, `θ(b)`) need the right slider
+  at `0.57` with width `0.33` to prevent the label of the right slider overlapping the value
+  text of the left slider.
+
 *Static graphs (no embedded controls)* — use `make_axes()`. One call; no extra setup.
 ```python
 fig, ax = make_axes(xlim=(-6.3, 6.3), ylim=(-6.3, 6.3), tick_limit=6)
