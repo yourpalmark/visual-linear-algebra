@@ -266,7 +266,7 @@ the figure and cannot be positioned consistently with the graph content.
 - Slider label colors are set via `_make_slider(ax, label, PALETTE[1], ...)` for x,
   `PALETTE[2]` for y, and `PALETTE[3]` for standalone θ sliders.
 - **Longer labels (≥ 4 chars) need more gap:** right slider at `0.57` width `0.33` instead
-  of the standard `0.54`/`0.36`. This prevents the right label from overlapping the left
+  of the standard `0.56`/`0.34`. This prevents the right label from overlapping the left
   slider's value text (e.g. `θ(a)`, `θ(b)`, `θ(b̂)` all need this treatment).
 
 **Component guide lines — consistent visual weight (2D):**
@@ -327,13 +327,15 @@ def _make_slider(ax, label, label_color, valmin, valmax, valinit, step=1):
                          color=label_color, track_color=_TRACK, valstep=step, initcolor="none")
     sl.label.set_color(label_color); sl.label.set_fontfamily("monospace"); sl.label.set_fontsize(10)
     sl.valtext.set_color(TEXT);      sl.valtext.set_fontfamily("monospace"); sl.valtext.set_fontsize(10)
+    sl.label.set_position((-0.04, 0.5))    # extra gap between label and track
+    sl.valtext.set_position((1.04, 0.5))   # extra gap between track end and value
     return sl
 ```
 
 **Slider width — never wider than half the graph, always left-justified:**
-- Maximum slider width is `0.36` (figure fraction) — half of the 0.84 plot area.
-  Never use a wider slider. The standard two-slider row is left at `0.10` and right at `0.54`,
-  both width `0.36`. A single slider on a row goes at `[0.10, slider_y(row), 0.36, 0.030]` —
+- Maximum slider width is `0.34` (figure fraction) — half of the 0.84 plot area.
+  Never use a wider slider. The standard two-slider row is left at `0.10` and right at `0.56`,
+  both width `0.34`. A single slider on a row goes at `[0.10, slider_y(row), 0.34, 0.030]` —
   left edge at `0.10`, same as the left column. Never center, right-align, or stretch a slider
   to fill the row.
 
@@ -348,8 +350,8 @@ def _make_slider(ax, label, label_color, valmin, valmax, valinit, step=1):
 **Overlay checkboxes — always anchored to the graph grid's bottom-left corner:**
 - Position: `[0.08, slider_rect(n_rows)[1], width, height]` — the x matches the graph left
   edge (`0.08`) and the y matches the graph axes bottom (which varies by row count).
-  - 1-row widget: `[0.08, 0.095, width, height]`
-  - 2-row widget: `[0.08, 0.139, width, height]`
+  - 1-row widget: `[0.08, 0.120, width, height]`
+  - 2-row widget: `[0.08, 0.164, width, height]`
 - The checkbox box sits at the very bottom-left of the plot area, never floating mid-graph.
 - Width: match the widest label text. Height: ~0.046 per label row.
 - Color each label individually to match its corresponding vector color in the plot.
@@ -370,11 +372,11 @@ function).  The draw function clears + redraws; `fig.canvas.draw_idle()` updates
 Pick figsize by row count; `slider_y(row)` gives each row's y-coordinate (row 0 = lowest).
 ```python
 # ── 1-row widget ──────────────────────────────────────────────────────────────
-fig = plt.figure(figsize=GRAPH_FIGSIZE, facecolor=BACKGROUND)    # (8, 8.2)
+fig = plt.figure(figsize=GRAPH_FIGSIZE, facecolor=BACKGROUND)    # (8, 8.4)
 configure_canvas(fig)
 ax = fig.add_axes(slider_rect(1))                                 # == GRAPH_RECT
-sl_x = _make_slider(fig.add_axes([0.10, slider_y(0), 0.36, 0.030]), 'x', PALETTE[0], -6, 6, 3)
-sl_y = _make_slider(fig.add_axes([0.54, slider_y(0), 0.36, 0.030]), 'y', PALETTE[1], -6, 6, 4)
+sl_x = _make_slider(fig.add_axes([0.10, slider_y(0), 0.34, 0.030]), 'x', PALETTE[0], -6, 6, 3)
+sl_y = _make_slider(fig.add_axes([0.56, slider_y(0), 0.34, 0.030]), 'y', PALETTE[1], -6, 6, 4)
 
 def draw(val=None):
     ax.clear()
@@ -388,15 +390,15 @@ draw()
 plt.show()
 
 # ── 2-row widget (taller figure keeps axes width-constrained) ──────────────────
-fig = plt.figure(figsize=GRAPH_FIGSIZE_2ROW, facecolor=BACKGROUND)  # (8, 8.5)
+fig = plt.figure(figsize=GRAPH_FIGSIZE_2ROW, facecolor=BACKGROUND)  # (8, 8.7)
 configure_canvas(fig)
 ax = fig.add_axes(slider_rect(2))
 # Row 1 (top, closest to graph): first parameter — a
-sl_ax = _make_slider(fig.add_axes([0.10, slider_y(1), 0.36, 0.030]), 'a.x', PALETTE[0], -5, 5, 3)
-sl_ay = _make_slider(fig.add_axes([0.54, slider_y(1), 0.36, 0.030]), 'a.y', PALETTE[0], -5, 5, 1)
+sl_ax = _make_slider(fig.add_axes([0.10, slider_y(1), 0.34, 0.030]), 'a.x', PALETTE[0], -5, 5, 3)
+sl_ay = _make_slider(fig.add_axes([0.56, slider_y(1), 0.34, 0.030]), 'a.y', PALETTE[0], -5, 5, 1)
 # Row 0 (bottom): second parameter — b
-sl_bx = _make_slider(fig.add_axes([0.10, slider_y(0), 0.36, 0.030]), 'b.x', PALETTE[1], -5, 5, 2)
-sl_by = _make_slider(fig.add_axes([0.54, slider_y(0), 0.36, 0.030]), 'b.y', PALETTE[1], -5, 5, 3)
+sl_bx = _make_slider(fig.add_axes([0.10, slider_y(0), 0.34, 0.030]), 'b.x', PALETTE[1], -5, 5, 2)
+sl_by = _make_slider(fig.add_axes([0.56, slider_y(0), 0.34, 0.030]), 'b.y', PALETTE[1], -5, 5, 3)
 ```
 
 *3D slider widgets* — same structure as 2D but use `slider_rect_3d(n_rows, has_title)` for
@@ -410,7 +412,7 @@ ax = fig.add_axes(slider_rect_3d(2, has_title=True), projection='3d')
 ax.disable_mouse_rotation()   # always — 3D graphs are non-interactive by default
 # ... one-time 3D setup (panes, grid, axis lines, labels, origin dot) ...
 fig.text(0.5, TITLE_3D_Y, "3D title", **TITLE_3D_KW)   # static title
-sl_x = _make_slider(fig.add_axes([0.10, slider_y(0), 0.36, 0.028]), 'x', PALETTE[0], -5, 5, 3)
+sl_x = _make_slider(fig.add_axes([0.10, slider_y(0), 0.34, 0.028]), 'x', PALETTE[0], -5, 5, 3)
 
 _artists = []
 def draw(val=None):
