@@ -236,9 +236,34 @@ seg_label(ax, x0, y0, x1, y1, text, color, side=±1, pad_fraction=0.05)
 
 ## 3D Widgets
 
-- Axis lines: `color=TEXT, lw=1.2, solid`
+### Axis colors — follow the 3D industry standard (RGB = XYZ)
+
+| Axis | Hex | Name |
+|---|---|---|
+| x | `#d45050` | Muted red |
+| y | `#50b070` | Muted green |
+| z | `#5070d4` | Muted blue |
+
+Use these for axis lines **and** their labels. This matches the convention used in Blender, Unity, three.js, and most 3D tools — students who have seen any 3D software will already know it. Apply these wherever possible; fall back to `TEXT` only when a specific axis color would be confusing in context.
+
+```python
+_X_COLOR = '#d45050'
+_Y_COLOR = '#50b070'
+_Z_COLOR = '#5070d4'
+
+for xs, ys, zs, color in [
+    ([-limit, limit], [0, 0], [0, 0], _X_COLOR),
+    ([0, 0], [-limit, limit], [0, 0], _Y_COLOR),
+    ([0, 0], [0, 0], [-limit, limit], _Z_COLOR),
+]:
+    ax.plot(xs, ys, zs, color=color, lw=1.2, ls='-', zorder=1)
+lbl = limit * 1.08
+ax.text(lbl, 0,   0,   'x', color=_X_COLOR, fontsize=11, fontfamily='monospace', ha='center', va='center')
+ax.text(0,   lbl, 0,   'y', color=_Y_COLOR, fontsize=11, fontfamily='monospace', ha='center', va='center')
+ax.text(0,   0,   lbl, 'z', color=_Z_COLOR, fontsize=11, fontfamily='monospace', ha='center', va='center')
+```
+
 - Component guides: `lw=1.2, ls='--', alpha=0.6`
-- Axis labels: `ax.text(limit*1.08, 0, 0, 'x', color=TEXT, fontsize=11, fontfamily='monospace')`
 - Origin dot: `ax.scatter([0],[0],[0], color=TEXT_DIM, s=25, zorder=9)`
 - Camera: `view_init(elev=25, azim=45)`
 - Default camera for `_show_3d()`: `view_init(elev=20, azim=45)`

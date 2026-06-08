@@ -275,11 +275,13 @@ the figure and cannot be positioned consistently with the graph content.
   `alpha < 0.5` — they become too dim to read comfortably on the dark background.
 
 **3D plots — axis lines, labels, and origin:**
-- Axis lines through origin: `color=style.TEXT, linewidth=1.2, linestyle='-'` (solid — they
-  mark the coordinate frame, not component guides).
+- Axis lines and labels use the 3D industry-standard RGB = XYZ colors (see STYLEGUIDE.md §3D
+  Widgets): x = `#d45050`, y = `#50b070`, z = `#5070d4`. This matches Blender, Unity, three.js,
+  and most 3D tools. Fall back to `style.TEXT` only when a specific axis color would be confusing.
+- Axis line weight: `linewidth=1.2, linestyle='-'` (solid — marks the coordinate frame).
 - Component guide lines (shadow projections onto the floor/wall): `lw=1.2, ls='--', alpha=0.6`.
 - x/y/z labels: place with `ax.text(limit*1.08, 0, 0, 'x', ...)` at the positive tip of each
-  axis line, using `color=style.TEXT, fontsize=11, fontfamily='monospace'`. Never use
+  axis line, using the axis color, `fontsize=11, fontfamily='monospace'`. Never use
   `set_xlabel / set_ylabel / set_zlabel` — `set_zlabel` is silently clipped by matplotlib at
   `azim=45` and cannot be made reliable. Stub them out with `ax.set_zlabel('')` to suppress
   the default label slots.
