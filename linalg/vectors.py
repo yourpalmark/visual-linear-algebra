@@ -233,7 +233,10 @@ class Vector:
         )
 
         fig = plt.figure(figsize=(8, 8), facecolor=style.BACKGROUND)
+        style.configure_canvas(fig)
         ax = fig.add_subplot(111, projection="3d")
+        ax.set_position([0.05, 0.05, 0.90, 0.90])
+        ax.disable_mouse_rotation()
         ax.set_facecolor(style.BACKGROUND)
         fig.patch.set_facecolor(style.BACKGROUND)
 
@@ -394,6 +397,7 @@ class Vector:
                     mutation_scale=18,
                 ),
                 zorder=4,
+                annotation_clip=False,
             )
 
             ax.plot([origin[0], head[0]], [origin[1], origin[1]], color=color, lw=1.2, linestyle="--", alpha=0.65, zorder=2)
@@ -462,7 +466,6 @@ class Vector:
             fontfamily="monospace",
         )
 
-        plt.tight_layout()
         plt.show()
 
     def show_addition(self, other: Vector) -> None:
@@ -496,6 +499,7 @@ class Vector:
                 xytext=start,
                 arrowprops=dict(arrowstyle="-|>", color=color, lw=lw, mutation_scale=16),
                 zorder=4,
+                annotation_clip=False,
             )
 
         draw_arrow(origin, (self.x, self.y), color_a)
@@ -523,7 +527,6 @@ class Vector:
         )
 
         ax.set_title("Vector Addition — tip to tail", color=style.TEXT, fontsize=13, pad=12, fontfamily="monospace")
-        plt.tight_layout()
         plt.show()
 
     def show_dot_product(self, other: Vector) -> None:
@@ -559,6 +562,7 @@ class Vector:
                 xytext=start,
                 arrowprops=dict(arrowstyle="-|>", color=color, lw=lw, mutation_scale=16),
                 zorder=4,
+                annotation_clip=False,
             )
 
         draw_arrow(origin, (self.x, self.y), color_a)
@@ -611,5 +615,4 @@ class Vector:
         )
 
         ax.set_title("Dot Product — measuring alignment", color=style.TEXT, fontsize=13, pad=12, fontfamily="monospace")
-        plt.tight_layout()
         plt.show()

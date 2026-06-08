@@ -214,6 +214,12 @@ correct ones.
   bbox overlap at the arrowhead, so the tip always shows through. Some bbox overlap at the
   arrowhead is acceptable — the dot remaining visible is what matters.
 
+**All `ax.annotate` arrow calls must include `annotation_clip=False`:**
+- `ax.annotate(..., annotation_clip=False)` — without this, matplotlib hides the arrow
+  entirely when its tip (`xy`) is outside the axes limits. Vectors disappear at the edge.
+- This applies to every arrow drawn with `ax.annotate` in every notebook and library file,
+  static or interactive.
+
 **Component guide lines — consistent visual weight (2D):**
 - Draw x/y component guides as dashed lines at `lw=1.2, linestyle='--', alpha=0.65`.
 - This applies to `Vector.show()`, every 2D widget, and any standalone diagram. Never use
