@@ -280,7 +280,7 @@ def seg_label(
     pad_fraction: float = 0.05,
     fontsize: int = 11,
     alpha: float = 1.0,
-) -> None:
+) -> matplotlib.text.Text:
     """Place a label at the midpoint of a vector segment, offset perpendicular to it.
 
     Like a river carving a canyon — the label sits beside the flow, not in it.
@@ -298,7 +298,7 @@ def seg_label(
     xlim = ax.get_xlim()
     view = (xlim[1] - xlim[0]) / 2
     pad = view * pad_fraction
-    ax.text(
+    return ax.text(
         mx + px * pad, my + py * pad, text,
         color=color,
         fontsize=fontsize,
