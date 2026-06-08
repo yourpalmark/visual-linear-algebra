@@ -8,6 +8,8 @@ import math
 import numpy as np
 import matplotlib.pyplot as plt
 import matplotlib.axes
+import matplotlib.text
+import matplotlib.widgets as mwidgets
 
 
 BACKGROUND = "#12161a"
@@ -329,3 +331,186 @@ def style_text(
         ha=ha, va=va,
         fontfamily="monospace",
     )
+
+
+# ── Overlay system ─────────────────────────────────────────────────────────────
+# Small dark boxes anchored to the graph's bottom-left corner at the level of
+# the bottom-most horizontal gridline.  set_aspect('equal') centers square
+# content in the axes rect, so the gridline is above the rect bottom by
+# (rect_height - content_height) / 2.  _ovl_anchor computes this offset
+# from the known figure-height constants so overlays land on the gridline
+# regardless of widget row count.
+#
+# Three public helpers:
+#   text_overlay     — plain text rows
+#   checkbox_overlay — color-coded checkboxes
+#   toggle_overlay   — toggle buttons + optional updatable text rows
+
+_OC_LINE_H  = 0.026   # height per text or checkbox row (fig frac)
+_OC_BTN_H   = 0.026   # height per button row
+_OC_CHAR_W  = 0.0094  # width per character (8" figure, fontsize-9 monospace)
+_OC_PAD_H   = 0.010   # vertical padding inside the overlay
+_OC_PAD_W   = 0.012   # horizontal padding; also per-button side margin
+_OC_GAP     = 0.006   # gap between button row and text rows, or between buttons
+_OC_BG      = '#1a2228'
+_OC_BORDER  = '#3a4d5a'
+_OC_ACTIVE  = '#2a3540'
+_CB_R_FIG   = 0.00434  # checkbox scatter x-radius in figure fraction
+_CB_GAP     = 0.007    # clear gap (fig frac) from checkbox right edge to label
+_GRAPH_W_IN = 0.84 * 8  # axes width in inches (fixed: 0.84 fig frac × 8" figure)
+
+
+def _ovl_anchor(n_widget_rows: int, is_3d: bool = False) -> tuple[float, float]:
+    r = slider_rect_3d(n_widget_rows) if is_3d else slider_rect(n_widget_rows)
+    if is_3d:
+        y_off = 0.0
+    else:
+        fig_h = {
+            1: GRAPH_FIGSIZE[1],
+            2: GRAPH_FIGSIZE_2ROW[1],
+            3: GRAPH_FIGSIZE_3ROW[1],
+        }.get(n_widget_rows, GRAPH_FIGSIZE[1])
+        y_off = max(0.0, (r[3] - _GRAPH_W_IN / fig_h) / 2)
+    return 0.08, r[1] + y_off
+
+
+def _ovl_bg(
+    fig: plt.Figure,
+    n_txt: int,
+    n_btn: int,
+    max_chars: int,
+    n_widget_rows: int,
+    is_3d: bool = False,
+    w_override: float | None = None,
+) -> tuple[matplotlib.axes.Axes, float, float]:
+    gap = _OC_GAP if n_btn > 0 and n_txt > 0 else 0
+    w = w_override if w_override is not None else max_chars * _OC_CHAR_W + 2 * _OC_PAD_W
+    h = n_txt * _OC_LINE_H + n_btn * _OC_BTN_H + gap + 2 * _OC_PAD_H
+    x, y = _ovl_anchor(n_widget_rows, is_3d)
+    ax = fig.add_axes([x, y, w, h])
+    ax.set_facecolor(_OC_BG)
+    for sp in ax.spines.values():
+        sp.set_edgecolor(_OC_BORDER)
+        sp.set_linewidth(0.8)
+    ax.set_xticks([])
+    ax.set_yticks([])
+    return ax, w, h
+
+
+def _put_text(
+    ax: matplotlib.axes.Axes,
+    lines: list[tuple[str, str]],
+    w: float,
+    h: float,
+) -> list[matplotlib.text.Text]:
+    texts: list[matplotlib.text.Text] = []
+    for i, (text, color) in enumerate(reversed(lines)):
+        fy = (_OC_PAD_H + (i + 0.5) * _OC_LINE_H) / h
+        t = ax.text(
+            _OC_PAD_W / w, fy, text,
+            transform=ax.transAxes,
+            color=color, fontsize=9, fontfamily='monospace', va='center',
+        )
+        texts.append(t)
+    return list(reversed(texts))  # restore original line order
+
+
+def text_overlay(
+    fig: plt.Figure,
+    lines: list[tuple[str, str]],
+    n_widget_rows: int,
+    is_3d: bool = False,
+) -> matplotlib.axes.Axes:
+    """Overlay box with plain text rows, anchored to the graph bottom-left gridline.
+
+    Like a caption fixed to the corner of a painting — always in the same spot,
+    never drifting with the data.
+
+    lines          — list of (text, color), top to bottom
+    n_widget_rows  — number of slider rows in the widget (sets the y anchor)
+    is_3d          — True for 3D axes
+    """
+    max_chars = max(len(t) for t, _ in lines)
+    ax, w, h = _ovl_bg(fig, len(lines), 0, max_chars, n_widget_rows, is_3d)
+    _put_text(ax, lines, w, h)
+    return ax
+
+
+def checkbox_overlay(
+    fig: plt.Figure,
+    labels: list[str],
+    colors: list[str],
+    checked: list[bool],
+    n_widget_rows: int,
+    is_3d: bool = False,
+) -> mwidgets.CheckButtons:
+    """Overlay box with color-coded checkboxes, anchored to the graph bottom-left gridline.
+
+    Returns the CheckButtons widget — call .get_status() to read state,
+    .on_clicked() to register a callback.
+
+    labels / colors / checked — parallel lists, one entry per checkbox
+    """
+    max_chars = max(len(l) for l in labels) + 4  # +4 reserves space for the checkbox square
+    ax, w, h = _ovl_bg(fig, len(labels), 0, max_chars, n_widget_rows, is_3d)
+    cb = mwidgets.CheckButtons(ax, labels, checked)
+    cb.set_frame_props({'edgecolors': _OC_BORDER, 'facecolors': _OC_BG})
+    cb.set_check_props({'facecolors': colors})
+    # Compute label x so the gap from checkbox right edge to text is a fixed figure-fraction
+    # distance regardless of overlay width.  Without this, wider overlays push the label
+    # proportionally further from the checkbox (x=0.25 is a fraction, not a fixed distance).
+    label_x = 0.15 + (_CB_R_FIG + _CB_GAP) / w
+    for i, lbl in enumerate(cb.labels):
+        lbl.set_fontfamily('monospace')
+        lbl.set_fontsize(9)
+        lbl.set_color(colors[i])
+        lbl.set_position((label_x, lbl.get_position()[1]))
+    return cb
+
+
+def toggle_overlay(
+    fig: plt.Figure,
+    btn_specs: list[tuple[str, bool]],
+    text_lines: list[tuple[str, str]],
+    n_widget_rows: int,
+    is_3d: bool = False,
+) -> tuple[matplotlib.axes.Axes, list[mwidgets.Button], list[matplotlib.text.Text]]:
+    """Overlay box with toggle buttons (top) and optional text rows (bottom).
+
+    Returns (background_axes, buttons, text_artists).  Register callbacks via
+    button.on_clicked().  Update text_artists[i].set_text() to change displayed
+    values without redrawing the overlay.
+
+    btn_specs   — list of (label, is_active_initially), left to right
+    text_lines  — list of (text, color), top to bottom
+    """
+    n = len(btn_specs)
+    btn_min_bw   = max(len(l) for l, _ in btn_specs) * _OC_CHAR_W + 2 * _OC_PAD_W
+    btn_total_w  = 2 * _OC_PAD_W + n * btn_min_bw + (n - 1) * _OC_GAP
+    text_chars   = max((len(t) for t, _ in text_lines), default=0)
+    text_total_w = text_chars * _OC_CHAR_W + 2 * _OC_PAD_W if text_lines else 0
+    overlay_w    = max(btn_total_w, text_total_w)
+
+    bg, w, h = _ovl_bg(fig, len(text_lines), 1, 0, n_widget_rows, is_3d, w_override=overlay_w)
+    text_artists = _put_text(bg, text_lines, w, h) if text_lines else []
+
+    x0, y0 = _ovl_anchor(n_widget_rows, is_3d)
+    text_h = len(text_lines) * _OC_LINE_H + (_OC_GAP if text_lines else 0) + _OC_PAD_H
+    bw = (w - 2 * _OC_PAD_W - (n - 1) * _OC_GAP) / n
+    btns: list[mwidgets.Button] = []
+    for i, (label, active) in enumerate(btn_specs):
+        bax = fig.add_axes([x0 + _OC_PAD_W + i * (bw + _OC_GAP), y0 + text_h, bw, _OC_BTN_H])
+        bax.set_facecolor(_OC_ACTIVE if active else _OC_BG)
+        for sp in bax.spines.values():
+            sp.set_edgecolor(_OC_BORDER)
+            sp.set_linewidth(0.8)
+        btn = mwidgets.Button(
+            bax, label,
+            color=_OC_ACTIVE if active else _OC_BG,
+            hovercolor=_OC_ACTIVE,
+        )
+        btn.label.set_fontfamily('monospace')
+        btn.label.set_fontsize(9)
+        btn.label.set_color(TEXT if active else TEXT_DIM)
+        btns.append(btn)
+    return bg, btns, text_artists

@@ -32,9 +32,10 @@ Every notebook cell must follow this guide. When in doubt, check here first.
 | Constant | Hex | Used for |
 |---|---|---|
 | `TRACK` / `_TRACK` | `#2a3540` | Slider track background |
-| `BORDER` / `_BORDER` | `#3a4d5a` | Slider border, overlay box border |
-| `_ACTIVE_BG` | `#2a3540` | Active toggle button background |
-| `_INACTIVE_BG` | `#1a2228` | Inactive toggle button background |
+| `BORDER` / `_BORDER` | `#3a4d5a` | Slider border |
+| `_OC_BG` | `#1a2228` | Overlay background |
+| `_OC_BORDER` | `#3a4d5a` | Overlay border |
+| `_OC_ACTIVE` | `#2a3540` | Active toggle button background |
 
 ---
 
@@ -107,102 +108,78 @@ sl_bx = _make_slider(fig.add_axes([0.10, slider_y(0), 0.34, 0.030]), 'b.x', ...)
 sl_by = _make_slider(fig.add_axes([0.56, slider_y(0), 0.34, 0.030]), 'b.y', ...)  # bottom-right
 ```
 
-### Toggle buttons / checkboxes (overlaid on graph)
+### Toggle buttons / checkboxes — use the overlay helpers
 
-Anything that shows/hides a graph element or switches a view mode goes **on top of the graph** as an overlay, never below as an external widget.
-
-- Position: lower-left of the graph area, **above** any info overlay box
-- Gap from info box top: `0.008` figure fraction
-- Background: the axes facecolor serves as the overlay background (no separate Rectangle needed)
-- Border: `edgecolor='#3a4d5a', linewidth=0.8`
-- **Height: `0.026`** figure fraction — tight padding around 9pt text
-- **Width per button: `0.115`** figure fraction — fits 8-char label with ~3mm side padding
-- Gap between buttons: `0.004` figure fraction
-- Two buttons side-by-side: A at `[0.08, y, 0.115, 0.026]`, B at `[0.199, y, 0.115, 0.026]`
-
-**Never use ipywidgets (w.ToggleButtons, w.Checkbox, etc.) for graph controls.** All controls that interact with matplotlib figures must be matplotlib widgets so they can be positioned inside the figure.
+**Never use ipywidgets (w.ToggleButtons, w.Checkbox, etc.) for graph controls.**
+All overlay controls must be matplotlib widgets inside the figure.
 
 ---
 
-## Overlay Boxes (info text on graph)
+## Overlay System
 
-Any text drawn inside the axes that needs to remain readable against arbitrary graph content gets a dark background box.
-
-### For floating text overlays (e.g. scaling equation, dot product formula)
+All overlays are created with three helpers from `linalg/style.py`:
 
 ```python
-ax.add_patch(plt.Rectangle((bx, by), box_w, box_h,
-    facecolor='#1a2228', edgecolor='#3a4d5a',
-    alpha=0.92, zorder=5, linewidth=0.8))
-ax.text(bx + pad, text_y, 'label',
-    color=TEXT, fontsize=9, fontfamily='monospace',
-    va='center', zorder=6, clip_on=True)
+from linalg.style import text_overlay, checkbox_overlay, toggle_overlay
 ```
 
-- `facecolor='#1a2228'`, `edgecolor='#3a4d5a'`, `alpha=0.92`, `linewidth=0.8`
-- Box anchored to grid bottom-left: `(bx, by) = (-LIMIT, -LIMIT)`
-- `zorder=5` for box, `zorder=6` for text
-- Always `clip_on=True` on text to prevent axes expansion
+Each helper places a dark box anchored to the **graph bottom-left corner at the level of the bottom-most horizontal gridline** (not the axes rect bottom — `set_aspect('equal')` centers content above the rect bottom; the helpers account for this automatically).
 
-### Sizing overlay boxes
+### Three content types
 
-Character width and row height scale with the widget's data range. Calibrate from the direction widget at `_SLIDER_LIMIT=6`:
+| Helper | Returns | Use when |
+|---|---|---|
+| `text_overlay(fig, lines, n_widget_rows, is_3d)` | `Axes` | Info text that doesn't need to update, or reference values |
+| `checkbox_overlay(fig, labels, colors, checked, n_widget_rows, is_3d)` | `CheckButtons` | Show/hide toggles — call `.get_status()` to read, `.on_clicked()` for callback |
+| `toggle_overlay(fig, btn_specs, text_lines, n_widget_rows, is_3d)` | `(Axes, [Button, …], [Text, …])` | Mode-switch buttons + optional updatable info text |
+
+- `lines` / `text_lines` — `list[tuple[str, color]]`, ordered top to bottom
+- `btn_specs` — `list[tuple[str, bool]]` — `(label, is_initially_active)`, left to right
+- `n_widget_rows` — number of slider rows in the widget (determines y anchor)
+- `is_3d=True` — use for 3D axes (3D axes fill their rect without centering offset)
+
+### Usage examples
 
 ```python
-# Scale these constants proportionally: new_cw = 0.115 * (data_range / 12.6)
-_OVL_CW  = 0.115   # char width in data units at ±6 view
-_OVL_RH  = 0.30    # row height
-_OVL_PAD = 0.18    # padding
+# Plain text
+text_overlay(fig, [('|v| = 4.243', TEXT)], 1)
 
-box_w = n_chars * _OVL_CW + 2 * _OVL_PAD
-box_h = n_rows  * _OVL_RH + 2 * _OVL_PAD
+# Checkboxes — different colors per label
+cb = checkbox_overlay(fig, ['show v̂', 'show guides'],
+                       [PALETTE[4], PALETTE[1]], [False, False], 1)
+# ...in draw(): if cb.get_status()[0]: ...
+
+# Toggle buttons + updatable text
+_bg, [btn_a, btn_b], [line1_t, line2_t] = toggle_overlay(
+    fig,
+    [('a onto b', True), ('b onto a', False)],
+    [('dot product = shadow × |b|', TEXT_DIM), ('a · b = ...', TEXT)],
+    2,
+)
+# ...in draw():
+line2_t.set_text(f'a · b = {s:.2f} × {m:.2f} = {round(s*m,2):.2f}')
 ```
 
-For widgets with bounded data ranges (e.g. dot product ±3.45), use a **fixed box width** to avoid autoscaling issues, or set `ax.autoscale(False)` immediately after `style_ax` and re-lock limits at the end of the draw function. Always call `ax.autoscale(False)` after `style_ax` and re-lock limits at the end of the draw function.
+### Updating toggle button visual state
 
----
-
-## Checkbox / RadioButtons Styling
+`toggle_overlay` sets initial active/inactive styling. When the user clicks, update with `btn.ax.set_facecolor(...)`:
 
 ```python
-cb_ax.set_facecolor(BACKGROUND)
-for sp in cb_ax.spines.values():
-    sp.set_edgecolor('#3a4d5a')
-    sp.set_linewidth(0.8)
-# For mwidgets.CheckButtons:
-cb.set_frame_props({'edgecolors': '#3a4d5a', 'facecolors': BACKGROUND})
-cb.set_check_props({'facecolors': active_color})
-for lbl in cb.labels:
-    lbl.set_fontfamily('monospace')
-    lbl.set_fontsize(9)
-    lbl.set_color(label_color)
+_mode = ['a onto b']   # mutable state container
+
+def _sync():
+    active = _mode[0]
+    btn_a.ax.set_facecolor(_OC_ACTIVE if active == 'a onto b' else _OC_BG)
+    btn_b.ax.set_facecolor(_OC_ACTIVE if active == 'b onto a' else _OC_BG)
+    btn_a.label.set_color(TEXT     if active == 'a onto b' else TEXT_DIM)
+    btn_b.label.set_color(TEXT     if active == 'b onto a' else TEXT_DIM)
 ```
 
----
+Import `_OC_ACTIVE` and `_OC_BG` from `linalg.style` to match the colors `toggle_overlay` uses internally.
 
-## Toggle Button Pair Styling (mwidgets.Button)
+### One overlay, never multiple
 
-```python
-_TRACK  = '#2a3540'
-_BORDER = '#3a4d5a'
-_ACTIVE_BG   = '#2a3540'
-_INACTIVE_BG = '#1a2228'
-
-btn_ax = fig.add_axes([left, y, width, height])
-btn_ax.set_facecolor(_ACTIVE_BG)   # or _INACTIVE_BG for inactive
-for sp in btn_ax.spines.values():
-    sp.set_edgecolor(_BORDER)
-    sp.set_linewidth(0.8)
-
-btn = mwidgets.Button(btn_ax, 'label',
-    color=_ACTIVE_BG,    # background when not hovered
-    hovercolor=_TRACK)   # background when hovered
-btn.label.set_fontfamily('monospace')
-btn.label.set_fontsize(9)
-btn.label.set_color(TEXT)     # active: TEXT, inactive: TEXT_DIM
-```
-
-State management: maintain a single mutable list `_state = ['option_a']`. In the draw function, call `_update_btn_style()` first to sync button appearance with state.
+Content always lives in **one overlay box**, never split across multiple. The content can be 1, 2, or 3 rows. If you need buttons AND text, use `toggle_overlay` with `text_lines`; don't place a separate `text_overlay` next to it.
 
 ---
 
