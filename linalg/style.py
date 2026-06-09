@@ -420,11 +420,14 @@ def text_overlay(
     lines: list[tuple[str, str]],
     n_widget_rows: int,
     is_3d: bool = False,
-) -> matplotlib.axes.Axes:
+) -> tuple[matplotlib.axes.Axes, list[matplotlib.text.Text]]:
     """Overlay box with plain text rows, anchored to the graph bottom-left gridline.
 
     Like a caption fixed to the corner of a painting — always in the same spot,
     never drifting with the data.
+
+    Returns (axes, text_artists) where text_artists[i] matches lines[i].
+    Call text_artists[i].set_text(...) to update values without redrawing the overlay.
 
     lines          — list of (text, color), top to bottom
     n_widget_rows  — number of slider rows in the widget (sets the y anchor)
@@ -432,8 +435,8 @@ def text_overlay(
     """
     max_chars = max(len(t) for t, _ in lines)
     ax, w, h = _ovl_bg(fig, len(lines), 0, max_chars, n_widget_rows, is_3d)
-    _put_text(ax, lines, w, h)
-    return ax
+    texts = _put_text(ax, lines, w, h)
+    return ax, texts
 
 
 def checkbox_overlay(
