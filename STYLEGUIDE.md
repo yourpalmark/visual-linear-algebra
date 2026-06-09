@@ -1,4 +1,4 @@
-# Visual Styleguide — math-linear-algebra
+# Visual Styleguide — visual-linear-algebra
 
 Every notebook cell must follow this guide. When in doubt, check here first.
 

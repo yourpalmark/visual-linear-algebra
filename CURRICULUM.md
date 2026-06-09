@@ -1,4 +1,4 @@
-# Curriculum — math-linear-algebra
+# Curriculum — visual-linear-algebra
 
 The teaching philosophy, lesson-by-lesson objectives, prerequisite chains, and the
 rationale behind every major structural decision. This is the document CLAUDE consults

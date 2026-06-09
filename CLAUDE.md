@@ -1,4 +1,4 @@
-# math-linear-algebra
+# visual-linear-algebra
 
 A rigorous, beautiful, interactive Linear Algebra learning resource.
 

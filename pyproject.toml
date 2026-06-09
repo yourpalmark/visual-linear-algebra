@@ -1,5 +1,5 @@
 [project]
-name = "math-linear-algebra"
+name = "visual-linear-algebra"
 version = "0.1.0"
 description = "A visual linear algebra playground — learn by seeing"
 requires-python = ">=3.14"

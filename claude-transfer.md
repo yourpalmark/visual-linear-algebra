@@ -21,7 +21,7 @@ by size — which always chose the longest-ever session, not the most recent one
 ```bash
 python3 -c "
 import json, pathlib
-d = pathlib.Path.home() / '.claude/projects/-Users-markwalters-Local-Drive-Repos-personal-yourpalmark-math-linear-algebra'
+d = pathlib.Path.home() / '.claude/projects/-Users-markwalters-Local-Drive-Repos-personal-yourpalmark-visual-linear-algebra'
 candidates = sorted(d.glob('*.jsonl'), key=lambda p: p.stat().st_mtime, reverse=True)
 f = next(p for p in candidates if p.stat().st_size > 500_000)
 lines = f.read_text().splitlines()
