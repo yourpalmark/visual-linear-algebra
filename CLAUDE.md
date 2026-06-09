@@ -188,28 +188,32 @@ used in ML, data science, and physics. Every concept follows the same three-stag
 
 **Lesson 01 is the exception:** it stays 2D throughout, closing with a brief algebraic
 generalization (magnitude, unit vector) that previews the arc without overloading the
-first lesson. 3D is introduced properly at the start of lesson 02.
+first lesson. 3D enters properly in lesson 03 (linear transformations and matrices),
+where it belongs — as an extension of the transformation idea, not a separate thread.
 
 ## Lesson progression
 
 ```
-01_vectors.ipynb                — direction, magnitude, components, unit vectors (2D);
-                                  closes with algebraic generalization teaser to nD
-02_vector_operations.ipynb      — opens with 3D introduction; addition, subtraction,
-                                  scaling, dot product, cross product (3D), projection
-03_vector_spaces.ipynb          — span, linear independence, basis, dimension
-04_matrices.ipynb               — matrix structure, operations, matrix-vector multiplication
-05_linear_transformations.ipynb — rotation, scaling, shear — what matrices do to space
-06_systems_of_equations.ipynb   — Gaussian elimination, row reduction, solutions
-07_determinants.ipynb           — area, volume, invertibility
-08_eigenvectors.ipynb           — directions that survive a transformation unchanged
-09_orthogonality.ipynb          — Gram-Schmidt, orthonormal bases, least squares
-10_svd.ipynb                    — Singular Value Decomposition, the deepest idea here
+01_vectors.ipynb                  — direction, magnitude, components, unit vectors (2D)
+02_span_basis.ipynb               — span, linear combinations, basis vectors
+03_linear_transformations.ipynb   — linear transformations and matrices (transformation first)
+04_matrix_composition.ipynb       — matrix multiplication as composition
+05_determinants.ipynb             — area, volume, invertibility, orientation
+06_systems.ipynb                  — systems of equations, column space, null space
+07_four_subspaces.ipynb           — the four fundamental subspaces (Strang's heart)
+08_dot_product.ipynb              — dot product, projection, duality
+09_orthogonality.ipynb            — Gram-Schmidt, orthonormal bases, least squares
+10_cross_product.ipynb            — cross product (grounded by the determinant)
+11_eigenvectors.ipynb             — eigenvectors and eigenvalues
+12_change_of_basis.ipynb          — change of basis
+13_svd.ipynb                      — Singular Value Decomposition
+14_abstract_vector_spaces.ipynb   — abstract vector spaces — the finale
 ```
 
-The progression is deliberate: lessons 1–5 build geometric intuition, lessons 6–7 build
-computational tools, lessons 8–10 bring everything together into the ideas that appear
-most in the real world (ML, graphics, data science, physics).
+The structure follows the ordering rationale in `CURRICULUM.md`: lessons 01–02 build
+the geometric foundation, 03–05 establish the transformation core, 06–07 reveal structure,
+08–09 cover measurement and orthogonality, 10 completes 3D geometry, 11–13 synthesise
+everything, and 14 reveals how far the ideas reach.
 
 **Before writing or extending any lesson, read `CURRICULUM.md`.** It defines the learning
 objectives, prerequisite chains, and structural flags for every lesson. The objectives are
@@ -416,9 +420,10 @@ the figure and cannot be positioned consistently with the graph content.
   `alpha < 0.5` — they become too dim to read comfortably on the dark background.
 
 **3D plots — axis lines, labels, and origin:**
-- Axis lines and labels use the 3D industry-standard RGB = XYZ colors (see STYLEGUIDE.md §3D
-  Widgets): x = `#d45050`, y = `#50b070`, z = `#5070d4`. This matches Blender, Unity, three.js,
-  and most 3D tools. Fall back to `style.TEXT` only when a specific axis color would be confusing.
+- Axis lines and labels use the 3D industry-standard RGB = XYZ colors defined in STYLEGUIDE.md
+  §3D Widgets. These are intentionally desaturated to blend with the dark background without
+  competing with vectors. They match the convention used in Blender, Unity, three.js, and most
+  3D tools. Fall back to `style.TEXT` only when a specific axis color would be confusing.
 - Axis line weight: `linewidth=1.2, linestyle='-'` (solid — marks the coordinate frame).
 - Component guide lines (shadow projections onto the floor/wall): `lw=1.2, ls='--', alpha=0.6`.
 - x/y/z labels: place with `ax.text(limit*1.08, 0, 0, 'x', ...)` at the positive tip of each
