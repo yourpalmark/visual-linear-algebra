@@ -301,9 +301,9 @@ correct ones.
 - Use double quotes for ALL HTML attribute values (`style="..."`, never `style='...'`).
 - `<pre>` blocks may have internal line breaks — only `<p>` content must stay single-line.
 
-**Generating `<details>` HTML — always use `notebooks/_html.py`:**
+**Generating `<details>` HTML — always use `notebooks/lib/_html.py`:**
 - All style constants, helper functions (`h`, `p`, `c`, `pre`, `wrap`, `details`), and
-  the `esc()` function live in `notebooks/_html.py`. Import from there, don't re-derive.
+  the `esc()` function live in `notebooks/lib/_html.py`. Import from there, don't re-derive.
 - Never use heading tags (`<h4>`, `<h3>`, etc.) — Jupyter's CSS makes them oversized.
   Use `h()` which renders as a styled `<p>`.
 - Never put a dark background on inline `<code>` — it looks like a black box against
@@ -468,7 +468,7 @@ the figure and cannot be positioned consistently with the graph content.
 **Figure layout standard — dynamic, consistent padding:**
 
 All layout helpers live in `linalg/style.py`. The reference implementation and visual
-verification tool is `notebooks/test_styleguide.ipynb` — run it after any layout or style change.
+verification tools are in `notebooks/studio/` — run `layout_reference.ipynb` after any layout change, `overlay_reference.ipynb` after any overlay change.
 
 Two rules drive every layout decision:
 1. **The bottom of the lowest control row is always at `slider_y(0)` = 0.045**, giving the
