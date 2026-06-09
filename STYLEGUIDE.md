@@ -23,7 +23,7 @@ Every notebook cell must follow this guide. When in doubt, check here first.
 | `PALETTE[0]` | `#f0b844` | Gold — primary vectors (v, a, sv, the "subject" vector) |
 | `PALETTE[1]` | `#5fc4a0` | Seafoam — x component, x slider label, vector b |
 | `PALETTE[2]` | `#e07b5a` | Terracotta — y component, y slider, a+b result, a−b result |
-| `PALETTE[3]` | `#8bb4e8` | Sky blue — angle θ arc, standalone θ slider |
+| `PALETTE[3]` | `#8bb4e8` | Sky blue — angle θ arc, standalone θ slider; angle-between arc in dot product |
 | `PALETTE[4]` | `#c78cd4` | Violet — unit vector v̂, projection shadow, b−a result |
 | `PALETTE[5]` | `#e8c87a` | Warm sand — reserved / b−a path intermediate |
 
@@ -64,6 +64,8 @@ Every notebook cell must follow this guide. When in doubt, check here first.
 
 Component guide lines always: `lw=1.2, ls='--', alpha=0.65`
 
+**Never override line weight based on UI state.** The weight is set by style (dashed vs solid), not by which checkbox is ticked or which mode is active. A dashed arrow must look the same whether it is the only thing on screen or one of four overlapping paths.
+
 ---
 
 ## Widget Placement — Formal Rule
@@ -84,6 +86,8 @@ Component guide lines always: `lw=1.2, ls='--', alpha=0.65`
 - Slider label is positioned at `(-0.04, 0.5)` in axes fraction and value text at `(1.04, 0.5)` — these are set in `_make_slider` to give clearance between the thumb at extremes and the label/value text.
 - Height: `0.030` for 2D widgets, `0.028` for 3D
 - Color: label color matches what the slider controls (x → PALETTE[1], y → PALETTE[2], θ → PALETTE[3], per-vector → that vector's color)
+  - "Standalone θ" = a generic angle slider (e.g. the θ slider in the scale/direction widget) → PALETTE[3]
+  - Per-vector angle sliders (`θ(a)`, `θ(b)`) → coded by their vector's color, not PALETTE[3]
 - Use `_make_slider()` helper for consistent styling
 
 ### Slider ordering — parameters in natural reading order
@@ -207,6 +211,18 @@ Content always lives in **one overlay box**, never split across multiple. The co
 
 ---
 
+## Figure Setup
+
+**Every figure must call `configure_canvas(fig)` immediately after creation.**
+
+`configure_canvas(fig)` is defined in `linalg/style.py` and strips all ipympl chrome: toolbar, footer, resize handle, and padding. It is safe with any backend (no-ops if ipympl is not active).
+
+- `make_axes()` calls it automatically — no extra call needed there.
+- Any code that calls `plt.figure()` or `plt.subplots()` directly must call `configure_canvas(fig)` on the very next line.
+- Import alongside `make_axes`: `from linalg.style import make_axes, configure_canvas, ...`
+
+---
+
 ## Figure Layout (from `linalg/style.py`)
 
 | Constant | Value | Description |
@@ -286,6 +302,38 @@ plt.show()
 
 ---
 
+## Arrow Clipping
+
+**All `ax.annotate` arrow calls must include `annotation_clip=False`:**
+
+Without this, matplotlib hides the arrow entirely when its tip (`xy`) is outside the axes
+limits — vectors disappear at the edge. This applies to every arrow drawn with `ax.annotate`
+in every notebook and library file, static or interactive.
+
+---
+
+## Vector Tip Labels (radial placement)
+
+Place tip labels along the arrow direction, not perpendicular to it. This keeps the label
+stable as the vector rotates; perpendicular offsets jump sides when the angle crosses
+certain thresholds.
+
+```python
+push = limit * 0.09
+angle = np.arctan2(vy, vx)
+lx = np.clip(tip_x + np.cos(angle) * push, -view, view)
+ly = np.clip(tip_y + np.sin(angle) * push, -view, view)
+ax.text(lx, ly, 'v', ..., bbox=dict(facecolor=BACKGROUND, edgecolor='none', alpha=0.75, pad=2.5),
+        clip_on=True, zorder=7)
+```
+
+- Always add a dark `bbox` background — keeps labels readable against other elements.
+- Always set `clip_on=True` — prevents bbox from expanding the figure at the edges.
+- Draw order: arrows `zorder=4`, labels `zorder=7`, scatter dots at arrowhead `zorder=8`.
+  The dot must always render on top of the label background; some bbox overlap at the tip is fine.
+
+---
+
 ## Segment Labels (`seg_label`)
 
 ```python
@@ -297,6 +345,8 @@ seg_label(ax, x0, y0, x1, y1, text, color, side=±1, pad_fraction=0.05)
 - `side=-1` → label to the right
 - Alternate sides when two vectors share a path to avoid stacking
 - `pad_fraction=0.05` is standard; increase to `0.08` for crowded areas
+- Use `seg_label` for **vector name labels** ('a', 'b', 'v', 'a+b', etc.) — always
+- Use `label_near_tip()` only for **coordinate values** displayed past the arrowhead (e.g. the result point `(x, y)` in the addition widget) — never for vector name labels
 
 ---
 
@@ -367,3 +417,102 @@ ax.text(0,   0,   lbl, 'z', color=_Z_COLOR, fontsize=11, fontfamily='monospace',
 - **Always call `ax.disable_mouse_rotation()` immediately after creating a 3D axes.** Mouse drag rotation is disabled by default — enable it only when a figure is explicitly designed for free exploration.
 - Never `plt.tight_layout()` on 3D figures
 - Static title via `fig.text(0.5, TITLE_3D_Y, ..., **TITLE_3D_KW)`
+- **Never use `set_xlabel` / `set_ylabel` / `set_zlabel`** — `set_zlabel` is silently clipped by matplotlib at `azim=45` and cannot be made reliable. Place labels manually with `ax.text()` as shown above. Stub out the default slots with `ax.set_zlabel('')` to suppress the empty label region.
+
+---
+
+## Slider Helper
+
+Copy this into every notebook that uses interactive sliders:
+
+```python
+_TRACK  = "#2a3540"
+_BORDER = "#3a4d5a"
+
+def _make_slider(ax, label, label_color, valmin, valmax, valinit, step=1):
+    ax.set_facecolor(BACKGROUND)
+    for sp in ax.spines.values():
+        sp.set_edgecolor(_BORDER); sp.set_linewidth(0.8)
+    sl = mwidgets.Slider(ax, label, valmin, valmax, valinit=valinit,
+                         color=label_color, track_color=_TRACK, valstep=step, initcolor="none")
+    sl.label.set_color(label_color); sl.label.set_fontfamily("monospace"); sl.label.set_fontsize(10)
+    sl.valtext.set_color(TEXT);      sl.valtext.set_fontfamily("monospace"); sl.valtext.set_fontsize(10)
+    sl.label.set_position((-0.04, 0.5))    # extra gap between label and track
+    sl.valtext.set_position((1.04, 0.5))   # extra gap between track end and value
+    return sl
+```
+
+---
+
+## Widget Patterns
+
+Figure, axes, and sliders are created **once at cell level** — never inside a function.
+The draw function clears and redraws; `fig.canvas.draw_idle()` triggers the update.
+`plt.show()` is called once at cell level after all callbacks are registered.
+
+### 1-row widget
+
+```python
+_LIMIT = 6
+view   = _LIMIT * 1.05   # always 1.05× — required for overlay anchor correctness
+
+fig = plt.figure(figsize=GRAPH_FIGSIZE, facecolor=BACKGROUND)    # (8, 8.4)
+configure_canvas(fig)
+ax  = fig.add_axes(slider_rect(1))
+sl_x = _make_slider(fig.add_axes([0.10, slider_y(0), 0.34, 0.030]), 'x', PALETTE[1], -6, 6, 3)
+sl_y = _make_slider(fig.add_axes([0.56, slider_y(0), 0.34, 0.030]), 'y', PALETTE[2], -6, 6, 4)
+
+def draw(val=None):
+    ax.clear()
+    style_ax(ax, xlim=(-view, view), ylim=(-view, view), tick_limit=_LIMIT)
+    # ... draw content ...
+    ax.set_title("Title", **TITLE_KW)
+    fig.canvas.draw_idle()
+
+sl_x.on_changed(draw); sl_y.on_changed(draw)
+draw()
+plt.show()
+```
+
+### 2-row widget
+
+```python
+fig = plt.figure(figsize=GRAPH_FIGSIZE_2ROW, facecolor=BACKGROUND)  # (8, 8.7)
+configure_canvas(fig)
+ax = fig.add_axes(slider_rect(2))
+# Row 1 (top, closest to graph): first parameter — a
+sl_ax = _make_slider(fig.add_axes([0.10, slider_y(1), 0.34, 0.030]), 'a.x', PALETTE[0], -5, 5, 3)
+sl_ay = _make_slider(fig.add_axes([0.56, slider_y(1), 0.34, 0.030]), 'a.y', PALETTE[0], -5, 5, 1)
+# Row 0 (bottom): second parameter — b
+sl_bx = _make_slider(fig.add_axes([0.10, slider_y(0), 0.34, 0.030]), 'b.x', PALETTE[1], -5, 5, 2)
+sl_by = _make_slider(fig.add_axes([0.56, slider_y(0), 0.34, 0.030]), 'b.y', PALETTE[1], -5, 5, 3)
+```
+
+### 3D widget
+
+Use `slider_rect_3d(n_rows, has_title)` for the axes rect. Set up static 3D styling once;
+use an `_artists` list to remove and redraw dynamic content. Always place the title with
+`fig.text()` — `ax.set_title()` is unreliable on 3D axes.
+
+```python
+fig = plt.figure(figsize=GRAPH_FIGSIZE, facecolor=BACKGROUND)
+configure_canvas(fig)
+ax = fig.add_axes(slider_rect_3d(1, has_title=True), projection='3d')
+ax.disable_mouse_rotation()
+# ... one-time 3D setup (panes, grid, axis lines, labels, origin dot) ...
+fig.text(0.5, TITLE_3D_Y, "3D title", **TITLE_3D_KW)
+sl_x = _make_slider(fig.add_axes([0.10, slider_y(0), 0.34, 0.028]), 'x', PALETTE[0], -5, 5, 3)
+
+_artists = []
+def draw(val=None):
+    for a in _artists:
+        try: a.remove()
+        except: pass
+    _artists.clear()
+    # ... create artists and append to _artists ...
+    fig.canvas.draw_idle()
+
+sl_x.on_changed(draw)
+draw()
+plt.show()
+```
