@@ -33,14 +33,9 @@ Every method is traced from call site to implementation.
 ### The student this course is built for
 
 The primary student is someone who has been **using** linear algebra without the formal
-language — often for years. An artist who moved into 3D animation. A game developer
-who built physics engines and shaders and hit the limits of intuition. A developer who
-works with ML libraries and wants to stop treating them as black boxes. A senior engineer
-who wants to finally understand the math behind the systems they build.
-
-This student does not need to be convinced the material is real. They have already seen
-what it does. The math will arrive as revelation — not as an introduction to something
-foreign, but as the name for something they have been doing by feel.
+language — often for years. An artist who moved into 3D. A developer who built physics
+engines, shaders, or ML pipelines and hit the limits of intuition. An engineer who wants
+to finally understand the math behind the systems they build.
 
 Many students who arrive here have already been doing linear algebra for years without
 knowing it — in a 3D tool, a physics engine, a shader, an ML library, a data pipeline.
@@ -405,8 +400,8 @@ projection); Lesson 03 (matrices for least squares).
 for exactly this reason. The 7-lesson gap in the original curriculum between dot products
 and orthogonality was a pedagogical liability. Now they are adjacent.
 
-**Real-world anchors:** Linear regression; CUPED/CUPAC variance reduction in A/B testing
-(directly relevant to Walmart's platform); GPS triangulation.
+**Real-world anchors:** Linear regression; variance reduction techniques in A/B testing
+(CUPED/CUPAC); GPS triangulation; audio signal decomposition.
 
 ---
 
@@ -540,16 +535,16 @@ the door to multivariable calculus, differential equations, and functional analy
 
 ## What comes after this course
 
-For the target student (engineer wanting ML/AI depth, A/B testing platform, 3D math):
-
 1. **Probability and Statistics** — hypothesis testing, Bayesian inference, causal
-   inference; directly relevant to A/B testing work; can run in parallel with this course
+   inference; the natural complement to linear algebra for data, ML, and experimentation;
+   can run in parallel with this course
 2. **Multivariable Calculus** — the Jacobian is a linear transformation (lesson 03 pays
    off here); the gradient is a vector; backpropagation is the chain rule on matrix ops
 3. **ML foundations with the math** — by this point, papers are readable, not just
-   libraries
-4. **3D math depth** — quaternions (escape from gimbal lock, which the game developer
-   has felt); geometric algebra; the math behind the 3D tools they built with
+   libraries; the connection from linear algebra to neural networks, PCA, and attention
+   is direct
+4. **3D math depth** — quaternions, geometric algebra, the full story of rotations in 3D;
+   essential for graphics, simulation, and robotics
 
 ---
 
@@ -570,10 +565,11 @@ For the target student (engineer wanting ML/AI depth, A/B testing platform, 3D m
    later, read the "Why the curriculum is ordered the way it is" section before changing
    anything. The decisions there were made deliberately and must not be undone casually.
 
-5. **Use the right anchors for the right student.** The game developer / 3D animator has
-   been using this math for years. When a concept lands, connect it to what they have
-   already built: Lambert shading, transformation pipelines, physics engines, rigging.
-   These are not decorative — they are the reason the math feels inevitable to this student.
+5. **Use the right anchors.** The target student has been using this math in practice —
+   in a 3D tool, a physics engine, an ML library, a data pipeline. When a concept lands,
+   connect it to something they have already built or used: shading calculations, transform
+   pipelines, regression models, recommendation systems. These connections are not
+   decorative — they are the reason the math feels inevitable rather than arbitrary.
 
 6. **Update this file** when objectives or rationale change. The why must stay in sync
    with the what.
