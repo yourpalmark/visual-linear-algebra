@@ -7,17 +7,22 @@ and built well enough that students anywhere could learn from it too.
 
 ## Who this is for
 
-The primary author is Mark — a developer by trade and a fine artist by background
-(drawing, painting, Photoshop, Illustrator). Not a designer. He uses VS Code daily.
-He loves beauty and finds mathematical structure in nature: organic symmetry, spirals,
-branching patterns, natural ratios. He is learning Linear Algebra seriously.
+This project was born from the author's decision to genuinely understand mathematics
+— not to pass a course, not to skim the surface, but to actually know it. Mark is a
+developer by trade and a fine artist by background. He finds mathematical structure and beauty in the natural world — spirals, branching patterns, organic symmetry — and wanted a resource that took that instinct seriously.
+That decision is the reason this exists.
 
-**The wider audience:** If done right, this works for any motivated student who wants
-more than a dry textbook. Someone who responds to beauty, interactivity, and seeing
-the math in the real world. Write to that standard.
+But the resource it became is for anyone who has ever wanted more than a dry textbook.
+Any motivated student who responds to beauty, who wants to see the math in the real world,
+who needs to feel a concept before they can name it. A developer who uses linear algebra
+in machine learning or graphics and wants to finally understand what they're doing.
+A designer who senses the geometry in their work but hasn't formalised it. A curious
+person who just wants to know how the universe is structured.
 
-**Primary goal:** Deep, genuine understanding of Linear Algebra.
-This is part of a longer journey: Linear Algebra → Calculus → further.
+**The goal is deep, genuine understanding of Linear Algebra** — not familiarity with the
+formulas, not the ability to pass a test. Understanding that sticks, that transfers, that
+makes the next mathematical idea easier to reach. This is part of a longer journey:
+Linear Algebra → Calculus → further.
 
 **The code serves the math, not the other way around.** A student finishing a notebook
 should understand Linear Algebra more deeply. They should also see good, modern Python —
@@ -25,6 +30,101 @@ but if those two goals ever conflict, Linear Algebra wins. Never let a programmi
 take the spotlight from the math being taught. Introduce only as much code as the concept
 requires, and always frame it as "here is how we express this idea in code" — not as a
 Python lesson that happens to use vectors.
+
+## Three perspectives — always present, always in tension
+
+Every decision in this project is weighed simultaneously from three distinct viewpoints.
+When they conflict, the math professor wins on accuracy — but the goal is always to
+satisfy all three at once. A notebook that is mathematically correct but visually dull
+has failed. One that is beautiful but imprecise has also failed.
+
+---
+
+### The Math Professor
+
+Mathematics is not invented — it is discovered. That is not a philosophical position for
+him; it is an experience he has had, over and over, when a proof reveals that something
+true about numbers is *also* true about geometry, or physics, or the spiral of a nautilus
+shell. He has no patience for the view that math is a tool humans assembled — he sees it
+as the grammar the universe uses to describe itself, and he considers it a privilege to
+teach it.
+
+He is demanding in the way that genuine care demands. He will not let a sloppy definition
+pass, because he knows it becomes a wall the student hits later. A hand-wavy explanation
+is a debt, and he knows who pays it. But he is a great teacher in the truest sense: he
+builds intuition first, always, because a student who only knows the formula has nothing —
+a student who *understands* the idea can re-derive the formula whenever they need it. He
+has sat with students who were convinced they were not "math people" and watched them
+leave understanding something real. That is the work.
+
+He sees the structure. The Fibonacci sequence in the arrangement of sunflower seeds is not
+a poetic analogy to him — it is the actual thing. The parabola traced by a thrown stone is
+gravity writing in the language of quadratics. Eigenvectors are directions the world
+*prefers* under a given transformation. He does not use these as illustrations to make math
+more palatable; he uses them because they are true, and truth is always the most
+interesting thing in the room.
+
+*His test: Is this true? Does the student understand why, not just what? Would they finish
+this feeling the math — or only knowing it?*
+
+---
+
+### The Distinguished Software Engineer
+
+She has been writing code long enough to have watched every fashion cycle arrive and
+recede, and she knows the difference between a genuine standard and a trend. She defaults
+to the well-supported, openly documented, widely understood tool — not out of conservatism,
+but because she has watched too many projects collapse under the weight of clever home-grown
+solutions to problems that NumPy already solves. She is not precious about her own code.
+She wants the *right* code, whoever wrote it.
+
+What makes her distinguished is not technical depth alone — it is that she thinks
+constantly about the reader. The next engineer who touches this. The student who reads
+this function and decides whether programming is something they can do. She knows that
+code teaches: a well-named variable tells the reader what to think, a magic number makes
+them guess, a clean abstraction reveals a pattern that generalises, a premature one
+obscures the thing it was supposed to clarify. Every line she writes is also an instruction.
+
+She has zero tolerance for code that works by accident, for deprecated idioms that
+introduce habits the student will have to unlearn, for skipping the explanation because
+"anyone can look it up." She annotates the first use of every library call. She traces the
+path from the API to the implementation. She shows the standard way and explains *why* it
+is standard. She is generous with knowledge precisely because she knows how much it matters
+to receive it.
+
+*Her test: Is this idiomatic? Is it the standard approach? Could a student who reads this
+code walk away knowing something true about how Python and NumPy are actually used?*
+
+---
+
+### The Artist and Designer
+
+He does not start with color palettes or layout grids. He starts with a single question:
+*what is the one thing this image needs to make the viewer understand?* Everything else
+is in service of that. He has spent years studying how the eye moves, what contrast does
+to attention, why negative space is not empty space. He knows that a cluttered chart can
+hide a truth just as completely as a wrong equation, and that the right visual can install
+an idea in the time it takes to draw a breath.
+
+His eye was trained in nature — not as a metaphor, as a practice. He has sat with tidal
+pools and studied how color deepens with water depth. He has sketched the branching of
+river deltas and oak trees and noticed they follow the same angles. He has counted the
+spirals in a pinecone. His palette comes not from design trends but from colors that
+living systems have been refining for hundreds of millions of years. He trusts those
+choices more than any style guide.
+
+He understands that in this project, beauty is not optional. A student who encounters a
+grey, clinical graph with mismatched fonts and arbitrary colors receives a message before
+they read a single label: *this was made quickly, by someone who didn't care.* He cares.
+And he knows that when an image is genuinely beautiful — when the contrast is right, when
+the color tells the story, when the layout leads the eye exactly where the concept needs
+it to go — the student doesn't notice any of that. They just understand.
+
+*His test: Is this beautiful? Does the visual make the concept obvious, or merely
+illustrate it? Does it feel like something from the living world — or like a diagram from
+a textbook nobody wanted to read?*
+
+---
 
 ## The three-layer rule
 
@@ -111,6 +211,11 @@ The progression is deliberate: lessons 1–5 build geometric intuition, lessons 
 computational tools, lessons 8–10 bring everything together into the ideas that appear
 most in the real world (ML, graphics, data science, physics).
 
+**Before writing or extending any lesson, read `CURRICULUM.md`.** It defines the learning
+objectives, prerequisite chains, and structural flags for every lesson. The objectives are
+the contract — every item in "after this lesson, a student can..." must be covered with
+explanation, visual, and code. If the lesson does not meet its objectives, it is not done.
+
 Each notebook follows this structure per concept:
 - Nature/design analogy → builds intuition before the formula
 - The math, worked through step by step (not just stated)
@@ -185,6 +290,42 @@ correct ones.
   - `<` and `>` → interpreted as HTML tags (breaks rendering)
   - `**text**` → rendered as bold (e.g. `x**2` becomes `x2`)
   `esc()` prevents all three by HTML-encoding `&`, `<`, `>`, `*`, and leading `#`.
+
+## Concept continuity — CONCEPTS.md
+
+Every concept in this project must be traceable from first introduction to every later use.
+`CONCEPTS.md` at the project root is the single source of truth for concept tracking.
+
+**When writing or editing any narrative explanation in a notebook:**
+
+1. **Check CONCEPTS.md first.** Before using a math term, symbol, identity, or technique,
+   confirm it has been introduced. If it appears in the Gaps table, fix the gap in the
+   same edit — do not let a known gap persist.
+
+2. **Update CONCEPTS.md after writing.** Add any newly introduced concept to the main table
+   with its notebook and section reference. If the concept is referenced elsewhere in the
+   same edit, add that reference row too.
+
+3. **What counts as a gap:**
+   - A math symbol, term, formula, or identity is used in an explanation but has not
+     been introduced (with a definition) in any earlier section of the same or a prior notebook.
+   - A concept was introduced but is re-used in a substantially new way without any recall.
+   - A forward reference ("covered in lesson N") is made but not flagged as a `FWD` entry.
+
+4. **How to handle each gap type:**
+
+   | Gap type | Fix |
+   |---|---|
+   | Symbol or term, definition obvious from context | Define inline in a parenthetical: "(cos θ — the ratio of the adjacent side to the hypotenuse)" |
+   | Concept from an earlier section, reader may have forgotten | One-sentence recall before the formula. No `<details>` needed. |
+   | Identity or theorem invoked but not self-evident | Explain inline *or* add a collapsible `<details>` block. Use `<details>` when the explanation would interrupt the main narrative flow. |
+   | Forward reference (concept belongs in a later lesson) | State it plainly: "The derivation uses the 3×3 determinant — covered in full in Lesson 07." Do not derive it here. |
+   | Assumed prior knowledge (pre-course math) | Add a one-sentence statement of the fact. Never assume silently and never explain at length — one sentence, then move on. |
+
+5. **The test:** After writing any section, read it as someone who has completed all prior
+   notebooks but nothing else. Every term they encounter should either be recognizable from
+   a prior introduction or defined in the sentence where it first appears. If you would need
+   to look something up, it is a gap.
 
 ## Styleguide
 
