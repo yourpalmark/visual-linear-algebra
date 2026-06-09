@@ -117,36 +117,59 @@ All overlay controls must be matplotlib widgets inside the figure.
 
 ## Overlay System
 
+**Visual reference: `notebooks/test_styleguide.ipynb`** — run this notebook after any overlay or layout change to verify all variants (text, checkbox, toggle, 2D, 3D, 1/2/3-row) look correct. It is the single source of truth for what correct overlays look like.
+
 All overlays are created with three helpers from `linalg/style.py`:
 
 ```python
 from linalg.style import text_overlay, checkbox_overlay, toggle_overlay
 ```
 
-Each helper places a dark box anchored to the **graph bottom-left corner at the level of the bottom-most horizontal gridline** (not the axes rect bottom — `set_aspect('equal')` centers content above the rect bottom; the helpers account for this automatically).
+Each helper places a dark box anchored to the **graph bottom-left corner at the level of the bottom-most horizontal gridline**. The anchor accounts for two things automatically:
+1. `set_aspect('equal')` centers square content above the axes rect bottom
+2. The `1.05×` view padding means the bottom gridline is above the content corner
+
+Both corrections depend on `view_limit` and `tick_limit` being passed — see required parameters below.
 
 ### Three content types
 
 | Helper | Returns | Use when |
 |---|---|---|
-| `text_overlay(fig, lines, n_widget_rows, is_3d)` | `Axes` | Info text that doesn't need to update, or reference values |
-| `checkbox_overlay(fig, labels, colors, checked, n_widget_rows, is_3d)` | `CheckButtons` | Show/hide toggles — call `.get_status()` to read, `.on_clicked()` for callback |
-| `toggle_overlay(fig, btn_specs, text_lines, n_widget_rows, is_3d)` | `(Axes, [Button, …], [Text, …])` | Mode-switch buttons + optional updatable info text |
+| `text_overlay(fig, lines, n_widget_rows, ...)` | `(Axes, list[Text])` | Info text — update values via `texts[i].set_text(...)` |
+| `checkbox_overlay(fig, labels, colors, checked, n_widget_rows, ...)` | `CheckButtons` | Show/hide toggles — call `.get_status()` to read, `.on_clicked()` for callback |
+| `toggle_overlay(fig, btn_specs, text_lines, n_widget_rows, ...)` | `(Axes, list[Button], list[Text])` | Mode-switch buttons + optional updatable info text |
 
+**Required parameters (all three helpers):**
 - `lines` / `text_lines` — `list[tuple[str, color]]`, ordered top to bottom
 - `btn_specs` — `list[tuple[str, bool]]` — `(label, is_initially_active)`, left to right
 - `n_widget_rows` — number of slider rows in the widget (determines y anchor)
-- `is_3d=True` — use for 3D axes (3D axes fill their rect without centering offset)
+
+**Always pass for interactive widgets:**
+- `view_limit=view` — the graph's ylim extent (e.g. `6.3` for `ylim=(-6.3, 6.3)`)
+- `tick_limit=_LIMIT` — the tick_limit passed to `style_ax`
+
+**Optional:**
+- `is_3d=True` — for 3D axes (no centering offset applied)
 
 ### Usage examples
 
 ```python
-# Plain text
-text_overlay(fig, [('|v| = 4.243', TEXT)], 1)
+_LIMIT = 6
+view   = _LIMIT * 1.05  # always 1.05× — see "Graph View and Tick Limits" above
+
+# Plain text (static — no view/tick params needed for static diagrams)
+_, [t] = text_overlay(fig, [('|v| = 4.243', TEXT)], 1)
+
+# Plain text (interactive widget — always pass view_limit + tick_limit)
+_, [mag_t] = text_overlay(fig, [('|v| = ...', TEXT)], 1,
+                           view_limit=view, tick_limit=_LIMIT)
+# ...in draw():
+mag_t.set_text(f'|v| = {mag:.3f}')
 
 # Checkboxes — different colors per label
 cb = checkbox_overlay(fig, ['show v̂', 'show guides'],
-                       [PALETTE[4], PALETTE[1]], [False, False], 1)
+                       [PALETTE[4], PALETTE[1]], [False, False], 1,
+                       view_limit=view, tick_limit=_LIMIT)
 # ...in draw(): if cb.get_status()[0]: ...
 
 # Toggle buttons + updatable text
@@ -155,6 +178,7 @@ _bg, [btn_a, btn_b], [line1_t, line2_t] = toggle_overlay(
     [('a onto b', True), ('b onto a', False)],
     [('dot product = shadow × |b|', TEXT_DIM), ('a · b = ...', TEXT)],
     2,
+    view_limit=view, tick_limit=_LIMIT,
 )
 # ...in draw():
 line2_t.set_text(f'a · b = {s:.2f} × {m:.2f} = {round(s*m,2):.2f}')
@@ -199,6 +223,39 @@ Content always lives in **one overlay box**, never split across multiple. The co
 | `slider_y(2)` | `~0.134` | y-position of third slider row (top, first parameter) |
 
 The **bottom of the lowest control row is always `slider_y(0) = 0.045`**, giving the same bottom margin for any row count.
+
+---
+
+## Graph View and Tick Limits — strict ratio rule
+
+**Every interactive widget must use `view = tick_limit * 1.05`.** No other multiplier.
+
+```python
+_LIMIT = 6           # tick_limit — the highest tick on each axis
+view   = _LIMIT * 1.05  # 6.3 — the actual xlim/ylim extent
+
+style_ax(ax, xlim=(-view, view), ylim=(-view, view), tick_limit=_LIMIT)
+```
+
+This 1.05× ratio is load-bearing for overlay positioning. The overlay helpers anchor
+at the bottom-left gridline intersection, which is computed as:
+`(view - tick) / (2 × view)` above/right of the content corner.
+If the ratio is different for different widgets, their overlays land at visually
+inconsistent positions — the overlay appears to float further inside the graph.
+
+**Why 1.05× specifically:** gives 5% breathing room past the outermost tick so arrows
+and labels near the max magnitude don't clip against the axes edge, while keeping the
+bottom-left tick visually at the corner of the graph.
+
+**When calling overlay helpers, always pass `view_limit` and `tick_limit`:**
+
+```python
+cb = checkbox_overlay(fig, labels, colors, checked, n_widget_rows,
+                       view_limit=view, tick_limit=_LIMIT)
+```
+
+Without these, the overlay anchors to the axes rect bottom (the data minimum),
+which sits below the bottom gridline and looks wrong.
 
 ---
 

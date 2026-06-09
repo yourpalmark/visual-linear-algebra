@@ -353,13 +353,16 @@ def _make_slider(ax, label, label_color, valmin, valmax, valinit, step=1):
 from linalg.style import text_overlay, checkbox_overlay, toggle_overlay, _OC_ACTIVE, _OC_BG
 ```
 
-- `text_overlay(fig, lines, n_widget_rows)` — plain text rows
-- `checkbox_overlay(fig, labels, colors, checked, n_widget_rows)` — color-coded checkboxes
-- `toggle_overlay(fig, btn_specs, text_lines, n_widget_rows)` → `(bg, [btns…], [texts…])`
+- `text_overlay(fig, lines, n_widget_rows, view_limit, tick_limit)` → `(Axes, list[Text])`
+- `checkbox_overlay(fig, labels, colors, checked, n_widget_rows, view_limit, tick_limit)` → `CheckButtons`
+- `toggle_overlay(fig, btn_specs, text_lines, n_widget_rows, view_limit, tick_limit)` → `(Axes, list[Button], list[Text])`
 
-All three anchor automatically to the bottom-left corner at the bottom-most gridline (the helpers
-account for the centering offset from `set_aspect('equal')` so you never compute positions manually).
-See `STYLEGUIDE.md → Overlay System` for the full spec and usage examples.
+**Always pass `view_limit=view` and `tick_limit=_LIMIT`.** Without them the anchor lands at
+the data minimum (below the bottom gridline), not at the gridline.
+
+All three anchor automatically to the bottom-left gridline intersection. The `view_limit`/`tick_limit`
+params are needed because `view = tick * 1.05` pushes the bottom gridline above the data corner.
+See `STYLEGUIDE.md → Overlay System` and `→ Graph View and Tick Limits` for full spec and examples.
 
 *Static graphs (no embedded controls)* — use `make_axes()`. One call; no extra setup.
 ```python
@@ -373,6 +376,9 @@ function).  The draw function clears + redraws; `fig.canvas.draw_idle()` updates
 Pick figsize by row count; `slider_y(row)` gives each row's y-coordinate (row 0 = lowest).
 ```python
 # ── 1-row widget ──────────────────────────────────────────────────────────────
+_LIMIT = 6
+view   = _LIMIT * 1.05   # always 1.05× — required for overlay anchor correctness
+
 fig = plt.figure(figsize=GRAPH_FIGSIZE, facecolor=BACKGROUND)    # (8, 8.4)
 configure_canvas(fig)
 ax = fig.add_axes(slider_rect(1))                                 # == GRAPH_RECT
@@ -381,7 +387,7 @@ sl_y = _make_slider(fig.add_axes([0.56, slider_y(0), 0.34, 0.030]), 'y', PALETTE
 
 def draw(val=None):
     ax.clear()
-    style_ax(ax, xlim=(-view, view), ylim=(-view, view), tick_limit=6)
+    style_ax(ax, xlim=(-view, view), ylim=(-view, view), tick_limit=_LIMIT)
     # ... draw content ...
     ax.set_title("My title", **TITLE_KW)
     fig.canvas.draw_idle()
