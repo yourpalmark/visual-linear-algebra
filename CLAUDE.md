@@ -238,6 +238,26 @@ The 2D notebooks use `v.x` / `v.y` freely — that's appropriate for the geometr
 stage. As lessons generalize to nD, switch to `v[i]` and `v.components`. Never add new
 code that assumes 2D unless it is explicitly in a 2D-only section of a notebook.
 
+## Emojis — purposeful, not decorative
+
+Claude Code's default is to avoid emojis entirely. This project overrides that default
+with a more nuanced rule, because this is a learning resource with rendered output, not
+just a codebase.
+
+**Where emojis are welcome:** Rendered markdown — README.md, notebook markdown cells,
+welcome pages, documentation. A well-chosen emoji adds visual hierarchy, reinforces
+meaning, or creates warmth in a context where it will be seen by a student reading the
+material. The 🌿 / 🎨 / 💻 icons in the three-layer table are a good example: thematic,
+immediately communicative, consistent with the project's sensibility.
+
+**Where emojis are not used:** Source code files, Python files, CLAUDE.md, STYLEGUIDE.md,
+CURRICULUM.md, CONCEPTS.md — anywhere the file is primarily read by a developer or tool
+rather than rendered for a student.
+
+**The standard:** One or two per section, maximum. Never in prose. Never to decorate
+something that doesn't need it. If removing the emoji makes no difference to comprehension
+or tone, it shouldn't be there.
+
 ## Code quality — good code, not just modern code
 
 This project teaches code alongside math. The code must be exemplary — not just syntactically
