@@ -65,11 +65,16 @@ Fill these in as each notebook is written. Replace free-text lists with proper r
 
 | Lesson | Concepts to introduce |
 |---|---|
-| `03_vector_spaces.ipynb` | span, linear independence, basis, dimension |
-| `04_matrices.ipynb` | matrix structure, matrix-vector multiplication, identity matrix |
-| `05_linear_transformations.ipynb` | rotation, scaling, shear as linear maps |
-| `06_systems_of_equations.ipynb` | Gaussian elimination, row reduction, solution types |
-| `07_determinants.ipynb` | 2×2 determinant, 3×3 determinant, geometric interpretation (area/volume), invertibility |
-| `08_eigenvectors.ipynb` | eigenvalue, eigenvector, characteristic equation |
-| `09_orthogonality.ipynb` | Gram-Schmidt, orthonormal basis, least squares |
-| `10_svd.ipynb` | singular values, SVD decomposition, geometric interpretation |
+| `02_span_basis.ipynb` | span, linear combinations, basis vectors |
+| `03_linear_transformations.ipynb` | linear maps, rotation, scaling, shear; matrix as transformation |
+| `04_matrix_composition.ipynb` | matrix multiplication as composition of transformations |
+| `05_determinants.ipynb` | area, volume, orientation, invertibility |
+| `06_systems.ipynb` | Gaussian elimination, column space, null space |
+| `07_four_subspaces.ipynb` | the four fundamental subspaces |
+| `08_dot_product.ipynb` | dot product, projection, duality |
+| `09_orthogonality.ipynb` | Gram-Schmidt, orthonormal bases, least squares |
+| `10_cross_product.ipynb` | cross product grounded in the determinant |
+| `11_eigenvectors.ipynb` | eigenvalue, eigenvector, characteristic equation |
+| `12_change_of_basis.ipynb` | change of basis |
+| `13_svd.ipynb` | singular values, SVD decomposition, geometric interpretation |
+| `14_abstract_vector_spaces.ipynb` | abstract vector spaces — the finale |

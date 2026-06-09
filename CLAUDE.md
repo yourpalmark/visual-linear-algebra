@@ -304,6 +304,9 @@ correct ones.
 **Generating `<details>` HTML — always use `notebooks/lib/_html.py`:**
 - All style constants, helper functions (`h`, `p`, `c`, `pre`, `wrap`, `details`), and
   the `esc()` function live in `notebooks/lib/_html.py`. Import from there, don't re-derive.
+- To import from a lesson notebook in `notebooks/`: `sys.path.insert(0, 'lib')` then
+  `from _html import h, p, c, pre, wrap, details`
+- To import from a studio notebook in `notebooks/studio/`: `sys.path.insert(0, '../lib')`
 - Never use heading tags (`<h4>`, `<h3>`, etc.) — Jupyter's CSS makes them oversized.
   Use `h()` which renders as a styled `<p>`.
 - Never put a dark background on inline `<code>` — it looks like a black box against

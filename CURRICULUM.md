@@ -548,6 +548,24 @@ the door to multivariable calculus, differential equations, and functional analy
 
 ---
 
+## Current build status
+
+This table tracks which lesson files exist and whether they match the current curriculum.
+Update it whenever a lesson is written or significantly revised.
+
+| Lesson | File | Status |
+| --- | --- | --- |
+| 01 | `notebooks/01_vectors.ipynb` | ✅ Current — matches curriculum |
+| 02 | `notebooks/02_vector_operations.ipynb` | ⚠️ Legacy — contains OLD lesson 02 content (vector operations: add, subtract, scale, dot, cross, projection). Must be rebuilt from scratch as the new lesson 02 (span, basis, linear combinations). Do not edit as if it were current. |
+| 03–14 | not yet created | 🔲 Not started |
+
+**Before editing any existing notebook file, check this table.** The legacy file at
+`notebooks/02_vector_operations.ipynb` is the biggest risk — it has substantial content
+that belongs in later lessons (dot product → lesson 08, cross product → lesson 10,
+projection → lesson 08) and must be decomposed, not extended.
+
+---
+
 ## CLAUDE's responsibilities when writing a lesson
 
 1. **Before writing:** Read this file. Verify prerequisites. Check CONCEPTS.md for gaps.
