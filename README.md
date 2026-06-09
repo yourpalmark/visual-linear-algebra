@@ -57,7 +57,7 @@ You need [Python 3.14+](https://python.org) and [uv](https://docs.astral.sh/uv/)
 
 ```bash
 git clone <repo-url>
-cd math-linear-algebra
+cd visual-linear-algebra
 uv sync
 uv run jupyter lab
 ```

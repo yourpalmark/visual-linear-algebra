@@ -1,4 +1,4 @@
-# Concept Map — math-linear-algebra
+# Concept Map — visual-linear-algebra
 
 Tracks every foundational concept: where it is **introduced with explanation** and where it is
 **referenced** — with a brief recall, or silently without re-explanation (a gap).
