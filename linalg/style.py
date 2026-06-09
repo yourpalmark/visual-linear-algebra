@@ -13,7 +13,7 @@ import matplotlib.widgets as mwidgets
 
 
 BACKGROUND = "#12161a"
-GRID = "#1e2830"
+GRID = "#283a48"
 AXIS = "#2e3d4a"
 
 PALETTE = [

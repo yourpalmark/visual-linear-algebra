@@ -14,7 +14,7 @@ Every notebook cell must follow this guide. When in doubt, check here first.
 | `TEXT` | `#c8d8e0` | Primary text, bright labels |
 | `TEXT_DIM` | `#5a7080` | Secondary text, formula labels, dim arcs |
 | `AXIS` | `#2e3d4a` | Zero-axis lines |
-| `GRID` | `#1e2830` | Grid lines |
+| `GRID` | `#283a48` | Grid lines |
 
 ### Palette roles — strict, never reassigned
 
@@ -59,7 +59,7 @@ Every notebook cell must follow this guide. When in doubt, check here first.
 | Moved / negated copies | `1.5` | `dashed` | Tip-to-tail moved copies, −b, −a |
 | Component guide lines | `1.2` | `dashed` | x/y dashes from origin to tip |
 | Reference / faded | `1.6` | `solid`, `alpha=0.6` | b̂ direction line in projection |
-| 3D axis lines | `1.2` | `solid` | x/y/z axis through origin |
+| 3D axis lines | `1.2` | `solid` | x/y/z axis through origin — matches 2D zero-line weight |
 | 3D component shadows | `1.2` | `dashed`, `alpha=0.6` | Floor/wall projection guides |
 
 Component guide lines always: `lw=1.2, ls='--', alpha=0.65`
@@ -306,30 +306,50 @@ seg_label(ax, x0, y0, x1, y1, text, color, side=±1, pad_fraction=0.05)
 
 | Axis | Hex | Name |
 |---|---|---|
-| x | `#d45050` | Muted red |
-| y | `#50b070` | Muted green |
-| z | `#5070d4` | Muted blue |
+| x | `#8a5252` | Muted red |
+| y | `#528a65` | Muted green |
+| z | `#5265a0` | Muted blue |
 
-Use these for axis lines **and** their labels. This matches the convention used in Blender, Unity, three.js, and most 3D tools — students who have seen any 3D software will already know it. Apply these wherever possible; fall back to `TEXT` only when a specific axis color would be confusing in context.
+Use these for axis lines **and** their labels. This matches the convention used in Blender, Unity, three.js, and most 3D tools — students who have seen any 3D software will already know it. The colors are intentionally desaturated so they blend with the dark background and don't compete visually with the vectors drawn on top. Apply these wherever possible; fall back to `TEXT` only when a specific axis color would be confusing in context.
+
+### Grid lines — use `_axinfo`, not `ax.grid(color=...)`
+
+`ax.grid(color=...)` is **silently ignored** in 3D axes. Set grid color exclusively via `_axinfo`:
 
 ```python
-_X_COLOR = '#d45050'
-_Y_COLOR = '#50b070'
-_Z_COLOR = '#5070d4'
+for pane in [ax.xaxis.pane, ax.yaxis.pane, ax.zaxis.pane]:
+    pane.fill = False; pane.set_edgecolor(GRID)
+ax.grid(True)
+for axis in [ax.xaxis, ax.yaxis, ax.zaxis]:
+    axis._axinfo['grid']['color']     = GRID
+    axis._axinfo['grid']['linewidth'] = 0.6
+    axis._axinfo['grid']['linestyle'] = '-'
+```
+
+`pane.fill = False` makes the pane walls transparent (the dark axes background shows through). `pane.set_edgecolor(GRID)` colors the outer box edges. The `_axinfo` block is the only way to control grid line color in 3D.
+
+### Axis lines — linewidth matches 2D zero lines
+
+```python
+_X_COLOR = '#8a5252'
+_Y_COLOR = '#528a65'
+_Z_COLOR = '#5265a0'
 
 for xs, ys, zs, color in [
     ([-limit, limit], [0, 0], [0, 0], _X_COLOR),
     ([0, 0], [-limit, limit], [0, 0], _Y_COLOR),
     ([0, 0], [0, 0], [-limit, limit], _Z_COLOR),
 ]:
-    ax.plot(xs, ys, zs, color=color, lw=1.2, ls='-', zorder=1)
+    ax.plot(xs, ys, zs, color=color, lw=1.2, ls='-')
 lbl = limit * 1.08
 ax.text(lbl, 0,   0,   'x', color=_X_COLOR, fontsize=11, fontfamily='monospace', ha='center', va='center')
 ax.text(0,   lbl, 0,   'y', color=_Y_COLOR, fontsize=11, fontfamily='monospace', ha='center', va='center')
 ax.text(0,   0,   lbl, 'z', color=_Z_COLOR, fontsize=11, fontfamily='monospace', ha='center', va='center')
 ```
 
-- **Component guide lines match axis colors** — x → `_X_COLOR` (#d45050), y → `_Y_COLOR` (#50b070), z → `_Z_COLOR` (#5070d4). Never use the vector color or a generic color for component guides. This also applies to 2D: x guide → `PALETTE[1]` (seafoam), y guide → `PALETTE[2]` (terracotta).
+`lw=1.2` matches the 2D zero-axis line weight (`axhline`/`axvline`). Do not use `zorder` on 3D line plots — matplotlib 3D uses a painter's algorithm (depth sort by centroid) that ignores `zorder`, and setting it causes unpredictable rendering order.
+
+- **Component guide lines match axis colors** — x → `_X_COLOR` (#8a5252), y → `_Y_COLOR` (#528a65), z → `_Z_COLOR` (#5265a0). Never use the vector color or a generic color for component guides. This also applies to 2D: x guide → `PALETTE[1]` (seafoam), y guide → `PALETTE[2]` (terracotta).
 - Component guides: `lw=1.2, ls='--', alpha=0.6`
 - **Always draw all three component lines** — x, y, and z. Use the **parallel-to-axis** pattern so no guide overlaps the axes themselves:
   ```python
