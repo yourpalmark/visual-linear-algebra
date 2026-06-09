@@ -368,6 +368,7 @@ def _ovl_anchor(
 ) -> tuple[float, float]:
     r = slider_rect_3d(n_widget_rows) if is_3d else slider_rect(n_widget_rows)
     if is_3d:
+        x_off = 0.0
         y_off = 0.0
     else:
         fig_h = {
@@ -379,14 +380,16 @@ def _ovl_anchor(
         # Centering offset: set_aspect('equal') centers square content in the rect.
         centering = max(0.0, (r[3] - content_h) / 2)
         # When view extends beyond tick_limit (view = tick * 1.05 is typical), the
-        # data minimum is below the bottom gridline.  Add the extra offset so the
-        # overlay aligns with the tick, not the data edge.
+        # data minimum / left edge is outside the bottom-left gridline.  Add the
+        # extra offset so the overlay aligns with the tick, not the data edge.
+        # The same fraction applies to both x and y since xlim == ylim.
         if view_limit is not None and tick_limit is not None and view_limit > 0:
-            extra = (view_limit - tick_limit) / (2 * view_limit) * content_h
+            pad_frac = (view_limit - tick_limit) / (2 * view_limit)
         else:
-            extra = 0.0
-        y_off = centering + extra
-    return 0.08, r[1] + y_off
+            pad_frac = 0.0
+        y_off = centering + pad_frac * content_h
+        x_off = pad_frac * r[2]   # r[2] = axes rect width ≈ content width (width-limited)
+    return 0.08 + x_off, r[1] + y_off
 
 
 def _ovl_bg(
