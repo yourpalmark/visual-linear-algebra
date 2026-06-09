@@ -42,12 +42,11 @@ This student does not need to be convinced the material is real. They have alrea
 what it does. The math will arrive as revelation — not as an introduction to something
 foreign, but as the name for something they have been doing by feel.
 
-Concretely: every time a game developer wrote `N · L` for Lambert shading, they were
-computing a projection. Every transformation matrix pipeline they built (local → world →
-view → clip space) was linear transformation composition. Every cross product for a
-surface normal or a torque calculation. Every time they reached for quaternions to escape
-gimbal lock, they were navigating the consequences of a basis choice. This course names
-all of it.
+Many students who arrive here have already been doing linear algebra for years without
+knowing it — in a 3D tool, a physics engine, a shader, an ML library, a data pipeline.
+They knew what the operations did. They did not know why they worked, or what unified
+them. The math will arrive not as introduction but as recognition: the name for something
+already known by feel.
 
 The wider audience is anyone who responds to beauty and geometry: designers who sense the
 math in their work, ML practitioners who want depth, curious people who want to understand
