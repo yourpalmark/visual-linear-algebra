@@ -247,6 +247,12 @@ inconsistent positions — the overlay appears to float further inside the graph
 and labels near the max magnitude don't clip against the axes edge, while keeping the
 bottom-left tick visually at the corner of the graph.
 
+**`tick_limit` must be an integer.** `style_ax` computes `max_tick = math.ceil(tick_limit)`,
+so a non-integer (e.g. `5.5`) silently produces ticks at ±6. matplotlib then **expands
+`ylim` to ±6** to include those ticks, regardless of the `ylim` you set. The overlay
+anchor formula breaks because it uses the `tick_limit` you passed, not the actual displayed
+range. Always use whole numbers: `_LIMIT = 5`, `_LIMIT = 6`, never `_LIMIT = 5.5`.
+
 **When calling overlay helpers, always pass `view_limit` and `tick_limit`:**
 
 ```python
