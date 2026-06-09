@@ -360,7 +360,12 @@ _CB_GAP     = 0.007    # clear gap (fig frac) from checkbox right edge to label
 _GRAPH_W_IN = 0.84 * 8  # axes width in inches (fixed: 0.84 fig frac × 8" figure)
 
 
-def _ovl_anchor(n_widget_rows: int, is_3d: bool = False) -> tuple[float, float]:
+def _ovl_anchor(
+    n_widget_rows: int,
+    is_3d: bool = False,
+    view_limit: float | None = None,
+    tick_limit: float | None = None,
+) -> tuple[float, float]:
     r = slider_rect_3d(n_widget_rows) if is_3d else slider_rect(n_widget_rows)
     if is_3d:
         y_off = 0.0
@@ -370,7 +375,17 @@ def _ovl_anchor(n_widget_rows: int, is_3d: bool = False) -> tuple[float, float]:
             2: GRAPH_FIGSIZE_2ROW[1],
             3: GRAPH_FIGSIZE_3ROW[1],
         }.get(n_widget_rows, GRAPH_FIGSIZE[1])
-        y_off = max(0.0, (r[3] - _GRAPH_W_IN / fig_h) / 2)
+        content_h = _GRAPH_W_IN / fig_h
+        # Centering offset: set_aspect('equal') centers square content in the rect.
+        centering = max(0.0, (r[3] - content_h) / 2)
+        # When view extends beyond tick_limit (view = tick * 1.05 is typical), the
+        # data minimum is below the bottom gridline.  Add the extra offset so the
+        # overlay aligns with the tick, not the data edge.
+        if view_limit is not None and tick_limit is not None and view_limit > 0:
+            extra = (view_limit - tick_limit) / (2 * view_limit) * content_h
+        else:
+            extra = 0.0
+        y_off = centering + extra
     return 0.08, r[1] + y_off
 
 
@@ -382,11 +397,13 @@ def _ovl_bg(
     n_widget_rows: int,
     is_3d: bool = False,
     w_override: float | None = None,
+    view_limit: float | None = None,
+    tick_limit: float | None = None,
 ) -> tuple[matplotlib.axes.Axes, float, float]:
     gap = _OC_GAP if n_btn > 0 and n_txt > 0 else 0
     w = w_override if w_override is not None else max_chars * _OC_CHAR_W + 2 * _OC_PAD_W
     h = n_txt * _OC_LINE_H + n_btn * _OC_BTN_H + gap + 2 * _OC_PAD_H
-    x, y = _ovl_anchor(n_widget_rows, is_3d)
+    x, y = _ovl_anchor(n_widget_rows, is_3d, view_limit, tick_limit)
     ax = fig.add_axes([x, y, w, h])
     ax.set_facecolor(_OC_BG)
     for sp in ax.spines.values():
@@ -420,6 +437,8 @@ def text_overlay(
     lines: list[tuple[str, str]],
     n_widget_rows: int,
     is_3d: bool = False,
+    view_limit: float | None = None,
+    tick_limit: float | None = None,
 ) -> tuple[matplotlib.axes.Axes, list[matplotlib.text.Text]]:
     """Overlay box with plain text rows, anchored to the graph bottom-left gridline.
 
@@ -432,9 +451,14 @@ def text_overlay(
     lines          — list of (text, color), top to bottom
     n_widget_rows  — number of slider rows in the widget (sets the y anchor)
     is_3d          — True for 3D axes
+    view_limit     — the graph's ylim extent (e.g. 6.3 for ylim=(-6.3, 6.3))
+    tick_limit     — the tick_limit passed to style_ax (e.g. 6)
+                     When view_limit > tick_limit (typical: view = tick * 1.05), the
+                     overlay is raised to align with the bottom tick, not the data edge.
     """
     max_chars = max(len(t) for t, _ in lines)
-    ax, w, h = _ovl_bg(fig, len(lines), 0, max_chars, n_widget_rows, is_3d)
+    ax, w, h = _ovl_bg(fig, len(lines), 0, max_chars, n_widget_rows, is_3d,
+                        view_limit=view_limit, tick_limit=tick_limit)
     texts = _put_text(ax, lines, w, h)
     return ax, texts
 
@@ -446,6 +470,8 @@ def checkbox_overlay(
     checked: list[bool],
     n_widget_rows: int,
     is_3d: bool = False,
+    view_limit: float | None = None,
+    tick_limit: float | None = None,
 ) -> mwidgets.CheckButtons:
     """Overlay box with color-coded checkboxes, anchored to the graph bottom-left gridline.
 
@@ -453,9 +479,11 @@ def checkbox_overlay(
     .on_clicked() to register a callback.
 
     labels / colors / checked — parallel lists, one entry per checkbox
+    view_limit / tick_limit   — see text_overlay; pass when view > tick_limit
     """
     max_chars = max(len(l) for l in labels) + 4  # +4 reserves space for the checkbox square
-    ax, w, h = _ovl_bg(fig, len(labels), 0, max_chars, n_widget_rows, is_3d)
+    ax, w, h = _ovl_bg(fig, len(labels), 0, max_chars, n_widget_rows, is_3d,
+                        view_limit=view_limit, tick_limit=tick_limit)
     cb = mwidgets.CheckButtons(ax, labels, checked)
     cb.set_frame_props({'edgecolors': _OC_BORDER, 'facecolors': _OC_BG})
     cb.set_check_props({'facecolors': colors})
@@ -477,6 +505,8 @@ def toggle_overlay(
     text_lines: list[tuple[str, str]],
     n_widget_rows: int,
     is_3d: bool = False,
+    view_limit: float | None = None,
+    tick_limit: float | None = None,
 ) -> tuple[matplotlib.axes.Axes, list[mwidgets.Button], list[matplotlib.text.Text]]:
     """Overlay box with toggle buttons (top) and optional text rows (bottom).
 
@@ -486,6 +516,7 @@ def toggle_overlay(
 
     btn_specs   — list of (label, is_active_initially), left to right
     text_lines  — list of (text, color), top to bottom
+    view_limit / tick_limit — see text_overlay; pass when view > tick_limit
     """
     n = len(btn_specs)
     btn_min_bw   = max(len(l) for l, _ in btn_specs) * _OC_CHAR_W + 2 * _OC_PAD_W
@@ -494,10 +525,11 @@ def toggle_overlay(
     text_total_w = text_chars * _OC_CHAR_W + 2 * _OC_PAD_W if text_lines else 0
     overlay_w    = max(btn_total_w, text_total_w)
 
-    bg, w, h = _ovl_bg(fig, len(text_lines), 1, 0, n_widget_rows, is_3d, w_override=overlay_w)
+    bg, w, h = _ovl_bg(fig, len(text_lines), 1, 0, n_widget_rows, is_3d,
+                        w_override=overlay_w, view_limit=view_limit, tick_limit=tick_limit)
     text_artists = _put_text(bg, text_lines, w, h) if text_lines else []
 
-    x0, y0 = _ovl_anchor(n_widget_rows, is_3d)
+    x0, y0 = _ovl_anchor(n_widget_rows, is_3d, view_limit, tick_limit)
     text_h = len(text_lines) * _OC_LINE_H + (_OC_GAP if text_lines else 0) + _OC_PAD_H
     bw = (w - 2 * _OC_PAD_W - (n - 1) * _OC_GAP) / n
     btns: list[mwidgets.Button] = []
