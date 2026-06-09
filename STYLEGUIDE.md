@@ -117,7 +117,7 @@ All overlay controls must be matplotlib widgets inside the figure.
 
 ## Overlay System
 
-**Visual reference: `notebooks/test_styleguide.ipynb`** — run this notebook after any overlay or layout change to verify all variants (text, checkbox, toggle, 2D, 3D, 1/2/3-row) look correct. It is the single source of truth for what correct overlays look like.
+**Visual reference: `notebooks/studio/`** — run `overlay_reference.ipynb` after any overlay change, `layout_reference.ipynb` after any layout change. These are the single source of truth for what correct overlays and layouts look like.
 
 All overlays are created with three helpers from `linalg/style.py`:
 
