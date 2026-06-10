@@ -11,70 +11,225 @@ Tracks every foundational concept: where it is **introduced with explanation** a
 
 Section references use `NN §heading` (e.g. `01 §magnitude`).
 
+**Workflow**
+1. Before writing a lesson: read the main table — everything listed is already established and free to use.
+2. While writing: every concept not yet in the main table must be introduced here or flagged FWD.
+3. After writing: add newly introduced concepts to the main table; log any gaps found; update the writing checklist below.
+
 ---
 
-## Foundational math concepts
+## Foundational math concepts — written lessons only
 
-| Concept | Introduced | Referenced in | Notes |
+| Concept | Introduced | Referenced in later lessons | Notes |
 |---|---|---|---|
-| Scalar | `01 §intro` | `02 §scaling` (R) | Re-defined with etymology in 02 |
-| Vector (direction + magnitude) | `01 §intro` | `02 §intro` (R) | |
-| Components (x, y) | `01 §first vector` | throughout | |
-| Magnitude / length | `01 §magnitude` | `02 §third dimension` (R) | |
-| Pythagorean theorem | `01 §magnitude` (I — stated: "the square of the hypotenuse equals the sum of the squares of the other two sides") | `02 §third dimension` (R) | |
-| Right triangle (hypotenuse, adjacent, opposite) | `01 §direction` | `01 §SOH-CAH-TOA` (R), `02 §dot product shadow` (GAP) | Triangle geometry not recalled in 02 shadow derivation |
-| Greek letter θ (theta) | `01 §direction` | `02 §dot product` (R) | |
-| sin — SOH (opposite/hypotenuse) | `01 §SOH-CAH-TOA` | `02 §cross product` (GAP) | Used in `\|a×b\| = \|a\|\|b\|sinθ` without recall |
-| cos — CAH (adjacent/hypotenuse) | `01 §SOH-CAH-TOA` | `02 §dot product shadow` (GAP), `02 §dot product derivation` (R) | "Why shadow has length \|a\|cosθ" does not re-explain cos = adj/hyp |
-| tan — TOA (opposite/adjacent) | `01 §SOH-CAH-TOA` | — | Not revisited in 02 |
+| Scalar | `01 §intro` | — | |
+| Vector (direction + magnitude) | `01 §intro` | — | |
+| Components (x, y) | `01 §first vector` | — | |
+| Magnitude / length | `01 §magnitude` | — | |
+| Pythagorean theorem | `01 §magnitude` | — | Stated: a² + b² = c² |
+| Right triangle (hypotenuse, adjacent, opposite) | `01 §direction` | — | Recalled within 01 at §SOH-CAH-TOA |
+| Greek letter θ (theta) | `01 §direction` | — | |
+| sin — SOH (opposite/hypotenuse) | `01 §SOH-CAH-TOA` | — | |
+| cos — CAH (adjacent/hypotenuse) | `01 §SOH-CAH-TOA` | — | |
+| tan — TOA (opposite/adjacent) | `01 §SOH-CAH-TOA` | — | |
 | arctan / inverse trig | `01 §from tan to angle` | — | |
 | arctan2 | `01 §why arctan breaks` | — | |
-| Unit vector / normalizing | `01 §unit vectors` | `02 §dot product derivation` (R), `02 §projection` (R) | Hat notation v̂ introduced in 01 |
-| Unit circle — coordinates (cos α, sin α) | `01 §unit circle` | `02 §dot product derivation` (R) | 02 explicitly references unit circle |
-| Scalar multiplication / scaling | `01 §scaling preview` (preview) | `02 §scaling` (I, formal) | |
-| 3D vectors | `02 §third dimension` | throughout 02 | |
-| 3D magnitude | `02 §third dimension` | — | |
-| Vector addition / tip-to-tail rule | `02 §addition` | — | |
-| Commutativity (a+b = b+a) | `02 §addition` | — | |
-| Vector subtraction / negation (−b) | `02 §subtraction` | — | |
-| Dot product — component formula | `02 §dot product` | — | |
-| Dot product — geometric (shadow × \|b\|) | `02 §dot product` | `02 §projection` (R) | |
-| Perpendicular → dot product = 0 | `02 §dot product` | `02 §projection` (R) | |
-| Cosine subtraction identity | — | `02 §dot product derivation` (GAP) | Invoked by name only: "matches the cosine subtraction identity" — never stated |
-| Cross product / right-hand rule | `02 §cross product` | — | |
-| 3×3 determinant | — | `02 §cross product` (FWD → `07 §determinants`) | "From the 3×3 determinant" with no explanation |
-| Projection formula | `02 §projection` | — | |
+| Unit vector / normalizing | `01 §unit vectors` | — | Hat notation v̂ introduced here |
+| Unit circle | `01 §unit circle` | — | |
+| Scalar multiplication (preview) | `01 §scaling preview` | — | Formal treatment in Lesson 02 |
+
+*Fill in "Referenced in later lessons" as subsequent notebooks are written.*
 
 ---
 
-## Gaps requiring action
+## Gaps requiring action — written lessons only
 
-| # | Location | Concept used | Gap type | Recommended fix |
+| # | Location | Concept used | Gap type | Fix |
 |---|---|---|---|---|
-| ~~1~~ | ~~`01 §magnitude`~~ | ~~Pythagorean theorem~~ | ~~Fixed~~ | Theorem now stated in `01 §magnitude`. |
-| 2 | `02 §dot product` — "Why the shadow has length \|a\| cos θ" | cos = adjacent / hypotenuse | Used without re-explaining | Add a one-line recall: "cos θ is the ratio of the adjacent side to the hypotenuse — from SOH-CAH-TOA in lesson 01." Then: "so adjacent = hypotenuse × cos θ = \|a\| cos θ." |
-| 3 | `02 §dot product derivation` | Cosine subtraction identity | Used by name, never stated | Add inline: state the identity (cosα cosβ + sinα sinβ = cos(α−β)) and note it is a standard trig identity; or add a `<details>` block with a brief geometric explanation. |
-| 4 | `02 §cross product` | sin θ (from SOH-CAH-TOA) | No recall from 01 | Add one line before the magnitude formula recalling that sin θ is the ratio of the opposite side to the hypotenuse — and that sin(0°) = 0 when the vectors are parallel. |
-| 5 | `02 §cross product` | 3×3 determinant | Forward reference with no explanation | Add: "The derivation uses the 3×3 determinant — covered fully in Lesson 07." |
+| ~~1~~ | ~~`01 §magnitude`~~ | ~~Pythagorean theorem~~ | ~~Fixed~~ | Stated in `01 §magnitude`. |
+
+*No open gaps in written lessons.*
 
 ---
 
-## Lessons 03–10 — placeholder rows
+## Writing checklist — upcoming lessons
 
-Fill these in as each notebook is written. Replace free-text lists with proper rows in the main table above.
+Use this when starting a new lesson. Concepts to introduce come from CURRICULUM.md objectives.
+Pre-identified gaps are things to watch for — they were flagged during earlier writing and must be
+addressed in the lesson noted.
 
-| Lesson | Concepts to introduce |
-|---|---|
-| `02_span_basis.ipynb` | span, linear combinations, basis vectors |
-| `03_linear_transformations.ipynb` | linear maps, rotation, scaling, shear; matrix as transformation |
-| `04_matrix_composition.ipynb` | matrix multiplication as composition of transformations |
-| `05_determinants.ipynb` | area, volume, orientation, invertibility |
-| `06_systems.ipynb` | Gaussian elimination, column space, null space |
-| `07_four_subspaces.ipynb` | the four fundamental subspaces |
-| `08_dot_product.ipynb` | dot product, projection, duality |
-| `09_orthogonality.ipynb` | Gram-Schmidt, orthonormal bases, least squares |
-| `10_cross_product.ipynb` | cross product grounded in the determinant |
-| `11_eigenvectors.ipynb` | eigenvalue, eigenvector, characteristic equation |
-| `12_change_of_basis.ipynb` | change of basis |
-| `13_svd.ipynb` | singular values, SVD decomposition, geometric interpretation |
-| `14_abstract_vector_spaces.ipynb` | abstract vector spaces — the finale |
+---
+
+### Lesson 02 — Span, Linear Combinations, and Basis
+
+**Concepts to introduce:**
+- Vector addition (tip-to-tail) — required building block for linear combinations
+- Linear combination — a scaled sum: c₁v₁ + c₂v₂ + … (scaling from 01 is the ingredient)
+- Span — the set of all vectors reachable by linear combinations of a given set
+- Linear independence — two vectors are independent if neither is a scalar multiple of the other
+- Basis — a minimal spanning set; coordinates are coefficients in a basis
+- Standard basis vectors î, ĵ (and k̂ for 3D) — one choice among many
+- The coordinate system is constructed, not given
+
+**Can use freely from Lesson 01:** scalar, vector, components, magnitude, unit vector, scaling preview
+
+**Code to introduce:** `np.linalg.matrix_rank` to test independence; parametric plotting for span
+
+---
+
+### Lesson 03 — Linear Transformations and Matrices
+
+**Concepts to introduce:**
+- Linear transformation — preserves vector addition and scalar multiplication
+- Matrix — encodes a transformation by recording where basis vectors land
+- 2×2 and 3×3 matrix-vector multiplication
+- Identity matrix
+- Rotation, scaling, shear as linear transformations
+- 3D vectors (first proper 3D content; CLAUDE.md: "3D enters properly in lesson 03")
+- 3D magnitude — √(x² + y² + z²), same pattern as 2D
+
+**Can use freely:** everything from 01–02
+
+**Code to introduce:** `np.array([[...],[...]])`, `A @ v` (`@` operator explained), `np.eye(n)`
+
+---
+
+### Lesson 04 — Matrix Multiplication as Composition
+
+**Concepts to introduce:**
+- Matrix multiplication as function composition (AB means "apply B first, then A")
+- Non-commutativity (AB ≠ BA) with geometric explanation
+- Transpose Aᵀ — geometric meaning
+- Identity matrix as neutral element (Iv = v)
+
+**Code to introduce:** `A @ B`, `.T`
+
+---
+
+### Lesson 05 — The Determinant
+
+**Concepts to introduce:**
+- Determinant of a 2×2 matrix (ad − bc)
+- Determinant of a 3×3 matrix via cofactor expansion
+- Determinant as signed area / volume scaling factor
+- det = 0 → transformation collapses dimension → non-invertible
+- Sign of determinant → orientation (positive = preserves, negative = flips)
+- 3×3 determinant formula (needed by Lesson 10 cross product)
+
+**Code to introduce:** `np.linalg.det(A)` shown after hand computation
+
+---
+
+### Lesson 06 — Systems of Equations, Column Space, Null Space
+
+**Concepts to introduce:**
+- System Ax = b
+- Gaussian elimination / row reduction
+- Three cases: unique, infinite, no solution — with geometric interpretation
+- Column space — what Ax can reach
+- Null space — what Ax sends to zero
+- Matrix inverse A⁻¹
+
+**Code to introduce:** `np.linalg.solve(A, b)`, `np.linalg.inv(A)`
+
+---
+
+### Lesson 07 — The Four Fundamental Subspaces
+
+**Concepts to introduce:**
+- Row space, left null space (completing the four)
+- Column space and null space are orthogonal complements
+- Row space and left null space are orthogonal complements
+- Rank and the rank-nullity theorem
+- Fundamental theorem of linear algebra
+
+**Code to introduce:** `np.linalg.matrix_rank`
+
+---
+
+### Lesson 08 — Dot Product and Projection
+
+**Concepts to introduce:**
+- Dot product — component formula: a·b = a₁b₁ + a₂b₂ + …
+- Dot product — geometric: shadow × |b|, angle formula a·b = |a||b|cosθ
+- Perpendicular vectors → dot product = 0
+- Duality perspective: a fixed dot product is a linear map from nD to 1D
+- Projection of a onto b: proj_b(a) = (a·b̂)b̂
+
+**Pre-identified gaps to fix in this lesson:**
+- **cos recall**: "why the shadow has length |a|cosθ" — add one-line recall: "cos θ is the ratio of the adjacent side to the hypotenuse (SOH-CAH-TOA, Lesson 01), so adjacent = hypotenuse × cos θ = |a|cosθ."
+- **cosine subtraction identity**: if the derivation invokes `cos(α−β) = cosα cosβ + sinα sinβ`, state it explicitly or put it in a `<details>` block — do not invoke it by name only.
+
+**Code to introduce:** `v.dot(w)`, `v.project_onto(w)`
+
+---
+
+### Lesson 09 — Orthogonality, Gram-Schmidt, Least Squares
+
+**Concepts to introduce:**
+- Orthogonality — zero dot product
+- Orthonormal basis
+- Gram-Schmidt process — repeated projection
+- Least squares: minimise |Ax − b|², normal equations AᵀAx = Aᵀb
+- QR decomposition
+
+**Code to introduce:** `np.linalg.qr`, `np.linalg.lstsq`, `A.T @ A`, `A.T @ b`
+
+---
+
+### Lesson 10 — Cross Product
+
+**Concepts to introduce:**
+- Cross product a × b — direction (right-hand rule), magnitude |a||b|sinθ
+- Anti-commutativity: b × a = −(a × b)
+- Cross product formula derived from the 3×3 determinant (Lesson 05 pays off here)
+
+**Pre-identified gaps to fix in this lesson:**
+- **sin recall**: before the magnitude formula |a × b| = |a||b|sinθ, add one-line recall: "sin θ is the ratio of the opposite side to the hypotenuse (SOH-CAH-TOA, Lesson 01) — and sin(0°) = 0, so parallel vectors have zero cross product."
+
+**Code to introduce:** `v.cross(w)`, `np.cross`
+
+---
+
+### Lesson 11 — Eigenvectors and Eigenvalues
+
+**Concepts to introduce:**
+- Eigenvector / eigenvalue: Av = λv
+- Geometric interpretation: directions a transformation does not rotate
+- Characteristic equation: det(A − λI) = 0
+- Diagonalisation: A = PDP⁻¹
+
+**Code to introduce:** `np.linalg.eig(A)` with full explanation of output arrays
+
+---
+
+### Lesson 12 — Change of Basis
+
+**Concepts to introduce:**
+- Change of basis matrix
+- Same vector, different coordinates in different bases
+- Eigenvectors as a basis — transformation becomes diagonal in eigenbasis
+
+**Code to introduce:** constructing and applying change of basis matrices
+
+---
+
+### Lesson 13 — Singular Value Decomposition
+
+**Concepts to introduce:**
+- SVD: A = UΣVᵀ
+- U, Σ, Vᵀ geometrically: rotate → scale → rotate
+- Singular values and what they measure
+- Low-rank approximation
+
+**Code to introduce:** `np.linalg.svd(A)` with full explanation; reconstructing A
+
+---
+
+### Lesson 14 — Abstract Vector Spaces
+
+**Concepts to introduce:**
+- The 8 axioms defining a vector space
+- Functions, polynomials, signals as vector spaces
+- Fourier series as change of basis in an infinite-dimensional function space
+- Differential equations as linear transformations on function spaces (preview of next course)
