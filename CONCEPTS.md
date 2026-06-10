@@ -21,7 +21,7 @@ Section references use `NN §heading` (e.g. `01 §magnitude`).
 | Vector (direction + magnitude) | `01 §intro` | `02 §intro` (R) | |
 | Components (x, y) | `01 §first vector` | throughout | |
 | Magnitude / length | `01 §magnitude` | `02 §third dimension` (R) | |
-| Pythagorean theorem | `01 §magnitude` (stated, not proved — assumed prior knowledge) | `02 §third dimension` (GAP) | Theorem itself never stated as a sentence; assumed |
+| Pythagorean theorem | `01 §magnitude` (I — stated: "the square of the hypotenuse equals the sum of the squares of the other two sides") | `02 §third dimension` (R) | |
 | Right triangle (hypotenuse, adjacent, opposite) | `01 §direction` | `01 §SOH-CAH-TOA` (R), `02 §dot product shadow` (GAP) | Triangle geometry not recalled in 02 shadow derivation |
 | Greek letter θ (theta) | `01 §direction` | `02 §dot product` (R) | |
 | sin — SOH (opposite/hypotenuse) | `01 §SOH-CAH-TOA` | `02 §cross product` (GAP) | Used in `\|a×b\| = \|a\|\|b\|sinθ` without recall |
@@ -51,7 +51,7 @@ Section references use `NN §heading` (e.g. `01 §magnitude`).
 
 | # | Location | Concept used | Gap type | Recommended fix |
 |---|---|---|---|---|
-| 1 | `01 §magnitude` | Pythagorean theorem | Assumed prior knowledge, never stated | Add one sentence: "The Pythagorean theorem says that in a right triangle, the square of the hypotenuse equals the sum of squares of the other two sides." |
+| ~~1~~ | ~~`01 §magnitude`~~ | ~~Pythagorean theorem~~ | ~~Fixed~~ | Theorem now stated in `01 §magnitude`. |
 | 2 | `02 §dot product` — "Why the shadow has length \|a\| cos θ" | cos = adjacent / hypotenuse | Used without re-explaining | Add a one-line recall: "cos θ is the ratio of the adjacent side to the hypotenuse — from SOH-CAH-TOA in lesson 01." Then: "so adjacent = hypotenuse × cos θ = \|a\| cos θ." |
 | 3 | `02 §dot product derivation` | Cosine subtraction identity | Used by name, never stated | Add inline: state the identity (cosα cosβ + sinα sinβ = cos(α−β)) and note it is a standard trig identity; or add a `<details>` block with a brief geometric explanation. |
 | 4 | `02 §cross product` | sin θ (from SOH-CAH-TOA) | No recall from 01 | Add one line before the magnitude formula recalling that sin θ is the ratio of the opposite side to the hypotenuse — and that sin(0°) = 0 when the vectors are parallel. |
