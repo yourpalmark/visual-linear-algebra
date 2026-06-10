@@ -303,15 +303,21 @@ correct ones.
 Every concept in this project must be traceable from first introduction to every later use.
 `CONCEPTS.md` at the project root is the single source of truth for concept tracking.
 
+**Before writing any lesson, read `CONCEPTS.md`.**
+
+The main table shows every concept already established — use them freely. The writing
+checklist for your lesson shows what must be introduced and what gaps to watch for.
+Reading it is not optional — do it before writing a single line of narrative.
+
 **When writing or editing any narrative explanation in a notebook:**
 
-1. **Check CONCEPTS.md first.** Before using a math term, symbol, identity, or technique,
-   confirm it has been introduced. If it appears in the Gaps table, fix the gap in the
-   same edit — do not let a known gap persist.
+1. **Read CONCEPTS.md first.** Confirm every math term, symbol, identity, or technique
+   you plan to use is already in the main table. If it appears in the Gaps table, fix the
+   gap in the same edit — do not let a known gap persist.
 
 2. **Update CONCEPTS.md after writing.** Add any newly introduced concept to the main table
-   with its notebook and section reference. If the concept is referenced elsewhere in the
-   same edit, add that reference row too.
+   with its notebook and section reference. Update the "Referenced in later lessons" column
+   for any concept from a prior lesson that you used.
 
 3. **What counts as a gap:**
    - A math symbol, term, formula, or identity is used in an explanation but has not
