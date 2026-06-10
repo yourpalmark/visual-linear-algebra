@@ -423,24 +423,22 @@ ax.text(0,   0,   lbl, 'z', color=_Z_COLOR, fontsize=11, fontfamily='monospace',
 
 ## Slider Helper
 
-Copy this into every notebook that uses interactive sliders:
+`make_slider` lives in `linalg/style.py` — import it, don't copy it:
 
 ```python
-_TRACK  = "#2a3540"
-_BORDER = "#3a4d5a"
-
-def _make_slider(ax, label, label_color, valmin, valmax, valinit, step=1):
-    ax.set_facecolor(BACKGROUND)
-    for sp in ax.spines.values():
-        sp.set_edgecolor(_BORDER); sp.set_linewidth(0.8)
-    sl = mwidgets.Slider(ax, label, valmin, valmax, valinit=valinit,
-                         color=label_color, track_color=_TRACK, valstep=step, initcolor="none")
-    sl.label.set_color(label_color); sl.label.set_fontfamily("monospace"); sl.label.set_fontsize(10)
-    sl.valtext.set_color(TEXT);      sl.valtext.set_fontfamily("monospace"); sl.valtext.set_fontsize(10)
-    sl.label.set_position((-0.04, 0.5))    # extra gap between label and track
-    sl.valtext.set_position((1.04, 0.5))   # extra gap between track end and value
-    return sl
+from linalg.style import make_slider, SLIDER_TRACK, SLIDER_BORDER
 ```
+
+Signature:
+
+```python
+make_slider(ax, label, label_color, valmin, valmax, valinit, step=1) -> mwidgets.Slider
+```
+
+- `ax` — axes from `fig.add_axes([left, slider_y(row), w, h])`
+- `label` — short identifier left of the track (e.g. `'x'`, `'θ'`)
+- `label_color` — use `PALETTE` constants; matches what the slider controls
+- `step` — snap interval; default `1`, use `0.5` or `5` as needed
 
 ---
 
