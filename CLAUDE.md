@@ -399,7 +399,7 @@ Two rules drive every layout decision:
 2. **Figure height scales with row count** so the plot area stays width-constrained and
    the title always has the same breathing room above it.
 
-Use `_make_slider()` for all sliders. Widget patterns (1-row, 2-row, 3D) and draw function
+Use `make_slider()` from `linalg.style` for all sliders. Widget patterns (1-row, 2-row, 3D) and draw function
 rules are in `STYLEGUIDE.md § Slider Helper`, `§ Widget Patterns`, and `§ Draw Function Rules`.
 
 **Overlay controls — always use the three helpers from `linalg/style.py`:**

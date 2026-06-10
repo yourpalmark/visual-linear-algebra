@@ -121,6 +121,9 @@ _SL_PAD = 0.045   # y-coordinate of the bottom edge of row 0 (= bottom margin)
 _SL_GAP = 0.014   # vertical gap between consecutive slider rows
 _SL_AX  = 0.045   # gap from the top of the highest slider row to the axes bottom
 
+SLIDER_TRACK  = '#2a3540'   # slider track fill
+SLIDER_BORDER = '#3a4d5a'   # slider axes spine colour
+
 _AXES_TOP = 0.950   # 2D axes top fraction (with title)
 
 GRAPH_RECT = [0.08, 0.120, 0.84, 0.830]   # == slider_rect(1), kept for compatibility
@@ -187,6 +190,48 @@ def slider_y(row: int) -> float:
         fig.add_axes([0.10, slider_y(1), 0.36, 0.030])   # left slider, row 1
     """
     return round(_SL_PAD + row * (_SL_H + _SL_GAP), 4)
+
+
+def make_slider(
+    ax: matplotlib.axes.Axes,
+    label: str,
+    label_color: str,
+    valmin: float,
+    valmax: float,
+    valinit: float,
+    step: float = 1,
+) -> mwidgets.Slider:
+    """Create a consistently styled Slider embedded in the given axes.
+
+    Like a piano key — always the same dimensions and feel no matter which
+    notebook it appears in.  Every interactive widget uses this so slider
+    appearance never drifts.
+
+    ax          — axes from fig.add_axes([left, slider_y(row), w, h])
+    label       — short identifier shown left of the track (e.g. 'x', 'θ')
+    label_color — color for label text and active fill; use PALETTE constants
+    valmin/max  — slider range
+    valinit     — initial value
+    step        — snap interval (default 1; use 0.5 or 5 as needed)
+    """
+    ax.set_facecolor(BACKGROUND)
+    for sp in ax.spines.values():
+        sp.set_edgecolor(SLIDER_BORDER)
+        sp.set_linewidth(0.8)
+    sl = mwidgets.Slider(
+        ax, label, valmin, valmax,
+        valinit=valinit, color=label_color,
+        track_color=SLIDER_TRACK, valstep=step, initcolor='none',
+    )
+    sl.label.set_color(label_color)
+    sl.label.set_fontfamily('monospace')
+    sl.label.set_fontsize(10)
+    sl.valtext.set_color(TEXT)
+    sl.valtext.set_fontfamily('monospace')
+    sl.valtext.set_fontsize(10)
+    sl.label.set_position((-0.04, 0.5))
+    sl.valtext.set_position((1.04, 0.5))
+    return sl
 
 
 def make_axes(
