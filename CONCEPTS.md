@@ -36,7 +36,17 @@ Section references use `NN §heading` (e.g. `01 §magnitude`).
 | arctan2 | `01 §why arctan breaks` | — | |
 | Unit vector / normalizing | `01 §unit vectors` | — | Hat notation v̂ introduced here |
 | Unit circle | `01 §unit circle` | — | |
-| Scalar multiplication (preview) | `01 §scaling preview` | — | Formal treatment in Lesson 02 |
+| Scalar multiplication (preview) | `01 §scaling preview` | `02 §linear combinations` | Formal treatment in Lesson 02 |
+| Vector addition (tip-to-tail) | `02 §vector addition` | — | |
+| Linear combination (c₁v₁ + c₂v₂) | `02 §linear combinations` | — | |
+| Span | `02 §span` | — | Set of all reachable linear combinations |
+| Linear independence | `02 §linear independence` | — | Neither vector is a scalar multiple of the other |
+| Basis | `02 §basis vectors` | — | Minimal spanning set; coordinates are coefficients |
+| Standard basis î, ĵ | `02 §basis vectors` | — | Hat notation î, ĵ introduced here |
+| Coordinate system as constructed choice | `02 §grid is constructed` | — | |
+| np.linalg.matrix_rank | `02 §linear independence` | — | Returns number of independent columns |
+| np.linalg.solve(A, b) | `02 §custom basis` | — | Finds x such that A @ x = b |
+| np.column_stack | `02 §custom basis` | — | Stacks 1D arrays as columns of a 2D matrix |
 
 *Fill in "Referenced in later lessons" as subsequent notebooks are written.*
 
@@ -60,20 +70,9 @@ addressed in the lesson noted.
 
 ---
 
-### Lesson 02 — Span, Linear Combinations, and Basis
+### ~~Lesson 02 — Span, Linear Combinations, and Basis~~ ✅ Written
 
-**Concepts to introduce:**
-- Vector addition (tip-to-tail) — required building block for linear combinations
-- Linear combination — a scaled sum: c₁v₁ + c₂v₂ + … (scaling from 01 is the ingredient)
-- Span — the set of all vectors reachable by linear combinations of a given set
-- Linear independence — two vectors are independent if neither is a scalar multiple of the other
-- Basis — a minimal spanning set; coordinates are coefficients in a basis
-- Standard basis vectors î, ĵ (and k̂ for 3D) — one choice among many
-- The coordinate system is constructed, not given
-
-**Can use freely from Lesson 01:** scalar, vector, components, magnitude, unit vector, scaling preview
-
-**Code to introduce:** `np.linalg.matrix_rank` to test independence; parametric plotting for span
+All concepts introduced. See main table entries `02 §*`.
 
 ---
 
@@ -88,7 +87,7 @@ addressed in the lesson noted.
 - 3D vectors (first proper 3D content; CLAUDE.md: "3D enters properly in lesson 03")
 - 3D magnitude — √(x² + y² + z²), same pattern as 2D
 
-**Can use freely:** everything from 01–02
+**Can use freely:** everything from 01–02 (scalar, vector, components, magnitude, unit vector, vector addition, linear combination, span, basis, î/ĵ, np.linalg.matrix_rank, np.linalg.solve)
 
 **Code to introduce:** `np.array([[...],[...]])`, `A @ v` (`@` operator explained), `np.eye(n)`
 
