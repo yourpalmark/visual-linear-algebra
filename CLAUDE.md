@@ -207,6 +207,29 @@ Each notebook follows this structure per concept:
 - The raw code that powers the visualization, explained
 - Where this shows up in the real world
 
+## Three-perspective review
+
+**After building any lesson and before marking it complete, run a three-perspective review.**
+
+This is not a compliance check — it is a quality check. Read the lesson through each persona's lens in turn and ask their test explicitly. A lesson that passes only two of three tests is not finished.
+
+**The Math Professor's test:**
+- Does each concept arrive *after* intuition has been built — not before?
+- Is the *why* explained, not just the *what*? Could a student re-derive the formula, or only recall it?
+- Read it as a student who has completed all prior notebooks and nothing else. Does every term land cleanly? Does the explanation build? Would they *feel* the math at the end — or only know it?
+
+**The Engineer's test:**
+- Is every library call explained on first use? Every non-obvious function traced from call site to implementation?
+- Is the code genuinely idiomatic — the way Python and NumPy are actually used in practice?
+- Would a student reading each code cell walk away knowing something true about how the tools work?
+
+**The Artist's test:**
+- Is each figure beautiful — not merely functional?
+- Does the visual make the concept *obvious*, or does it only illustrate it?
+- Does every color, weight, and layout choice serve the concept? Does it feel like something from the living world, or like a textbook diagram nobody wanted to read?
+
+If any test fails, fix it before committing. Log findings as you go — "must fix" blocks completion; "could improve" is noted for a future pass.
+
 ## The Vector class — n-dimensional by design
 
 `Vector` handles arbitrary n-dimensional vectors. The primary API is:
