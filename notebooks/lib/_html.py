@@ -10,16 +10,16 @@ content = wrap(
     p(f"The formula is {c('sqrt(x² + y²)')}") +
     pre("np.linalg.norm(v)  # → 5.0")
 )
-cell_source = details(f"💻 Under the hood — how magnitude() works", content)
+cell_source = details(f"💻 Under the hood: how magnitude() works", content)
 """
 
 import re
 
 # ── Styles ────────────────────────────────────────────────────────────────────
-# Use <p> for headers, never <h4> — Jupyter's CSS makes heading tags oversized.
-# Use monospace-only for inline code — dark backgrounds look like black boxes
+# Use <p> for headers, never <h4> - Jupyter's CSS makes heading tags oversized.
+# Use monospace-only for inline code - dark backgrounds look like black boxes
 # against JupyterLab's light UI.
-# Keep <pre> dark — it's intentional and visually separates code from prose.
+# Keep <pre> dark - it's intentional and visually separates code from prose.
 
 _HDR = "font-weight:600;font-size:14px;color:#b8860b;margin:16px 0 4px 0;"
 _P   = "margin:4px 0 10px 0;line-height:1.7;"
@@ -48,7 +48,7 @@ def esc(code: str) -> str:
 
 
 def h(text: str) -> str:
-    """Section header — styled <p>, not a heading tag."""
+    """Section header - styled <p>, not a heading tag."""
     return f'<p style="{_HDR}">{text}</p>'
 
 
@@ -58,7 +58,7 @@ def p(text: str) -> str:
 
 
 def c(text: str) -> str:
-    """Inline code — monospace only, no background."""
+    """Inline code - monospace only, no background."""
     return f'<code style="{_C}">{text}</code>'
 
 

@@ -222,7 +222,7 @@ class TestCrossProduct:
         assert a.cross(b) == Vector(0, 0, 0)
 
     def test_magnitude_equals_parallelogram_area(self):
-        # Unit vectors at 90° form a unit square — area = 1
+        # Unit vectors at 90° form a unit square with area = 1
         i = Vector(1, 0, 0)
         j = Vector(0, 1, 0)
         assert i.cross(j).magnitude() == pytest.approx(1.0)

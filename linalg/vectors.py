@@ -1,10 +1,10 @@
 """
-Vectors — direction and magnitude. The first language of linear algebra.
+Vectors - direction and magnitude. The first language of linear algebra.
 
 A vector is like a wind gust: it has a direction (which way it blows) and a
 strength (magnitude). You can add winds, scale them, and measure how much they
 agree with each other. That intuition works in 2D, 3D, and any number of
-dimensions — the same formulas, just more components.
+dimensions - the same formulas, just more components.
 """
 
 from __future__ import annotations
@@ -12,7 +12,7 @@ from __future__ import annotations
 import numpy as np
 import matplotlib.pyplot as plt
 import matplotlib.patches as mpatches
-import mpl_toolkits.mplot3d  # noqa: F401 — registers the '3d' projection
+import mpl_toolkits.mplot3d  # noqa: F401 - registers the '3d' projection
 from numpy.typing import NDArray
 from . import style
 
@@ -25,13 +25,13 @@ class Vector:
     --------
     v = Vector(3, 4)           # 2D
     u = Vector(1, 2, 3)        # 3D
-    w = Vector(1, 0, 0, 1, 0)  # 5D — the kind used in ML embeddings
+    w = Vector(1, 0, 0, 1, 0)  # 5D - the kind used in ML embeddings
 
     v.magnitude()              # → 5.0
     v.normalize()              # → Vector(0.6, 0.8)
     v.dot(Vector(1, 0))        # → 3.0
-    u.cross(Vector(0, 1, 0))   # → Vector(0, 0, 1)  — 3D only
-    v.show()                   # draw as an arrow  — 2D only
+    u.cross(Vector(0, 1, 0))   # → Vector(0, 0, 1)  (3D only)
+    v.show()                   # draw as an arrow   (2D only)
     """
 
     _data: NDArray[np.float64]
@@ -52,14 +52,14 @@ class Vector:
     def y(self) -> float:
         """Second component. Available for dim ≥ 2."""
         if self.dim < 2:
-            raise AttributeError(f"This is a {self.dim}D vector — it has no y component.")
+            raise AttributeError(f"This is a {self.dim}D vector; it has no y component.")
         return float(self._data[1])
 
     @property
     def z(self) -> float:
         """Third component. Available for dim ≥ 3."""
         if self.dim < 3:
-            raise AttributeError(f"This is a {self.dim}D vector — it has no z component.")
+            raise AttributeError(f"This is a {self.dim}D vector; it has no z component.")
         return float(self._data[2])
 
     @property
@@ -119,7 +119,7 @@ class Vector:
 
     def magnitude(self) -> float:
         """
-        The length of the vector — how far it reaches.
+        The length of the vector - how far it reaches.
         Pythagoras generalized: sqrt(x₁² + x₂² + ... + xₙ²). Works in any dimension.
         """
         return float(np.linalg.norm(self._data))
@@ -127,28 +127,28 @@ class Vector:
     def normalize(self) -> Vector:
         """
         Shrink (or stretch) the vector to exactly length 1.
-        Same direction, pure direction — no strength left, just intent.
+        Same direction, pure direction - no strength left, just intent.
         Like a compass needle: tells you where, not how far. Works in any dimension.
         """
         mag = self.magnitude()
         if mag == 0:
-            raise ValueError("Can't normalize the zero vector — it points nowhere.")
+            raise ValueError("Can't normalize the zero vector; it points nowhere.")
         return Vector(*(self._data / mag))
 
     def dot(self, other: Vector) -> float:
         """
-        The dot product — a single number that measures alignment.
+        The dot product - a single number that measures alignment.
 
         Same direction → large positive. Perpendicular → zero. Opposite → negative.
-        Geometrically: |a| × |b| × cos(θ). Works in any number of dimensions —
-        that's what makes it so useful in ML and data science.
+        Geometrically: |a| × |b| × cos(θ). Works in any number of dimensions,
+        which is what makes it so useful in ML and data science.
         """
         self._check_dims(other)
         return float(np.dot(self._data, other._data))
 
     def cross(self, other: Vector) -> Vector:
         """
-        The cross product — a vector perpendicular to both inputs. 3D only.
+        The cross product - a vector perpendicular to both inputs. 3D only.
 
         Its magnitude is the area of the parallelogram formed by the two vectors.
         Its direction follows the right-hand rule: curl your fingers from self toward
@@ -178,19 +178,19 @@ class Vector:
         """
         if self.dim != 2:
             raise ValueError(
-                "angle() measures the angle with the x-axis — only defined for 2D vectors. "
+                "angle() measures the angle with the x-axis; only defined for 2D vectors. "
                 "Use angle_to() to measure the angle between any two vectors."
             )
         return float(np.degrees(np.arctan2(self.y, self.x)))
 
     def scale(self, scalar: float) -> Vector:
-        """Stretch or shrink the vector. Alias for multiplication — for clarity."""
+        """Stretch or shrink the vector. Alias for multiplication, for clarity."""
         return self * scalar
 
     def project_onto(self, other: Vector) -> Vector:
         """
         Project this vector onto 'other'. Works in any dimension.
-        Like shining a light perpendicular to 'other' — only the component
+        Like shining a light perpendicular to 'other': only the component
         that aligns with 'other' survives. The rest drops away.
         """
         self._check_dims(other)
@@ -329,7 +329,7 @@ class Vector:
         fixed_limit: float | None = None,
     ) -> None:
         """
-        Draw this vector — and optionally others — as arrows on a 2D plane.
+        Draw this vector (and optionally others) as arrows on a 2D plane.
 
         Parameters
         ----------
@@ -468,10 +468,10 @@ class Vector:
 
     def show_addition(self, other: Vector) -> None:
         """
-        Visualize vector addition — the tip-to-tail method. 2D only.
+        Visualize vector addition - the tip-to-tail method. 2D only.
 
         Place the second vector at the tip of the first. The result is the straight
-        line from origin to where you end up. Like walking: go east, then north —
+        line from origin to where you end up. Like walking: go east, then north;
         the sum is the shortcut that gets you there directly.
         """
         self._require_2d("show_addition()")
@@ -524,12 +524,12 @@ class Vector:
             prop={"family": "monospace"},
         )
 
-        ax.set_title("Vector Addition — tip to tail", color=style.TEXT, fontsize=13, pad=12, fontfamily="monospace")
+        ax.set_title("Vector Addition: tip to tail", color=style.TEXT, fontsize=13, pad=12, fontfamily="monospace")
         plt.show()
 
     def show_dot_product(self, other: Vector) -> None:
         """
-        Visualize the dot product — how much two vectors agree. 2D only.
+        Visualize the dot product - how much two vectors agree. 2D only.
 
         Shows both vectors, the projection of self onto other,
         and highlights the angle between them.
@@ -612,5 +612,5 @@ class Vector:
             prop={"family": "monospace"},
         )
 
-        ax.set_title("Dot Product — measuring alignment", color=style.TEXT, fontsize=13, pad=12, fontfamily="monospace")
+        ax.set_title("Dot Product: measuring alignment", color=style.TEXT, fontsize=13, pad=12, fontfamily="monospace")
         plt.show()

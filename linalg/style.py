@@ -1,5 +1,5 @@
 """
-Visual style — a palette drawn from forest floors, tide pools, and evening skies.
+Visual style - a palette drawn from forest floors, tide pools, and evening skies.
 Dark backgrounds let color breathe, the way stars need night to shine.
 """
 
@@ -17,11 +17,11 @@ GRID = "#283a48"
 AXIS = "#2e3d4a"
 
 PALETTE = [
-    "#f0b844",  # golden — the sun through leaves
-    "#5fc4a0",  # seafoam — a tidal shore
-    "#e07b5a",  # terracotta — sun-baked earth
-    "#8bb4e8",  # sky blue — open horizon
-    "#c78cd4",  # violet — twilight
+    "#f0b844",  # golden - the sun through leaves
+    "#5fc4a0",  # seafoam - a tidal shore
+    "#e07b5a",  # terracotta - sun-baked earth
+    "#8bb4e8",  # sky blue - open horizon
+    "#c78cd4",  # violet - twilight
     "#e8c87a",  # warm sand
 ]
 
@@ -47,7 +47,7 @@ def _nice_step(limit: float) -> int:
 
 
 def configure_canvas(fig: plt.Figure) -> None:
-    """Strip ipympl chrome from a figure — toolbar, footer, resize handle, padding.
+    """Strip ipympl chrome from a figure (toolbar, footer, resize handle, padding).
 
     Safe to call with any backend; only applies settings when ipympl is active.
     Call immediately after every plt.figure() or plt.subplots() call.
@@ -104,13 +104,13 @@ def style_ax(
 GRAPH_FIGSIZE        = (8, 8.4)   # 1-row slider widgets
 GRAPH_FIGSIZE_2ROW   = (8, 8.7)   # 2-row slider widgets (keeps axes width-constrained)
 GRAPH_FIGSIZE_3ROW   = (8, 9.0)   # 3-row slider widgets
-GRAPH_FIGSIZE_STATIC = (8, 7.9)   # no embedded controls — used by make_axes()
+GRAPH_FIGSIZE_STATIC = (8, 7.9)   # no embedded controls; used by make_axes()
 
 # ── Axes rect for static graphs (no embedded controls) ────────────────────────
 GRAPH_RECT_STATIC = [0.08, 0.07, 0.84, 0.87]   # top≈55 px, bot≈40 px
 
 # ── Dynamic slider layout ─────────────────────────────────────────────────────
-# The bottom of the LOWEST slider row is always at _SL_PAD — giving a consistent
+# The bottom of the LOWEST slider row is always at _SL_PAD, giving a consistent
 # bottom margin regardless of how many rows there are.  Additional rows stack
 # upward.  The axes bottom adjusts to stay above the top slider row.
 #
@@ -131,12 +131,12 @@ GRAPH_RECT = [0.08, 0.120, 0.84, 0.830]   # == slider_rect(1), kept for compatib
 TITLE_KW: dict = dict(color=TEXT, fontsize=13, pad=12, fontfamily="monospace")
 
 # ── 3D title and layout constants ─────────────────────────────────────────────
-# 3D titles go via fig.text() — ax.set_title() is unreliable on 3D axes.
+# 3D titles go via fig.text(); ax.set_title() is unreliable on 3D axes.
 # Place with:  fig.text(0.5, TITLE_3D_Y, "Title", **TITLE_3D_KW)
 TITLE_3D_Y  = 0.965   # y-fraction for fig.text title (va='top' → ~27 px from figure top)
 TITLE_3D_KW: dict = dict(ha="center", va="top", color=TEXT, fontsize=13, fontfamily="monospace")
 
-# 3D axes rect parameters — empirically tuned for elev=25, azim=45
+# 3D axes rect parameters, empirically tuned for elev=25, azim=45
 _3D_L              = 0.03    # left margin (symmetric right margin = 1 - 0.03 - 0.94 = 0.03)
 _3D_W              = 0.94    # axes width
 _3D_TOP_TITLE      = 0.930   # axes top when a title is present (10 px gap below title text)
@@ -147,8 +147,8 @@ _3D_BOT_NO_CTRL    = 0.030   # axes bottom when no slider controls present
 def slider_rect(n_rows: int = 1, has_title: bool = True) -> list[float]:
     """Return the 2D axes rect [left, bottom, width, height] for a slider widget.
 
-    n_rows    — number of embedded slider rows (0 = static/no controls)
-    has_title — if False, the axes extends higher (no title reserve at top)
+    n_rows    - number of embedded slider rows (0 = static/no controls)
+    has_title - if False, the axes extends higher (no title reserve at top)
 
     The bottom of the lowest slider is always at _SL_PAD, so the visual bottom
     margin is identical whether there is 1 row or 4.  Use slider_y(row) to get
@@ -167,8 +167,8 @@ def slider_rect(n_rows: int = 1, has_title: bool = True) -> list[float]:
 def slider_rect_3d(n_rows: int = 0, has_title: bool = True) -> list[float]:
     """Return a 3D axes rect for a GRAPH_FIGSIZE figure.
 
-    n_rows    — number of embedded slider rows (0 = no controls)
-    has_title — controls the top margin (leave room for fig.text title)
+    n_rows    - number of embedded slider rows (0 = no controls)
+    has_title - controls the top margin (leave room for fig.text title)
 
     The rect uses small side margins (3 % each) so the 3D box has breathing room
     and is never clipped at the figure edges.  The top extends to _3D_TOP_TITLE
@@ -203,16 +203,16 @@ def make_slider(
 ) -> mwidgets.Slider:
     """Create a consistently styled Slider embedded in the given axes.
 
-    Like a piano key — always the same dimensions and feel no matter which
+    Like a piano key - always the same dimensions and feel no matter which
     notebook it appears in.  Every interactive widget uses this so slider
     appearance never drifts.
 
-    ax          — axes from fig.add_axes([left, slider_y(row), w, h])
-    label       — short identifier shown left of the track (e.g. 'x', 'θ')
-    label_color — color for label text and active fill; use PALETTE constants
-    valmin/max  — slider range
-    valinit     — initial value
-    step        — snap interval (default 1; use 0.5 or 5 as needed)
+    ax          - axes from fig.add_axes([left, slider_y(row), w, h])
+    label       - short identifier shown left of the track (e.g. 'x', 'θ')
+    label_color - color for label text and active fill; use PALETTE constants
+    valmin/max  - slider range
+    valinit     - initial value
+    step        - snap interval (default 1; use 0.5 or 5 as needed)
     """
     ax.set_facecolor(BACKGROUND)
     for sp in ax.spines.values():
@@ -240,7 +240,7 @@ def make_axes(
     ylim: tuple[float, float] = (-5, 5),
     tick_limit: float | None = None,
 ) -> tuple[plt.Figure, matplotlib.axes.Axes]:
-    """Create a styled figure and axes — the canvas before any math appears.
+    """Create a styled figure and axes - the canvas before any math appears.
 
     Uses add_axes() with GRAPH_RECT so every graph has an identical top
     margin and title position, regardless of xlim/ylim/figsize.
@@ -276,7 +276,7 @@ def label_near_tip(
     """Place a text label just past a vector's arrowhead, always inside the view.
 
     Uses direction-aware alignment (ha='left' when pointing right, 'right' when
-    pointing left) so the near text edge — not the center — clears the shaft.
+    pointing left) so the near text edge (not the center) clears the shaft.
     Clips the far edge using label_w_fraction so the label never goes off-screen.
     The dark bbox background is always applied.
     """
@@ -331,7 +331,7 @@ def seg_label(
 ) -> matplotlib.text.Text:
     """Place a label at the midpoint of a vector segment, offset perpendicular to it.
 
-    Like a river carving a canyon — the label sits beside the flow, not in it.
+    Like a river carving a canyon, the label sits beside the flow, not in it.
     The dark bbox background occludes the arrow line so the text is always readable.
 
     side=+1  places the label to the left  of the travel direction (CCW perpendicular).
@@ -387,9 +387,9 @@ def style_text(
 # regardless of widget row count.
 #
 # Three public helpers:
-#   text_overlay     — plain text rows
-#   checkbox_overlay — color-coded checkboxes
-#   toggle_overlay   — toggle buttons + optional updatable text rows
+#   text_overlay     - plain text rows
+#   checkbox_overlay - color-coded checkboxes
+#   toggle_overlay   - toggle buttons + optional updatable text rows
 
 _OC_LINE_H  = 0.026   # height per text or checkbox row (fig frac)
 _OC_BTN_H   = 0.026   # height per button row
@@ -490,17 +490,17 @@ def text_overlay(
 ) -> tuple[matplotlib.axes.Axes, list[matplotlib.text.Text]]:
     """Overlay box with plain text rows, anchored to the graph bottom-left gridline.
 
-    Like a caption fixed to the corner of a painting — always in the same spot,
+    Like a caption fixed to the corner of a painting, always in the same spot,
     never drifting with the data.
 
     Returns (axes, text_artists) where text_artists[i] matches lines[i].
     Call text_artists[i].set_text(...) to update values without redrawing the overlay.
 
-    lines          — list of (text, color), top to bottom
-    n_widget_rows  — number of slider rows in the widget (sets the y anchor)
-    is_3d          — True for 3D axes
-    view_limit     — the graph's ylim extent (e.g. 6.3 for ylim=(-6.3, 6.3))
-    tick_limit     — the tick_limit passed to style_ax (e.g. 6)
+    lines          - list of (text, color), top to bottom
+    n_widget_rows  - number of slider rows in the widget (sets the y anchor)
+    is_3d          - True for 3D axes
+    view_limit     - the graph's ylim extent (e.g. 6.3 for ylim=(-6.3, 6.3))
+    tick_limit     - the tick_limit passed to style_ax (e.g. 6)
                      When view_limit > tick_limit (typical: view = tick * 1.05), the
                      overlay is raised to align with the bottom tick, not the data edge.
     """
@@ -523,11 +523,11 @@ def checkbox_overlay(
 ) -> mwidgets.CheckButtons:
     """Overlay box with color-coded checkboxes, anchored to the graph bottom-left gridline.
 
-    Returns the CheckButtons widget — call .get_status() to read state,
+    Returns the CheckButtons widget; call .get_status() to read state,
     .on_clicked() to register a callback.
 
-    labels / colors / checked — parallel lists, one entry per checkbox
-    view_limit / tick_limit   — see text_overlay; pass when view > tick_limit
+    labels / colors / checked - parallel lists, one entry per checkbox
+    view_limit / tick_limit   - see text_overlay; pass when view > tick_limit
     """
     max_chars = max(len(l) for l in labels) + 4  # +4 reserves space for the checkbox square
     ax, w, h = _ovl_bg(fig, len(labels), 0, max_chars, n_widget_rows, is_3d,
@@ -562,9 +562,9 @@ def toggle_overlay(
     button.on_clicked().  Update text_artists[i].set_text() to change displayed
     values without redrawing the overlay.
 
-    btn_specs   — list of (label, is_active_initially), left to right
-    text_lines  — list of (text, color), top to bottom
-    view_limit / tick_limit — see text_overlay; pass when view > tick_limit
+    btn_specs   - list of (label, is_active_initially), left to right
+    text_lines  - list of (text, color), top to bottom
+    view_limit / tick_limit - see text_overlay; pass when view > tick_limit
     """
     n = len(btn_specs)
     btn_min_bw   = max(len(l) for l, _ in btn_specs) * _OC_CHAR_W + 2 * _OC_PAD_W
