@@ -97,7 +97,7 @@ def style_ax(
     for spine in ax.spines.values():
         spine.set_visible(False)
 
-    ax.set_aspect("equal", adjustable="box")
+    ax.set_aspect("equal")
 
 
 # ── Figure sizes ──────────────────────────────────────────────────────────────
