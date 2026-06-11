@@ -297,7 +297,7 @@ plt.show()
 
 1. **Never return early** — handle edge cases (zero vector, degenerate state) as content drawn inside the axes (a centered message, a dimmed label).
 2. **Always end with** `fig.canvas.draw_idle()` — never `plt.show()` inside a draw function.
-3. **Do not add `set_xlim`/`set_ylim` inside draw functions unless the widget uses `ax.autoscale(False)` explicitly.** The original pattern — call `style_ax` at the top of the draw function, draw content, then call `draw_idle()` — is sufficient and stable. Adding redundant limit re-assertions can interfere with aspect ratio enforcement and is not needed.
+3. **Any draw function that uses `text_overlay` must call `ax.set_xlim`/`ax.set_ylim` immediately before `draw_idle()`.** `text_overlay` creates a separate axes at a fixed figure position. Without the limit re-assertion, `set_aspect("equal")` running during `draw_idle()` adjusts the data limits inconsistently in ipympl (the browser canvas size may differ between renders). Draw functions that use only a legend or nothing at all do not need this.
 4. **Prefer artist-list pattern** for widgets with static overlays (overlay box created once, dynamic arrows tracked in `_artists` list and removed on each draw) — avoids `ax.clear()` causing the static overlay to shift.
 
 ---
