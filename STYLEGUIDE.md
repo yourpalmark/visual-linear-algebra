@@ -297,7 +297,7 @@ plt.show()
 
 1. **Never return early** — handle edge cases (zero vector, degenerate state) as content drawn inside the axes (a centered message, a dimmed label).
 2. **Always end with** `fig.canvas.draw_idle()` — never `plt.show()` inside a draw function.
-3. **For widgets with overlay patches**: call `ax.autoscale(False)` after `style_ax`, and re-call `ax.set_xlim / set_ylim` at the end to prevent patches from expanding the view.
+3. **Grid stability — `adjustable="box"` is load-bearing.** `style_ax` uses `set_aspect("equal", adjustable="box")`. This makes matplotlib shrink the axes box to be square rather than expanding the data limits. With the default `adjustable="datalim"`, matplotlib recalculates limits during every canvas draw based on the axes pixel size — which varies in ipympl as the browser lays out the output, causing the grid to visibly resize on slider interaction. Do not change this to `"datalim"`.
 4. **Prefer artist-list pattern** for widgets with static overlays (overlay box created once, dynamic arrows tracked in `_artists` list and removed on each draw) — avoids `ax.clear()` causing the static overlay to shift.
 
 ---
