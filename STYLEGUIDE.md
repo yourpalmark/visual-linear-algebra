@@ -1,4 +1,4 @@
-# Visual Styleguide — visual-linear-algebra
+# Visual Styleguide - visual-linear-algebra
 
 Every notebook cell must follow this guide. When in doubt, check here first.
 
@@ -16,16 +16,16 @@ Every notebook cell must follow this guide. When in doubt, check here first.
 | `AXIS` | `#2e3d4a` | Zero-axis lines |
 | `GRID` | `#283a48` | Grid lines |
 
-### Palette roles — strict, never reassigned
+### Palette roles - strict, never reassigned
 
 | Constant | Hex | Role |
 |---|---|---|
-| `PALETTE[0]` | `#f0b844` | Gold — primary vectors (v, a, sv, the "subject" vector) |
-| `PALETTE[1]` | `#5fc4a0` | Seafoam — x component, x slider label, vector b |
-| `PALETTE[2]` | `#e07b5a` | Terracotta — y component, y slider, a+b result, a−b result |
-| `PALETTE[3]` | `#8bb4e8` | Sky blue — angle θ arc, standalone θ slider; angle-between arc in dot product |
-| `PALETTE[4]` | `#c78cd4` | Violet — unit vector v̂, projection shadow, b−a result |
-| `PALETTE[5]` | `#e8c87a` | Warm sand — reserved / b−a path intermediate |
+| `PALETTE[0]` | `#f0b844` | Gold - primary vectors (v, a, sv, the "subject" vector) |
+| `PALETTE[1]` | `#5fc4a0` | Seafoam - x component, x slider label, vector b |
+| `PALETTE[2]` | `#e07b5a` | Terracotta - y component, y slider, a+b result, a−b result |
+| `PALETTE[3]` | `#8bb4e8` | Sky blue - angle θ arc, standalone θ slider; angle-between arc in dot product |
+| `PALETTE[4]` | `#c78cd4` | Violet - unit vector v̂, projection shadow, b−a result |
+| `PALETTE[5]` | `#e8c87a` | Warm sand - reserved / b−a path intermediate |
 
 ### Slider and overlay chrome
 
@@ -41,12 +41,12 @@ Every notebook cell must follow this guide. When in doubt, check here first.
 
 ## Typography
 
-- **Font**: `fontfamily='monospace'` everywhere — labels, values, overlay text, titles
+- **Font**: `fontfamily='monospace'` everywhere - labels, values, overlay text, titles
 - **Slider labels and values**: `fontsize=10`
 - **Overlay text, legend, small labels**: `fontsize=9`
 - **Arc/angle labels, component side-labels**: `fontsize=8`
 - **Titles**: use `TITLE_KW` → `color=TEXT, fontsize=11, fontfamily='monospace', pad=10`
-- **3D titles**: use `fig.text(0.5, TITLE_3D_Y, ..., **TITLE_3D_KW)` — never `ax.set_title()` on 3D axes
+- **3D titles**: use `fig.text(0.5, TITLE_3D_Y, ..., **TITLE_3D_KW)` - never `ax.set_title()` on 3D axes
 
 ---
 
@@ -59,7 +59,7 @@ Every notebook cell must follow this guide. When in doubt, check here first.
 | Moved / negated copies | `1.5` | `dashed` | Tip-to-tail moved copies, −b, −a |
 | Component guide lines | `1.2` | `dashed` | x/y dashes from origin to tip |
 | Reference / faded | `1.6` | `solid`, `alpha=0.6` | b̂ direction line in projection |
-| 3D axis lines | `1.2` | `solid` | x/y/z axis through origin — matches 2D zero-line weight |
+| 3D axis lines | `1.2` | `solid` | x/y/z axis through origin (matches 2D zero-line weight) |
 | 3D component shadows | `1.2` | `dashed`, `alpha=0.6` | Floor/wall projection guides |
 
 Component guide lines always: `lw=1.2, ls='--', alpha=0.65`
@@ -68,7 +68,7 @@ Component guide lines always: `lw=1.2, ls='--', alpha=0.65`
 
 ---
 
-## Widget Placement — Formal Rule
+## Widget Placement - Formal Rule
 
 ### The decision test
 
@@ -81,16 +81,16 @@ Component guide lines always: `lw=1.2, ls='--', alpha=0.65`
 
 - Embedded in figure via `fig.add_axes([left, slider_y(row), width, height])`
 - Standard x position: `left=0.10` (left slider) or `left=0.56` (right slider)
-- **Maximum width: `0.34`** — never more than half the 0.84 plot area. A lone slider on a row still goes at `[0.10, slider_y(row), 0.34, height]`, left-aligned. No full-row wide sliders.
+- **Maximum width: `0.34`** - never more than half the 0.84 plot area. A lone slider on a row still goes at `[0.10, slider_y(row), 0.34, height]`, left-aligned. No full-row wide sliders.
 - Labels ≥ 4 chars: right slider at `0.57`, width `0.33` (extra gap prevents value-text overlap)
-- Slider label is positioned at `(-0.04, 0.5)` in axes fraction and value text at `(1.04, 0.5)` — these are set in `_make_slider` to give clearance between the thumb at extremes and the label/value text.
+- Slider label is positioned at `(-0.04, 0.5)` in axes fraction and value text at `(1.04, 0.5)`; these are set in `_make_slider` to give clearance between the thumb at extremes and the label/value text.
 - Height: `0.030` for 2D widgets, `0.028` for 3D
 - Color: label color matches what the slider controls (x → PALETTE[1], y → PALETTE[2], θ → PALETTE[3], per-vector → that vector's color)
   - "Standalone θ" = a generic angle slider (e.g. the θ slider in the scale/direction widget) → PALETTE[3]
   - Per-vector angle sliders (`θ(a)`, `θ(b)`) → coded by their vector's color, not PALETTE[3]
 - Use `_make_slider()` helper for consistent styling
 
-### Slider ordering — parameters in natural reading order
+### Slider ordering - parameters in natural reading order
 
 Controls should appear in the order a student would naturally encounter them: **the first/primary parameter occupies the highest row** (closest to the graph). Reading the slider panel from top to bottom mirrors reading the parameter list left to right.
 
@@ -100,19 +100,19 @@ Controls should appear in the order a student would naturally encounter them: **
 - Within a single row, left comes before right (x on the left, y on the right)
 
 ```python
-# 3 rows: x/y/z on separate rows — x is top, z is bottom
+# 3 rows: x/y/z on separate rows (x is top, z is bottom)
 sl_x = _make_slider(fig.add_axes([0.10, slider_y(2), 0.34, 0.028]), 'x', ...)  # top
 sl_y = _make_slider(fig.add_axes([0.10, slider_y(1), 0.34, 0.028]), 'y', ...)  # middle
 sl_z = _make_slider(fig.add_axes([0.10, slider_y(0), 0.34, 0.028]), 'z', ...)  # bottom
 
-# 2 rows: two vectors — a is top row, b is bottom row
+# 2 rows: two vectors (a is top row, b is bottom row)
 sl_ax = _make_slider(fig.add_axes([0.10, slider_y(1), 0.34, 0.030]), 'a.x', ...)  # top-left
 sl_ay = _make_slider(fig.add_axes([0.56, slider_y(1), 0.34, 0.030]), 'a.y', ...)  # top-right
 sl_bx = _make_slider(fig.add_axes([0.10, slider_y(0), 0.34, 0.030]), 'b.x', ...)  # bottom-left
 sl_by = _make_slider(fig.add_axes([0.56, slider_y(0), 0.34, 0.030]), 'b.y', ...)  # bottom-right
 ```
 
-### Toggle buttons / checkboxes — use the overlay helpers
+### Toggle buttons / checkboxes - use the overlay helpers
 
 **Never use ipywidgets (w.ToggleButtons, w.Checkbox, etc.) for graph controls.**
 All overlay controls must be matplotlib widgets inside the figure.
@@ -121,7 +121,7 @@ All overlay controls must be matplotlib widgets inside the figure.
 
 ## Overlay System
 
-**Visual reference: `notebooks/studio/`** — run `overlay_reference.ipynb` after any overlay change, `layout_reference.ipynb` after any layout change. These are the single source of truth for what correct overlays and layouts look like.
+**Visual reference: `notebooks/studio/`** - run `overlay_reference.ipynb` after any overlay change, `layout_reference.ipynb` after any layout change. These are the single source of truth for what correct overlays and layouts look like.
 
 All overlays are created with three helpers from `linalg/style.py`:
 
@@ -133,44 +133,44 @@ Each helper places a dark box anchored to the **graph bottom-left corner at the 
 1. `set_aspect('equal')` centers square content above the axes rect bottom
 2. The `1.05×` view padding means the bottom gridline is above the content corner
 
-Both corrections depend on `view_limit` and `tick_limit` being passed — see required parameters below.
+Both corrections depend on `view_limit` and `tick_limit` being passed; see required parameters below.
 
 ### Three content types
 
 | Helper | Returns | Use when |
 |---|---|---|
-| `text_overlay(fig, lines, n_widget_rows, ...)` | `(Axes, list[Text])` | Info text — update values via `texts[i].set_text(...)` |
-| `checkbox_overlay(fig, labels, colors, checked, n_widget_rows, ...)` | `CheckButtons` | Show/hide toggles — call `.get_status()` to read, `.on_clicked()` for callback |
+| `text_overlay(fig, lines, n_widget_rows, ...)` | `(Axes, list[Text])` | Info text - update values via `texts[i].set_text(...)` |
+| `checkbox_overlay(fig, labels, colors, checked, n_widget_rows, ...)` | `CheckButtons` | Show/hide toggles - call `.get_status()` to read, `.on_clicked()` for callback |
 | `toggle_overlay(fig, btn_specs, text_lines, n_widget_rows, ...)` | `(Axes, list[Button], list[Text])` | Mode-switch buttons + optional updatable info text |
 
 **Required parameters (all three helpers):**
-- `lines` / `text_lines` — `list[tuple[str, color]]`, ordered top to bottom
-- `btn_specs` — `list[tuple[str, bool]]` — `(label, is_initially_active)`, left to right
-- `n_widget_rows` — number of slider rows in the widget (determines y anchor)
+- `lines` / `text_lines`: `list[tuple[str, color]]`, ordered top to bottom
+- `btn_specs`: `list[tuple[str, bool]]` - `(label, is_initially_active)`, left to right
+- `n_widget_rows`: number of slider rows in the widget (determines y anchor)
 
 **Always pass for interactive widgets:**
-- `view_limit=view` — the graph's ylim extent (e.g. `6.3` for `ylim=(-6.3, 6.3)`)
-- `tick_limit=_LIMIT` — the tick_limit passed to `style_ax`
+- `view_limit=view`: the graph's ylim extent (e.g. `6.3` for `ylim=(-6.3, 6.3)`)
+- `tick_limit=_LIMIT`: the tick_limit passed to `style_ax`
 
 **Optional:**
-- `is_3d=True` — for 3D axes (no centering offset applied)
+- `is_3d=True`: for 3D axes (no centering offset applied)
 
 ### Usage examples
 
 ```python
 _LIMIT = 6
-view   = _LIMIT * 1.05  # always 1.05× — see "Graph View and Tick Limits" above
+view   = _LIMIT * 1.05  # always 1.05x; see "Graph View and Tick Limits" above
 
-# Plain text (static — no view/tick params needed for static diagrams)
+# Plain text (static; no view/tick params needed for static diagrams)
 _, [t] = text_overlay(fig, [('|v| = 4.243', TEXT)], 1)
 
-# Plain text (interactive widget — always pass view_limit + tick_limit)
+# Plain text (interactive widget; always pass view_limit + tick_limit)
 _, [mag_t] = text_overlay(fig, [('|v| = ...', TEXT)], 1,
                            view_limit=view, tick_limit=_LIMIT)
 # ...in draw():
 mag_t.set_text(f'|v| = {mag:.3f}')
 
-# Checkboxes — different colors per label
+# Checkboxes - different colors per label
 cb = checkbox_overlay(fig, ['show v̂', 'show guides'],
                        [PALETTE[4], PALETTE[1]], [False, False], 1,
                        view_limit=view, tick_limit=_LIMIT)
@@ -217,7 +217,7 @@ Content always lives in **one overlay box**, never split across multiple. The co
 
 `configure_canvas(fig)` is defined in `linalg/style.py` and strips all ipympl chrome: toolbar, footer, resize handle, and padding. It is safe with any backend (no-ops if ipympl is not active).
 
-- `make_axes()` calls it automatically — no extra call needed there.
+- `make_axes()` calls it automatically; no extra call needed there.
 - Any code that calls `plt.figure()` or `plt.subplots()` directly must call `configure_canvas(fig)` on the very next line.
 - Import alongside `make_axes`: `from linalg.style import make_axes, configure_canvas, ...`
 
@@ -242,13 +242,13 @@ The **bottom of the lowest control row is always `slider_y(0) = 0.045`**, giving
 
 ---
 
-## Graph View and Tick Limits — strict ratio rule
+## Graph View and Tick Limits - strict ratio rule
 
 **Every interactive widget must use `view = tick_limit * 1.05`.** No other multiplier.
 
 ```python
-_LIMIT = 6           # tick_limit — the highest tick on each axis
-view   = _LIMIT * 1.05  # 6.3 — the actual xlim/ylim extent
+_LIMIT = 6           # tick_limit: the highest tick on each axis
+view   = _LIMIT * 1.05  # 6.3 - the actual xlim/ylim extent
 
 style_ax(ax, xlim=(-view, view), ylim=(-view, view), tick_limit=_LIMIT)
 ```
@@ -257,7 +257,7 @@ This 1.05× ratio is load-bearing for overlay positioning. The overlay helpers a
 at the bottom-left gridline intersection, which is computed as:
 `(view - tick) / (2 × view)` above/right of the content corner.
 If the ratio is different for different widgets, their overlays land at visually
-inconsistent positions — the overlay appears to float further inside the graph.
+inconsistent positions; the overlay appears to float further inside the graph.
 
 **Why 1.05× specifically:** gives 5% breathing room past the outermost tick so arrows
 and labels near the max magnitude don't clip against the axes edge, while keeping the
@@ -283,7 +283,7 @@ which sits below the bottom gridline and looks wrong.
 
 ## Static Diagrams (no controls)
 
-Use `make_axes()` — one call, no extra setup:
+Use `make_axes()` - one call, no extra setup:
 
 ```python
 fig, ax = make_axes(xlim=(-6.3, 6.3), ylim=(-6.3, 6.3), tick_limit=6)
@@ -295,10 +295,10 @@ plt.show()
 
 ## Draw Function Rules
 
-1. **Never return early** — handle edge cases (zero vector, degenerate state) as content drawn inside the axes (a centered message, a dimmed label).
-2. **Always end with** `fig.canvas.draw_idle()` — never `plt.show()` inside a draw function.
+1. **Never return early:** handle edge cases (zero vector, degenerate state) as content drawn inside the axes (a centered message, a dimmed label).
+2. **Always end with** `fig.canvas.draw_idle()`; never `plt.show()` inside a draw function.
 3. **Any draw function that uses `text_overlay` must call `ax.set_xlim`/`ax.set_ylim` immediately before `draw_idle()`.** `text_overlay` creates a separate axes at a fixed figure position. Without the limit re-assertion, `set_aspect("equal")` running during `draw_idle()` adjusts the data limits inconsistently in ipympl (the browser canvas size may differ between renders). Draw functions that use only a legend or nothing at all do not need this.
-4. **Prefer artist-list pattern** for widgets with static overlays (overlay box created once, dynamic arrows tracked in `_artists` list and removed on each draw) — avoids `ax.clear()` causing the static overlay to shift.
+4. **Prefer artist-list pattern** for widgets with static overlays (overlay box created once, dynamic arrows tracked in `_artists` list and removed on each draw); avoids `ax.clear()` causing the static overlay to shift.
 
 ---
 
@@ -307,7 +307,7 @@ plt.show()
 **All `ax.annotate` arrow calls must include `annotation_clip=False`:**
 
 Without this, matplotlib hides the arrow entirely when its tip (`xy`) is outside the axes
-limits — vectors disappear at the edge. This applies to every arrow drawn with `ax.annotate`
+limits; vectors disappear at the edge. This applies to every arrow drawn with `ax.annotate`
 in every notebook and library file, static or interactive.
 
 ---
@@ -327,8 +327,8 @@ ax.text(lx, ly, 'v', ..., bbox=dict(facecolor=BACKGROUND, edgecolor='none', alph
         clip_on=True, zorder=7)
 ```
 
-- Always add a dark `bbox` background — keeps labels readable against other elements.
-- Always set `clip_on=True` — prevents bbox from expanding the figure at the edges.
+- Always add a dark `bbox` background; keeps labels readable against other elements.
+- Always set `clip_on=True`; prevents bbox from expanding the figure at the edges.
 - Draw order: arrows `zorder=4`, labels `zorder=7`, scatter dots at arrowhead `zorder=8`.
   The dot must always render on top of the label background; some bbox overlap at the tip is fine.
 
@@ -340,19 +340,19 @@ ax.text(lx, ly, 'v', ..., bbox=dict(facecolor=BACKGROUND, edgecolor='none', alph
 seg_label(ax, x0, y0, x1, y1, text, color, side=±1, pad_fraction=0.05)
 ```
 
-- Returns the `Text` artist — capture it if using artist-list pattern
+- Returns the `Text` artist; capture it if using artist-list pattern
 - `side=+1` → label to the left of travel direction
 - `side=-1` → label to the right
 - Alternate sides when two vectors share a path to avoid stacking
 - `pad_fraction=0.05` is standard; increase to `0.08` for crowded areas
-- Use `seg_label` for **vector name labels** ('a', 'b', 'v', 'a+b', etc.) — always
-- Use `label_near_tip()` only for **coordinate values** displayed past the arrowhead (e.g. the result point `(x, y)` in the addition widget) — never for vector name labels
+- Use `seg_label` for **vector name labels** ('a', 'b', 'v', 'a+b', etc.); always
+- Use `label_near_tip()` only for **coordinate values** displayed past the arrowhead (e.g. the result point `(x, y)` in the addition widget); never for vector name labels
 
 ---
 
 ## 3D Widgets
 
-### Axis colors — follow the 3D industry standard (RGB = XYZ)
+### Axis colors - follow the 3D industry standard (RGB = XYZ)
 
 | Axis | Hex | Name |
 |---|---|---|
@@ -360,9 +360,9 @@ seg_label(ax, x0, y0, x1, y1, text, color, side=±1, pad_fraction=0.05)
 | y | `#528a65` | Muted green |
 | z | `#5265a0` | Muted blue |
 
-Use these for axis lines **and** their labels. This matches the convention used in Blender, Unity, three.js, and most 3D tools — students who have seen any 3D software will already know it. The colors are intentionally desaturated so they blend with the dark background and don't compete visually with the vectors drawn on top. Apply these wherever possible; fall back to `TEXT` only when a specific axis color would be confusing in context.
+Use these for axis lines **and** their labels. This matches the convention used in Blender, Unity, three.js, and most 3D tools; students who have seen any 3D software will already know it. The colors are intentionally desaturated so they blend with the dark background and don't compete visually with the vectors drawn on top. Apply these wherever possible; fall back to `TEXT` only when a specific axis color would be confusing in context.
 
-### Grid lines — use `_axinfo`, not `ax.grid(color=...)`
+### Grid lines - use `_axinfo`, not `ax.grid(color=...)`
 
 `ax.grid(color=...)` is **silently ignored** in 3D axes. Set grid color exclusively via `_axinfo`:
 
@@ -378,7 +378,7 @@ for axis in [ax.xaxis, ax.yaxis, ax.zaxis]:
 
 `pane.fill = False` makes the pane walls transparent (the dark axes background shows through). `pane.set_edgecolor(GRID)` colors the outer box edges. The `_axinfo` block is the only way to control grid line color in 3D.
 
-### Axis lines — linewidth matches 2D zero lines
+### Axis lines - linewidth matches 2D zero lines
 
 ```python
 _X_COLOR = '#8a5252'
@@ -397,33 +397,33 @@ ax.text(0,   lbl, 0,   'y', color=_Y_COLOR, fontsize=11, fontfamily='monospace',
 ax.text(0,   0,   lbl, 'z', color=_Z_COLOR, fontsize=11, fontfamily='monospace', ha='center', va='center')
 ```
 
-`lw=1.2` matches the 2D zero-axis line weight (`axhline`/`axvline`). Do not use `zorder` on 3D line plots — matplotlib 3D uses a painter's algorithm (depth sort by centroid) that ignores `zorder`, and setting it causes unpredictable rendering order.
+`lw=1.2` matches the 2D zero-axis line weight (`axhline`/`axvline`). Do not use `zorder` on 3D line plots; matplotlib 3D uses a painter's algorithm (depth sort by centroid) that ignores `zorder`, and setting it causes unpredictable rendering order.
 
-- **Component guide lines match axis colors** — x → `_X_COLOR` (#8a5252), y → `_Y_COLOR` (#528a65), z → `_Z_COLOR` (#5265a0). Never use the vector color or a generic color for component guides. This also applies to 2D: x guide → `PALETTE[1]` (seafoam), y guide → `PALETTE[2]` (terracotta).
+- **Component guide lines match axis colors:** x → `_X_COLOR` (#8a5252), y → `_Y_COLOR` (#528a65), z → `_Z_COLOR` (#5265a0). Never use the vector color or a generic color for component guides. This also applies to 2D: x guide → `PALETTE[1]` (seafoam), y guide → `PALETTE[2]` (terracotta).
 - Component guides: `lw=1.2, ls='--', alpha=0.6`
-- **Always draw all three component lines** — x, y, and z. Use the **parallel-to-axis** pattern so no guide overlaps the axes themselves:
+- **Always draw all three component lines:** x, y, and z. Use the **parallel-to-axis** pattern so no guide overlaps the axes themselves:
   ```python
-  # gx: parallel to x-axis at y=vy — shows x extent without overlapping the x-axis
+  # gx: parallel to x-axis at y=vy (shows x extent without overlapping the x-axis)
   gx, = ax.plot([0, vx], [vy, vy], [0, 0],  color=_X_COLOR, lw=1.2, ls='--', alpha=0.6)
-  # gy: parallel to y-axis at x=vx — shows y extent without overlapping the y-axis
+  # gy: parallel to y-axis at x=vx (shows y extent without overlapping the y-axis)
   gy, = ax.plot([vx, vx], [0, vy], [0, 0],  color=_Y_COLOR, lw=1.2, ls='--', alpha=0.6)
-  # gz: vertical from floor to tip — shows z component
+  # gz: vertical from floor to tip (shows z component)
   gz, = ax.plot([vx, vx], [vy, vy], [0, vz], color=_Z_COLOR, lw=1.2, ls='--', alpha=0.6)
   ```
-  Never draw a component guide along an axis itself — it becomes invisible against the axis line.
+  Never draw a component guide along an axis itself; it becomes invisible against the axis line.
 - Origin dot: `ax.scatter([0],[0],[0], color=TEXT_DIM, s=25, zorder=9)`
 - Camera: `view_init(elev=25, azim=45)`
 - Default camera for `_show_3d()`: `view_init(elev=20, azim=45)`
-- **Always call `ax.disable_mouse_rotation()` immediately after creating a 3D axes.** Mouse drag rotation is disabled by default — enable it only when a figure is explicitly designed for free exploration.
+- **Always call `ax.disable_mouse_rotation()` immediately after creating a 3D axes.** Mouse drag rotation is disabled by default; enable it only when a figure is explicitly designed for free exploration.
 - Never `plt.tight_layout()` on 3D figures
 - Static title via `fig.text(0.5, TITLE_3D_Y, ..., **TITLE_3D_KW)`
-- **Never use `set_xlabel` / `set_ylabel` / `set_zlabel`** — `set_zlabel` is silently clipped by matplotlib at `azim=45` and cannot be made reliable. Place labels manually with `ax.text()` as shown above. Stub out the default slots with `ax.set_zlabel('')` to suppress the empty label region.
+- **Never use `set_xlabel` / `set_ylabel` / `set_zlabel`:** `set_zlabel` is silently clipped by matplotlib at `azim=45` and cannot be made reliable. Place labels manually with `ax.text()` as shown above. Stub out the default slots with `ax.set_zlabel('')` to suppress the empty label region.
 
 ---
 
 ## Slider Helper
 
-`make_slider` lives in `linalg/style.py` — import it, don't copy it:
+`make_slider` lives in `linalg/style.py`; import it, don't copy it:
 
 ```python
 from linalg.style import make_slider, SLIDER_TRACK, SLIDER_BORDER
@@ -435,16 +435,16 @@ Signature:
 make_slider(ax, label, label_color, valmin, valmax, valinit, step=1) -> mwidgets.Slider
 ```
 
-- `ax` — axes from `fig.add_axes([left, slider_y(row), w, h])`
-- `label` — short identifier left of the track (e.g. `'x'`, `'θ'`)
-- `label_color` — use `PALETTE` constants; matches what the slider controls
-- `step` — snap interval; default `1`, use `0.5` or `5` as needed
+- `ax`: axes from `fig.add_axes([left, slider_y(row), w, h])`
+- `label`: short identifier left of the track (e.g. `'x'`, `'θ'`)
+- `label_color`: use `PALETTE` constants; matches what the slider controls
+- `step`: snap interval; default `1`, use `0.5` or `5` as needed
 
 ---
 
 ## Widget Patterns
 
-Figure, axes, and sliders are created **once at cell level** — never inside a function.
+Figure, axes, and sliders are created **once at cell level**, never inside a function.
 The draw function clears and redraws; `fig.canvas.draw_idle()` triggers the update.
 `plt.show()` is called once at cell level after all callbacks are registered.
 
@@ -452,7 +452,7 @@ The draw function clears and redraws; `fig.canvas.draw_idle()` triggers the upda
 
 ```python
 _LIMIT = 6
-view   = _LIMIT * 1.05   # always 1.05× — required for overlay anchor correctness
+view   = _LIMIT * 1.05   # always 1.05x (required for overlay anchor correctness)
 
 fig = plt.figure(figsize=GRAPH_FIGSIZE, facecolor=BACKGROUND)    # (8, 8.4)
 configure_canvas(fig)
@@ -478,10 +478,10 @@ plt.show()
 fig = plt.figure(figsize=GRAPH_FIGSIZE_2ROW, facecolor=BACKGROUND)  # (8, 8.7)
 configure_canvas(fig)
 ax = fig.add_axes(slider_rect(2))
-# Row 1 (top, closest to graph): first parameter — a
+# Row 1 (top, closest to graph): first parameter (a)
 sl_ax = _make_slider(fig.add_axes([0.10, slider_y(1), 0.34, 0.030]), 'a.x', PALETTE[0], -5, 5, 3)
 sl_ay = _make_slider(fig.add_axes([0.56, slider_y(1), 0.34, 0.030]), 'a.y', PALETTE[0], -5, 5, 1)
-# Row 0 (bottom): second parameter — b
+# Row 0 (bottom): second parameter (b)
 sl_bx = _make_slider(fig.add_axes([0.10, slider_y(0), 0.34, 0.030]), 'b.x', PALETTE[1], -5, 5, 2)
 sl_by = _make_slider(fig.add_axes([0.56, slider_y(0), 0.34, 0.030]), 'b.y', PALETTE[1], -5, 5, 3)
 ```
@@ -490,7 +490,7 @@ sl_by = _make_slider(fig.add_axes([0.56, slider_y(0), 0.34, 0.030]), 'b.y', PALE
 
 Use `slider_rect_3d(n_rows, has_title)` for the axes rect. Set up static 3D styling once;
 use an `_artists` list to remove and redraw dynamic content. Always place the title with
-`fig.text()` — `ax.set_title()` is unreliable on 3D axes.
+`fig.text()`; `ax.set_title()` is unreliable on 3D axes.
 
 ```python
 fig = plt.figure(figsize=GRAPH_FIGSIZE, facecolor=BACKGROUND)

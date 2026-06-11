@@ -10,13 +10,13 @@ The script below finds the most recent **large** conversation (skipping the curr
 tiny catch-up session, which is always the newest file but has almost no content),
 reads the last 300 lines of messages, and prints them so Claude can summarize the
 work in progress and continue where we left off. It also extracts the last
-substantive user prompt — if that work wasn't finished, pick up and complete it
+substantive user prompt; if that work wasn't finished, pick up and complete it
 without waiting to be asked again.
 
 **Selection logic:** sorts all `.jsonl` session files by modification time (newest
 first), then picks the first file larger than 500 KB. This skips the current
 catch-up session (always tiny) and avoids the old bug of picking the largest file
-by size — which always chose the longest-ever session, not the most recent one.
+by size, which always chose the longest-ever session, not the most recent one.
 
 ```bash
 python3 -c "
