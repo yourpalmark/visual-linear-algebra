@@ -11,13 +11,13 @@ kernelspec:
   name: python3
 ---
 
-# Overlay Reference — Studio
+# Overlay Reference: Studio
 
 Visual verification of all overlay variants: text, checkbox, and toggle across 2D and 3D graphs, 1–3 row counts.
 
 Run all cells after any change to `text_overlay`, `checkbox_overlay`, `toggle_overlay`, or the overlay anchor calculation in `linalg/style.py`.
 
-All overlays anchor to the bottom-left gridline intersection. Always pass `view_limit` and `tick_limit` — the anchor formula depends on both.
+All overlays anchor to the bottom-left gridline intersection. Always pass `view_limit` and `tick_limit`: the anchor formula depends on both.
 
 ```{code-cell} ipython3
 ---
@@ -54,9 +54,9 @@ def _sl(ax, label, color, lo, hi, init, step=1):
     sl.valtext.set_position((1.04, 0.5))
     return sl
 
-_X_COLOR = '#8a5252'  # muted red   — x axis (industry standard)
-_Y_COLOR = '#528a65'  # muted green — y axis
-_Z_COLOR = '#5265a0'  # muted blue  — z axis
+_X_COLOR = '#8a5252'  # x axis: muted red (industry standard)
+_Y_COLOR = '#528a65'  # y axis: muted green
+_Z_COLOR = '#5265a0'  # z axis: muted blue
 
 def _3d_setup(ax, limit=5):
     ax.set_facecolor(BACKGROUND)
@@ -112,13 +112,13 @@ for n in [1, 2]:
 ---
 ## Overlay Tests
 
-Every overlay anchors to `(slider_rect(n)[0], slider_rect(n)[1])` — the bottom-left corner
+Every overlay anchors to `(slider_rect(n)[0], slider_rect(n)[1])`: the bottom-left corner
 of the graph axes in figure fraction. Three helpers: `text_overlay`, `checkbox_overlay`, `toggle_overlay`.
 All three take an `is_3d=True` flag for 3D graphs; the only difference is the anchor x (0.03 vs 0.08).
 
 +++
 
-### 2D — Text (1, 2, 3 rows)
+### 2D: Text (1, 2, 3 rows)
 
 ```{code-cell} ipython3
 ---
@@ -127,7 +127,7 @@ jupyter:
 ---
 fig = plt.figure(figsize=GRAPH_FIGSIZE, facecolor=BACKGROUND); configure_canvas(fig)
 ax = fig.add_axes(slider_rect(1)); style_ax(ax, xlim=(-6,6), ylim=(-6,6), tick_limit=6)
-ax.set_title('Text — 1 row', **TITLE_KW)
+ax.set_title('Text: 1 row', **TITLE_KW)
 _sl(fig.add_axes([0.10, slider_y(0), 0.34, 0.030]), 's', PALETTE[0], -3, 3, 1)
 text_overlay(fig, [('(2, 2) * 1.0 = (2.0, 2.0)', TEXT)], 1)
 plt.show()
@@ -140,7 +140,7 @@ jupyter:
 ---
 fig = plt.figure(figsize=GRAPH_FIGSIZE, facecolor=BACKGROUND); configure_canvas(fig)
 ax = fig.add_axes(slider_rect(1)); style_ax(ax, xlim=(-6,6), ylim=(-6,6), tick_limit=6)
-ax.set_title('Text — 2 rows', **TITLE_KW)
+ax.set_title('Text: 2 rows', **TITLE_KW)
 _sl(fig.add_axes([0.10, slider_y(0), 0.34, 0.030]), 's', PALETTE[0], -3, 3, 1)
 text_overlay(fig, [('v * s = sv', TEXT_DIM), ('(2, 2) * 1.0 = (2.0, 2.0)', TEXT)], 1)
 plt.show()
@@ -153,7 +153,7 @@ jupyter:
 ---
 fig = plt.figure(figsize=GRAPH_FIGSIZE, facecolor=BACKGROUND); configure_canvas(fig)
 ax = fig.add_axes(slider_rect(1)); style_ax(ax, xlim=(-6,6), ylim=(-6,6), tick_limit=6)
-ax.set_title('Text — 3 rows', **TITLE_KW)
+ax.set_title('Text: 3 rows', **TITLE_KW)
 _sl(fig.add_axes([0.10, slider_y(0), 0.34, 0.030]), 'θ', PALETTE[3], 0, 355, 45, 5)
 text_overlay(fig, [
     ('sin θ = 0.707   (y/|v| = 3/4.243)', TEXT_DIM),
@@ -163,7 +163,7 @@ text_overlay(fig, [
 plt.show()
 ```
 
-### 2D — Checkbox (1, 2, 3 rows)
+### 2D: Checkbox (1, 2, 3 rows)
 
 ```{code-cell} ipython3
 ---
@@ -172,7 +172,7 @@ jupyter:
 ---
 fig = plt.figure(figsize=GRAPH_FIGSIZE, facecolor=BACKGROUND); configure_canvas(fig)
 ax = fig.add_axes(slider_rect(1)); style_ax(ax, xlim=(-6,6), ylim=(-6,6), tick_limit=6)
-ax.set_title('Checkbox — 1 row', **TITLE_KW)
+ax.set_title('Checkbox: 1 row', **TITLE_KW)
 _sl(fig.add_axes([0.10, slider_y(0), 0.34, 0.030]), 'a.x', PALETTE[0], -5, 5, 3)
 checkbox_overlay(fig, ['show v̂'], [PALETTE[4]], [False], 1)
 plt.show()
@@ -185,7 +185,7 @@ jupyter:
 ---
 fig = plt.figure(figsize=GRAPH_FIGSIZE_2ROW, facecolor=BACKGROUND); configure_canvas(fig)
 ax = fig.add_axes(slider_rect(2)); style_ax(ax, xlim=(-6,6), ylim=(-6,6), tick_limit=6)
-ax.set_title('Checkbox — 2 rows', **TITLE_KW)
+ax.set_title('Checkbox: 2 rows', **TITLE_KW)
 _sl(fig.add_axes([0.10, slider_y(1), 0.34, 0.030]), 'a.x', PALETTE[0], -5, 5, 3)
 _sl(fig.add_axes([0.56, slider_y(1), 0.34, 0.030]), 'a.y', PALETTE[0], -5, 5, 1)
 _sl(fig.add_axes([0.10, slider_y(0), 0.34, 0.030]), 'b.x', PALETTE[1], -5, 5, -2)
@@ -201,7 +201,7 @@ jupyter:
 ---
 fig = plt.figure(figsize=GRAPH_FIGSIZE_2ROW, facecolor=BACKGROUND); configure_canvas(fig)
 ax = fig.add_axes(slider_rect(2)); style_ax(ax, xlim=(-6,6), ylim=(-6,6), tick_limit=6)
-ax.set_title('Checkbox — 3 rows', **TITLE_KW)
+ax.set_title('Checkbox: 3 rows', **TITLE_KW)
 _sl(fig.add_axes([0.10, slider_y(1), 0.34, 0.030]), 'a.x', PALETTE[0], -5, 5, 3)
 _sl(fig.add_axes([0.56, slider_y(1), 0.34, 0.030]), 'a.y', PALETTE[0], -5, 5, 1)
 _sl(fig.add_axes([0.10, slider_y(0), 0.34, 0.030]), 'b.x', PALETTE[1], -5, 5, -2)
@@ -212,7 +212,7 @@ checkbox_overlay(fig,
 plt.show()
 ```
 
-### 2D — Toggle buttons (no text; + 1 row; + 2 rows)
+### 2D: Toggle buttons (no text; + 1 row; + 2 rows)
 
 ```{code-cell} ipython3
 ---
@@ -221,7 +221,7 @@ jupyter:
 ---
 fig = plt.figure(figsize=GRAPH_FIGSIZE_2ROW, facecolor=BACKGROUND); configure_canvas(fig)
 ax = fig.add_axes(slider_rect(2)); style_ax(ax, xlim=(-4,4), ylim=(-4,4), tick_limit=4)
-ax.set_title('Toggle — buttons only', **TITLE_KW)
+ax.set_title('Toggle: buttons only', **TITLE_KW)
 _sl(fig.add_axes([0.10, slider_y(0), 0.34, 0.030]), 'θ(a)', PALETTE[0], 0, 355, 30, 5)
 _sl(fig.add_axes([0.57, slider_y(0), 0.33, 0.030]), 'θ(b)', PALETTE[1], 0, 355, 100, 5)
 _sl(fig.add_axes([0.10, slider_y(1), 0.34, 0.030]), '|a|', PALETTE[0], 0.5, 3.0, 1.0, 0.5)
@@ -265,7 +265,7 @@ toggle_overlay(fig, [('a onto b', True), ('b onto a', False)],
 plt.show()
 ```
 
-### 3D — Same overlays with `is_3d=True`
+### 3D: Same overlays with `is_3d=True`
 
 Anchor x shifts to `slider_rect_3d(n)[0]` = 0.03. All sizing and helper logic is identical.
 
@@ -280,7 +280,7 @@ jupyter:
 ---
 fig = plt.figure(figsize=GRAPH_FIGSIZE, facecolor=BACKGROUND); configure_canvas(fig)
 ax = fig.add_axes(slider_rect_3d(1), projection='3d')
-_3d_setup(ax, limit=4); fig.text(0.5, TITLE_3D_Y, '3D text — 1 row', **TITLE_3D_KW)
+_3d_setup(ax, limit=4); fig.text(0.5, TITLE_3D_Y, '3D text: 1 row', **TITLE_3D_KW)
 _sl(fig.add_axes([0.10, slider_y(0), 0.34, 0.028]), 'x', _X_COLOR, -5, 5, 3)
 text_overlay(fig, [('|v| = 5.385', TEXT)], 1, is_3d=True)
 plt.show()
@@ -293,7 +293,7 @@ jupyter:
 ---
 fig = plt.figure(figsize=GRAPH_FIGSIZE, facecolor=BACKGROUND); configure_canvas(fig)
 ax = fig.add_axes(slider_rect_3d(1), projection='3d')
-_3d_setup(ax, limit=4); fig.text(0.5, TITLE_3D_Y, '3D text — 2 rows', **TITLE_3D_KW)
+_3d_setup(ax, limit=4); fig.text(0.5, TITLE_3D_Y, '3D text: 2 rows', **TITLE_3D_KW)
 _sl(fig.add_axes([0.10, slider_y(0), 0.34, 0.028]), 'x', _X_COLOR, -5, 5, 3)
 text_overlay(fig, [('v = (3, 2, 4)', TEXT_DIM), ('|v| = 5.385', TEXT)], 1, is_3d=True)
 plt.show()
@@ -306,7 +306,7 @@ jupyter:
 ---
 fig = plt.figure(figsize=GRAPH_FIGSIZE, facecolor=BACKGROUND); configure_canvas(fig)
 ax = fig.add_axes(slider_rect_3d(1), projection='3d')
-_3d_setup(ax, limit=4); fig.text(0.5, TITLE_3D_Y, '3D text — 3 rows', **TITLE_3D_KW)
+_3d_setup(ax, limit=4); fig.text(0.5, TITLE_3D_Y, '3D text: 3 rows', **TITLE_3D_KW)
 _sl(fig.add_axes([0.10, slider_y(0), 0.34, 0.028]), 'x', _X_COLOR, -5, 5, 3)
 text_overlay(fig, [
     ('x = 3.0', '#d45050'), ('y = 2.0', '#50b070'), ('z = 4.0', '#5070d4')
@@ -323,7 +323,7 @@ jupyter:
 ---
 fig = plt.figure(figsize=GRAPH_FIGSIZE, facecolor=BACKGROUND); configure_canvas(fig)
 ax = fig.add_axes(slider_rect_3d(1), projection='3d')
-_3d_setup(ax, limit=4); fig.text(0.5, TITLE_3D_Y, '3D checkbox — 1 row', **TITLE_3D_KW)
+_3d_setup(ax, limit=4); fig.text(0.5, TITLE_3D_Y, '3D checkbox: 1 row', **TITLE_3D_KW)
 _sl(fig.add_axes([0.10, slider_y(0), 0.34, 0.028]), 'x', _X_COLOR, -5, 5, 3)
 checkbox_overlay(fig, ['show shadow'], [PALETTE[4]], [False], 1, is_3d=True)
 plt.show()
@@ -336,7 +336,7 @@ jupyter:
 ---
 fig = plt.figure(figsize=GRAPH_FIGSIZE_2ROW, facecolor=BACKGROUND); configure_canvas(fig)
 ax = fig.add_axes(slider_rect_3d(2), projection='3d')
-_3d_setup(ax, limit=4); fig.text(0.5, TITLE_3D_Y, '3D checkbox — 2 rows', **TITLE_3D_KW)
+_3d_setup(ax, limit=4); fig.text(0.5, TITLE_3D_Y, '3D checkbox: 2 rows', **TITLE_3D_KW)
 _sl(fig.add_axes([0.10, slider_y(1), 0.34, 0.028]), 'a.x', PALETTE[0], -5, 5, 3)
 _sl(fig.add_axes([0.56, slider_y(1), 0.34, 0.028]), 'a.y', PALETTE[0], -5, 5, 1)
 _sl(fig.add_axes([0.10, slider_y(0), 0.34, 0.028]), 'b.x', PALETTE[1], -5, 5,-2)
@@ -352,7 +352,7 @@ jupyter:
 ---
 fig = plt.figure(figsize=GRAPH_FIGSIZE_2ROW, facecolor=BACKGROUND); configure_canvas(fig)
 ax = fig.add_axes(slider_rect_3d(2), projection='3d')
-_3d_setup(ax, limit=4); fig.text(0.5, TITLE_3D_Y, '3D checkbox — 3 rows', **TITLE_3D_KW)
+_3d_setup(ax, limit=4); fig.text(0.5, TITLE_3D_Y, '3D checkbox: 3 rows', **TITLE_3D_KW)
 _sl(fig.add_axes([0.10, slider_y(1), 0.34, 0.028]), 'a.x', PALETTE[0], -5, 5, 3)
 _sl(fig.add_axes([0.56, slider_y(1), 0.34, 0.028]), 'a.y', PALETTE[0], -5, 5, 1)
 _sl(fig.add_axes([0.10, slider_y(0), 0.34, 0.028]), 'b.x', PALETTE[1], -5, 5,-2)
@@ -370,7 +370,7 @@ jupyter:
 ---
 fig = plt.figure(figsize=GRAPH_FIGSIZE, facecolor=BACKGROUND); configure_canvas(fig)
 ax = fig.add_axes(slider_rect_3d(1), projection='3d')
-_3d_setup(ax, limit=4); fig.text(0.5, TITLE_3D_Y, '3D toggle — buttons only', **TITLE_3D_KW)
+_3d_setup(ax, limit=4); fig.text(0.5, TITLE_3D_Y, '3D toggle: buttons only', **TITLE_3D_KW)
 _sl(fig.add_axes([0.10, slider_y(0), 0.34, 0.028]), 'x', _X_COLOR, -5, 5, 3)
 toggle_overlay(fig, [('xz plane', True), ('yz plane', False)], [], 1, is_3d=True)
 plt.show()

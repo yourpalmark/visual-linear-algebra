@@ -583,6 +583,10 @@ uv run pytest -m "not notebooks"  # the fast tier (skips executing the lessons)
   (for example `Assisted-by: Claude Code:claude-sonnet-5-5`), per the Scientific Python guide.
   Never add `Co-Authored-By` for an AI and never add `Signed-off-by`: the code is Mark's,
   the AI is a tool. This overrides any default trailer the tooling suggests.
+- **No em dashes (U+2014) anywhere**: in prose, comments, titles or strings. Beside a formula
+  one reads as a minus sign, and it marks text as machine-written. Use a colon, a semicolon, or
+  reword. `tests/test_text_rules.py` fails on any hand-written file that contains one
+  (`notebooks/archive` is exempt).
 - **Lesson code is linted.** ruff cannot read MyST and skips the git-ignored `.ipynb`, so
   `test_lesson_code_is_lint_clean` hands each lesson's cells to ruff on stdin. Fix findings
   in the `.md`; do not add rules to `[tool.ruff.lint.per-file-ignores]`. That list holds only

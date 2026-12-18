@@ -17,7 +17,6 @@ import nbformat
 import pytest
 
 NOTEBOOKS_DIR = Path(__file__).parent.parent / "notebooks"
-EM_DASH = "\N{EM DASH}"
 LESSON_TIMEOUT_SECONDS = 300
 OPEN_P = re.compile(r"<p[\s>]")  # <p> or <p style=...>, but not <pre>
 
@@ -25,6 +24,8 @@ OPEN_P = re.compile(r"<p[\s>]")  # <p> or <p style=...>, but not <pre>
 # the author (still linted below), and notebooks/archive is kept only for reference.
 LESSONS = sorted(NOTEBOOKS_DIR.glob("[0-9][0-9]_*.md"))
 STUDIO = sorted((NOTEBOOKS_DIR / "studio").glob("*.md"))
+# Everything a person writes in MyST: what must lint clean and run end to end.
+AUTHORED = [*LESSONS, *STUDIO]
 
 # The welcome page keeps its two "try it" cells visible on purpose: running a
 # visible cell is how a first-time reader learns what a cell is.
@@ -68,15 +69,6 @@ def test_every_code_cell_hides_its_source(lesson_path: Path) -> None:
     assert not visible, f"code cells {visible} must set jupyter.source_hidden"
 
 
-def test_no_em_dashes(lesson_path: Path) -> None:
-    offenders = [
-        number
-        for number, line in enumerate(lesson_path.read_text().splitlines(), start=1)
-        if EM_DASH in line
-    ]
-    assert not offenders, f"em dash on lines {offenders}; use ' - ' or reword"
-
-
 def test_no_sys_path_manipulation(lesson_path: Path) -> None:
     """linalg is an installed package; a lesson that edits sys.path is masking a bad environment."""
     offenders = [
@@ -101,7 +93,7 @@ def test_details_paragraphs_stay_on_one_line(lesson_path: Path) -> None:
     assert not broken, f"multi-line <p> inside <details> in cells {broken}"
 
 
-@pytest.mark.parametrize("path", [*LESSONS, *STUDIO], ids=lambda path: path.name)
+@pytest.mark.parametrize("path", AUTHORED, ids=lambda path: path.name)
 def test_lesson_code_is_lint_clean(path: Path) -> None:
     """Run ruff over a lesson's code cells, using the project's own rules.
 
@@ -140,8 +132,9 @@ def test_lesson_code_is_lint_clean(path: Path) -> None:
 
 
 @pytest.mark.notebooks
-def test_lesson_runs_top_to_bottom(lesson_path: Path, tmp_path: Path) -> None:
-    """Run the lesson the way a student would: jupytext executes it in a fresh process.
+@pytest.mark.parametrize("path", AUTHORED, ids=lambda path: path.name)
+def test_lesson_runs_top_to_bottom(path: Path, tmp_path: Path) -> None:
+    """Run each lesson and studio reference the way a student would: jupytext executes it in a fresh process.
 
     A separate process keeps the kernel's event loop and any warnings it raises out
     of pytest (on Windows, Jupyter's messaging library warns about asyncio's default
@@ -158,16 +151,14 @@ def test_lesson_runs_top_to_bottom(lesson_path: Path, tmp_path: Path) -> None:
             "--execute",
             # JupyterLab starts a lesson's kernel in the lesson's own folder; do the same.
             "--run-path",
-            str(lesson_path.parent),
+            str(path.parent),
             "--output",
-            str(tmp_path / f"{lesson_path.stem}.ipynb"),
-            str(lesson_path),
+            str(tmp_path / f"{path.stem}.ipynb"),
+            str(path),
         ],
         capture_output=True,
         text=True,
         timeout=LESSON_TIMEOUT_SECONDS,
         check=False,
     )
-    assert result.returncode == 0, (
-        f"{lesson_path.name} failed:\n{result.stderr[-2000:]}"
-    )
+    assert result.returncode == 0, f"{path.name} failed:\n{result.stderr[-2000:]}"

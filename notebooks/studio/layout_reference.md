@@ -11,7 +11,7 @@ kernelspec:
   name: python3
 ---
 
-# Layout Reference — Studio
+# Layout Reference: Studio
 
 Visual verification of all figure layout variants: 2D and 3D, with and without controls.
 
@@ -65,9 +65,9 @@ def _sl(ax, label, color, lo, hi, init, step=1):
     sl.valtext.set_position((1.04, 0.5))
     return sl
 
-_X_COLOR = '#8a5252'  # muted red   — x axis (industry standard)
-_Y_COLOR = '#528a65'  # muted green — y axis
-_Z_COLOR = '#5265a0'  # muted blue  — z axis
+_X_COLOR = '#8a5252'  # x axis: muted red (industry standard)
+_Y_COLOR = '#528a65'  # y axis: muted green
+_Z_COLOR = '#5265a0'  # z axis: muted blue
 
 def _3d_setup(ax, limit=5):
     ax.set_facecolor(BACKGROUND)
@@ -113,7 +113,7 @@ print('TITLE_3D_Y                  :', TITLE_3D_Y)
 jupyter:
   source_hidden: true
 ---
-# 2D — static, with title  (make_axes — the preferred shorthand for no-control graphs)
+# 2D: static, with title  (make_axes: the preferred shorthand for no-control graphs)
 fig, ax = make_axes(xlim=(-_LIMIT, _LIMIT), ylim=(-_LIMIT, _LIMIT), tick_limit=_TICK)
 v = Vector(3, 4)
 ax.annotate('', xy=(v.x, v.y), xytext=(0, 0),
@@ -123,7 +123,7 @@ ax.plot([0, v.x], [0, 0], color=PALETTE[0], lw=1.2, ls='--', alpha=0.65)
 ax.plot([v.x, v.x], [0, v.y], color=PALETTE[0], lw=1.2, ls='--', alpha=0.65)
 ax.scatter([v.x], [v.y], color=PALETTE[0], s=40, zorder=8)
 label_near_tip(ax, v.x, v.y, 'v (3, 4)', limit=_LIMIT, color=PALETTE[0])
-ax.set_title('2D static — make_axes(), with title', **TITLE_KW)
+ax.set_title('2D static: make_axes(), with title', **TITLE_KW)
 plt.show()
 ```
 
@@ -132,7 +132,7 @@ plt.show()
 jupyter:
   source_hidden: true
 ---
-# 2D — static, no title  (same as above, just skip set_title)
+# 2D: static, no title  (same as above, just skip set_title)
 fig, ax = make_axes(xlim=(-_LIMIT, _LIMIT), ylim=(-_LIMIT, _LIMIT), tick_limit=_TICK)
 v = Vector(-2, 5)
 ax.annotate('', xy=(v.x, v.y), xytext=(0, 0),
@@ -151,7 +151,7 @@ plt.show()
 jupyter:
   source_hidden: true
 ---
-# 2D — 1 row of controls  (GRAPH_FIGSIZE + slider_rect(1))
+# 2D: 1 row of controls  (GRAPH_FIGSIZE + slider_rect(1))
 fig = plt.figure(figsize=GRAPH_FIGSIZE, facecolor=BACKGROUND)
 configure_canvas(fig)
 ax = fig.add_axes(slider_rect(1))
@@ -171,7 +171,7 @@ def _draw1(val=None):
         ax.plot([x, x], [0, y], color=PALETTE[0], lw=1.2, ls='--', alpha=0.65)
         ax.scatter([x], [y], color=PALETTE[0], s=40, zorder=8)
         label_near_tip(ax, x, y, f'v ({x}, {y})', limit=_LIMIT, color=PALETTE[0])
-    ax.set_title('2D — 1 row of controls', **TITLE_KW)
+    ax.set_title('2D: 1 row of controls', **TITLE_KW)
     fig.canvas.draw_idle()
 
 sl_x.on_changed(_draw1); sl_y.on_changed(_draw1)
@@ -184,8 +184,8 @@ plt.show()
 jupyter:
   source_hidden: true
 ---
-# 2D — 2 rows of controls  (GRAPH_FIGSIZE_2ROW + slider_rect(2))
-# GRAPH_FIGSIZE_2ROW is taller so the plot area stays width-constrained —
+# 2D: 2 rows of controls  (GRAPH_FIGSIZE_2ROW + slider_rect(2))
+# GRAPH_FIGSIZE_2ROW is taller so the plot area stays width-constrained;
 # same title breathing room as 1-row despite the extra slider space.
 fig = plt.figure(figsize=GRAPH_FIGSIZE_2ROW, facecolor=BACKGROUND)
 configure_canvas(fig)
@@ -209,7 +209,7 @@ def _draw2(val=None):
                 annotation_clip=False)
             ax.scatter([vec.x], [vec.y], color=col, s=40, zorder=8)
             label_near_tip(ax, vec.x, vec.y, lbl, limit=_LIMIT, color=col)
-    ax.set_title('2D — 2 rows of controls', **TITLE_KW)
+    ax.set_title('2D: 2 rows of controls', **TITLE_KW)
     fig.canvas.draw_idle()
 
 for sl in [sl_ax, sl_ay, sl_bx, sl_by]: sl.on_changed(_draw2)
@@ -222,19 +222,19 @@ plt.show()
 jupyter:
   source_hidden: true
 ---
-# 2D — 3 rows of controls  (GRAPH_FIGSIZE_3ROW + slider_rect(3))
+# 2D: 3 rows of controls  (GRAPH_FIGSIZE_3ROW + slider_rect(3))
 fig = plt.figure(figsize=GRAPH_FIGSIZE_3ROW, facecolor=BACKGROUND)
 configure_canvas(fig)
 ax = fig.add_axes(slider_rect(3))
 style_ax(ax, xlim=(-_LIMIT, _LIMIT), ylim=(-_LIMIT, _LIMIT), tick_limit=_TICK)
 
-# Row 2 (top, closest to graph): vector a — first parameter
+# Row 2 (top, closest to graph): vector a: first parameter
 sl_a3x = _sl(fig.add_axes([0.10, slider_y(2), 0.34, 0.030]), 'a.x', PALETTE[0], -5, 5,  3)
 sl_a3y = _sl(fig.add_axes([0.56, slider_y(2), 0.34, 0.030]), 'a.y', PALETTE[0], -5, 5,  1)
 # Row 1 (middle): vector b
 sl_b3x = _sl(fig.add_axes([0.10, slider_y(1), 0.34, 0.030]), 'b.x', PALETTE[1], -5, 5, -2)
 sl_b3y = _sl(fig.add_axes([0.56, slider_y(1), 0.34, 0.030]), 'b.y', PALETTE[1], -5, 5,  4)
-# Row 0 (bottom): vector c — last parameter
+# Row 0 (bottom): vector c: last parameter
 sl_c3x = _sl(fig.add_axes([0.10, slider_y(0), 0.34, 0.030]), 'c.x', PALETTE[2], -5, 5,  1)
 sl_c3y = _sl(fig.add_axes([0.56, slider_y(0), 0.34, 0.030]), 'c.y', PALETTE[2], -5, 5, -3)
 
@@ -257,7 +257,7 @@ def _draw2d3(val=None):
             s = ax.scatter([v.x], [v.y], color=col, s=40, zorder=8)
             label_near_tip(ax, v.x, v.y, lbl, limit=_LIMIT, color=col)
             _art_2d3.extend([q, s])
-    ax.set_title('2D — 3 rows of controls', **TITLE_KW)
+    ax.set_title('2D: 3 rows of controls', **TITLE_KW)
     fig.canvas.draw_idle()
 
 for sl in [sl_a3x, sl_a3y, sl_b3x, sl_b3y, sl_c3x, sl_c3y]: sl.on_changed(_draw2d3)
@@ -268,7 +268,7 @@ plt.show()
 ---
 ## 3D Graphs
 
-`slider_rect_3d(n_rows, has_title)` — same `slider_y()` positions as 2D, 3 % side margins,
+`slider_rect_3d(n_rows, has_title)`: same `slider_y()` positions as 2D, 3 % side margins,
 top at `0.93` (with title) or `1.00` (no title).  Title via `fig.text(0.5, TITLE_3D_Y, …, **TITLE_3D_KW)`.
 
 ```{code-cell} ipython3
@@ -276,7 +276,7 @@ top at `0.93` (with title) or `1.00` (no title).  Title via `fig.text(0.5, TITLE
 jupyter:
   source_hidden: true
 ---
-# 3D — no controls, no title
+# 3D: no controls, no title
 fig = plt.figure(figsize=GRAPH_FIGSIZE, facecolor=BACKGROUND)
 configure_canvas(fig)
 ax = fig.add_axes(slider_rect_3d(0, has_title=False), projection='3d')
@@ -292,7 +292,7 @@ plt.show()
 jupyter:
   source_hidden: true
 ---
-# 3D — no controls, with title
+# 3D: no controls, with title
 fig = plt.figure(figsize=GRAPH_FIGSIZE, facecolor=BACKGROUND)
 configure_canvas(fig)
 ax = fig.add_axes(slider_rect_3d(0, has_title=True), projection='3d')
@@ -300,7 +300,7 @@ _3d_setup(ax, limit=5)
 v = Vector(-2, 4, 3)
 ax.quiver(0, 0, 0, v.x, v.y, v.z, color=PALETTE[1], arrow_length_ratio=0.12, linewidth=2.2)
 ax.text(v.x*1.15, v.y*1.15, v.z*1.15, 'v', color=PALETTE[1], fontsize=10, fontfamily='monospace')
-fig.text(0.5, TITLE_3D_Y, '3D — no controls, with title', **TITLE_3D_KW)
+fig.text(0.5, TITLE_3D_Y, '3D: no controls, with title', **TITLE_3D_KW)
 plt.show()
 ```
 
@@ -309,12 +309,12 @@ plt.show()
 jupyter:
   source_hidden: true
 ---
-# 3D — 1 row of controls
+# 3D: 1 row of controls
 fig = plt.figure(figsize=GRAPH_FIGSIZE, facecolor=BACKGROUND)
 configure_canvas(fig)
 ax = fig.add_axes(slider_rect_3d(1), projection='3d')
 _3d_setup(ax, limit=5)
-fig.text(0.5, TITLE_3D_Y, '3D — 1 row of controls', **TITLE_3D_KW)
+fig.text(0.5, TITLE_3D_Y, '3D: 1 row of controls', **TITLE_3D_KW)
 
 sl_3x = _sl(fig.add_axes([0.10, slider_y(0), 0.34, 0.028]), 'x', PALETTE[0], -5, 5,  3)
 sl_3z = _sl(fig.add_axes([0.56, slider_y(0), 0.34, 0.028]), 'z', PALETTE[2], -5, 5,  4)
@@ -342,12 +342,12 @@ plt.show()
 jupyter:
   source_hidden: true
 ---
-# 3D — 2 rows of controls (two vectors a and b)
+# 3D: 2 rows of controls (two vectors a and b)
 fig = plt.figure(figsize=GRAPH_FIGSIZE, facecolor=BACKGROUND)
 configure_canvas(fig)
 ax = fig.add_axes(slider_rect_3d(2), projection='3d')
 _3d_setup(ax, limit=5)
-fig.text(0.5, TITLE_3D_Y, '3D — 2 rows of controls', **TITLE_3D_KW)
+fig.text(0.5, TITLE_3D_Y, '3D: 2 rows of controls', **TITLE_3D_KW)
 
 # Row 0 (bottom): vector a
 sl_a3x = _sl(fig.add_axes([0.10, slider_y(0), 0.34, 0.028]), 'a.x', PALETTE[0], -5, 5,  3)
@@ -381,19 +381,19 @@ plt.show()
 jupyter:
   source_hidden: true
 ---
-# 3D — 3 rows of controls  (GRAPH_FIGSIZE_3ROW + slider_rect_3d(3))
+# 3D: 3 rows of controls  (GRAPH_FIGSIZE_3ROW + slider_rect_3d(3))
 # x, y, z each on their own row; x closest to graph (top), z at bottom
 fig = plt.figure(figsize=GRAPH_FIGSIZE_3ROW, facecolor=BACKGROUND)
 configure_canvas(fig)
 ax = fig.add_axes(slider_rect_3d(3), projection='3d')
 _3d_setup(ax, limit=5)
-fig.text(0.5, TITLE_3D_Y, '3D — 3 rows of controls', **TITLE_3D_KW)
+fig.text(0.5, TITLE_3D_Y, '3D: 3 rows of controls', **TITLE_3D_KW)
 
-# Row 2 (top, closest to graph): x — first parameter
+# Row 2 (top, closest to graph): x: first parameter
 sl_3r_x = _sl(fig.add_axes([0.10, slider_y(2), 0.34, 0.028]), 'x', _X_COLOR, -5, 5, -5)
 # Row 1 (middle): y
 sl_3r_y = _sl(fig.add_axes([0.10, slider_y(1), 0.34, 0.028]), 'y', _Y_COLOR, -5, 5,  5)
-# Row 0 (bottom): z — last parameter
+# Row 0 (bottom): z: last parameter
 sl_3r_z = _sl(fig.add_axes([0.10, slider_y(0), 0.34, 0.028]), 'z', _Z_COLOR, -5, 5,  5)
 
 _art_3d3 = []
