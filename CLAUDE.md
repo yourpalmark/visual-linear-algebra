@@ -565,6 +565,10 @@ uv run pytest -m "not notebooks"  # the fast tier (skips executing the lessons)
   `--dev`. CI runs with a frozen lockfile.
 - **Commits**: commit only when asked, never push, and never stash or reset working-tree
   changes to "try something". Read `git status` before and after any bulk tool run.
+- **AI attribution**: credit AI assistance with a trailer, `Assisted-by: Claude Code:<model-id>`
+  (for example `Assisted-by: Claude Code:claude-sonnet-5-5`), per the Scientific Python guide.
+  Never add `Co-Authored-By` for an AI and never add `Signed-off-by`: the code is Mark's,
+  the AI is a tool. This overrides any default trailer the tooling suggests.
 - **Known follow-up debt** is tracked in `[tool.ruff.lint.per-file-ignores]` (rules waived
   for lesson code). Remove a code from that list when its findings are fixed; never add one.
 
