@@ -75,6 +75,16 @@ def test_no_em_dashes(lesson_path: Path) -> None:
     assert not offenders, f"em dash on lines {offenders}; use ' - ' or reword"
 
 
+def test_no_sys_path_manipulation(lesson_path: Path) -> None:
+    """linalg is an installed package; a lesson that edits sys.path is masking a bad environment."""
+    offenders = [
+        number
+        for number, line in enumerate(lesson_path.read_text().splitlines(), start=1)
+        if "sys.path" in line
+    ]
+    assert not offenders, f"sys.path used on lines {offenders}; run `uv sync` instead"
+
+
 def test_details_paragraphs_stay_on_one_line(lesson_path: Path) -> None:
     """A <p> split across lines makes Jupyter's renderer open the <details> block."""
     broken: list[int] = []

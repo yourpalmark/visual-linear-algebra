@@ -13,6 +13,14 @@ dependencies = [
     "numpy>=2.4.6",
 ]
 
+[build-system]
+requires = ["uv_build>=0.14.0,<0.15"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+# The import name differs from the distribution name (visual-linear-algebra).
+module-name = "linalg"
+
 [dependency-groups]
 dev = [
     "mypy>=2.5.0",
@@ -40,7 +48,7 @@ run.source = ["linalg"]
 report.exclude_also = ["if TYPE_CHECKING:"]
 
 [tool.mypy]
-files = ["linalg", "tests", "notebooks/lib"]
+files = ["src", "tests", "notebooks/lib"]
 python_version = "3.14"
 strict = true
 warn_unreachable = true
@@ -52,7 +60,7 @@ module = ["matplotlib.*", "mpl_toolkits.*", "nbformat.*", "jupytext.*"]
 ignore_missing_imports = true
 
 [tool.ruff]
-src = ["."]
+src = ["src"]
 extend-include = ["*.ipynb"]
 extend-exclude = ["notebooks/archive"]
 

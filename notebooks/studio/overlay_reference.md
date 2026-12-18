@@ -26,7 +26,6 @@ jupyter:
 ---
 %matplotlib widget
 
-import sys; sys.path.insert(0, '../..')
 import numpy as np
 import matplotlib.pyplot as plt
 import matplotlib.patches as mpatches
@@ -109,7 +108,6 @@ jupyter:
 # Overlay helpers are defined in linalg/style.py and imported in the setup cell above.
 # This cell verifies the anchor positions match the bottom gridline for each row count.
 import matplotlib.pyplot as _plt_check
-import sys; sys.path.insert(0, '..')
 from linalg.style import slider_rect, slider_rect_3d, GRAPH_FIGSIZE, GRAPH_FIGSIZE_2ROW, _ovl_anchor, _GRAPH_W_IN
 for n in [1, 2]:
     r = slider_rect(n)

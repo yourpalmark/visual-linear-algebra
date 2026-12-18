@@ -6,7 +6,7 @@ Every notebook cell must follow this guide. When in doubt, check here first.
 
 ## Color System
 
-### Named colors (from `linalg/style.py`)
+### Named colors (from `src/linalg/style.py`)
 
 | Constant | Hex | Role |
 |---|---|---|
@@ -123,7 +123,7 @@ All overlay controls must be matplotlib widgets inside the figure.
 
 **Visual reference: `notebooks/studio/`** - run `overlay_reference.md` after any overlay change, `layout_reference.md` after any layout change. These are the single source of truth for what correct overlays and layouts look like.
 
-All overlays are created with three helpers from `linalg/style.py`:
+All overlays are created with three helpers from `src/linalg/style.py`:
 
 ```python
 from linalg.style import text_overlay, checkbox_overlay, toggle_overlay
@@ -215,7 +215,7 @@ Content always lives in **one overlay box**, never split across multiple. The co
 
 **Every figure must call `configure_canvas(fig)` immediately after creation.**
 
-`configure_canvas(fig)` is defined in `linalg/style.py` and strips all ipympl chrome: toolbar, footer, resize handle, and padding. It is safe with any backend (no-ops if ipympl is not active).
+`configure_canvas(fig)` is defined in `src/linalg/style.py` and strips all ipympl chrome: toolbar, footer, resize handle, and padding. It is safe with any backend (no-ops if ipympl is not active).
 
 - `make_axes()` calls it automatically; no extra call needed there.
 - Any code that calls `plt.figure()` or `plt.subplots()` directly must call `configure_canvas(fig)` on the very next line.
@@ -223,7 +223,7 @@ Content always lives in **one overlay box**, never split across multiple. The co
 
 ---
 
-## Figure Layout (from `linalg/style.py`)
+## Figure Layout (from `src/linalg/style.py`)
 
 | Constant | Value | Description |
 |---|---|---|
@@ -423,7 +423,7 @@ ax.text(0,   0,   lbl, 'z', color=_Z_COLOR, fontsize=11, fontfamily='monospace',
 
 ## Slider Helper
 
-`make_slider` lives in `linalg/style.py`; import it, don't copy it:
+`make_slider` lives in `src/linalg/style.py`; import it, don't copy it:
 
 ```python
 from linalg.style import make_slider, SLIDER_TRACK, SLIDER_BORDER

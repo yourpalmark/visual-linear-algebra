@@ -2017,7 +2017,7 @@ wheels = [
 [[package]]
 name = "visual-linear-algebra"
 version = "0.1.0"
-source = { virtual = "." }
+source = { editable = "." }
 dependencies = [
     { name = "ipykernel" },
     { name = "ipympl" },

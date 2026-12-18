@@ -35,7 +35,6 @@ jupyter:
 ---
 %matplotlib widget
 import sys; print(sys.version)
-sys.path.insert(0, '..')
 
 import numpy as np
 import matplotlib.pyplot as plt

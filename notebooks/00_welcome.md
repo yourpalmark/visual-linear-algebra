@@ -211,9 +211,6 @@ jupyter:
 ---
 %matplotlib widget
 
-import sys
-sys.path.insert(0, '..')
-
 import numpy as np
 import matplotlib.pyplot as plt
 import matplotlib.widgets as mwidgets

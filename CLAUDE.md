@@ -169,10 +169,16 @@ If it uses library methods without tracing how they connect to the user-facing c
 ## Structure
 
 ```
-linalg/        ; math + visualization library (numpy + matplotlib)
+src/linalg/    ; math + visualization library (numpy + matplotlib), an installable package
 notebooks/     ; the lessons. This is where learning happens.
 tests/         ; verify the math so the visuals can be trusted
 ```
+
+`linalg` is a real, editable-installed package (`src/` layout, `uv_build` backend), so
+`uv sync` is all it takes to `import linalg` from anywhere. **Never add `sys.path`
+manipulation to a lesson or test**; if an import fails, the environment is out of date
+(`uv sync`), not the notebook. The import name (`linalg`) differs from the distribution
+name (`visual-linear-algebra`); `[tool.uv.build-backend] module-name` records that.
 
 **Lessons are MyST markdown files, and the `.md` is the source of truth.** Each lesson
 (`notebooks/NN_name.md`) is a plain-text notebook in
@@ -424,7 +430,7 @@ Two rules drive every layout decision:
 Use `make_slider()` from `linalg.style` for all sliders. Widget patterns (1-row, 2-row, 3D) and draw function
 rules are in `STYLEGUIDE.md § Slider Helper`, `§ Widget Patterns`, and `§ Draw Function Rules`.
 
-**Overlay controls; always use the three helpers from `linalg/style.py`:**
+**Overlay controls; always use the three helpers from `src/linalg/style.py`:**
 
 ```python
 from linalg.style import text_overlay, checkbox_overlay, toggle_overlay, _OC_ACTIVE, _OC_BG
