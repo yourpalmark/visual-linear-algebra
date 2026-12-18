@@ -9,11 +9,12 @@ dimensions - the same formulas, just more components.
 
 from __future__ import annotations
 
-import numpy as np
-import matplotlib.pyplot as plt
 import matplotlib.patches as mpatches
+import matplotlib.pyplot as plt
 import mpl_toolkits.mplot3d  # noqa: F401 - registers the '3d' projection
+import numpy as np
 from numpy.typing import NDArray
+
 from . import style
 
 
@@ -52,14 +53,18 @@ class Vector:
     def y(self) -> float:
         """Second component. Available for dim ≥ 2."""
         if self.dim < 2:
-            raise AttributeError(f"This is a {self.dim}D vector; it has no y component.")
+            raise AttributeError(
+                f"This is a {self.dim}D vector; it has no y component."
+            )
         return float(self._data[1])
 
     @property
     def z(self) -> float:
         """Third component. Available for dim ≥ 3."""
         if self.dim < 3:
-            raise AttributeError(f"This is a {self.dim}D vector; it has no z component.")
+            raise AttributeError(
+                f"This is a {self.dim}D vector; it has no z component."
+            )
         return float(self._data[2])
 
     @property
@@ -227,7 +232,7 @@ class Vector:
 
         default_labels = [f"v{i}" for i in range(len(all_vectors))]
         resolved_labels: list[str] = (
-            list(labels) + default_labels[len(labels):]
+            list(labels) + default_labels[len(labels) :]
             if labels is not None
             else default_labels
         )
@@ -262,32 +267,85 @@ class Vector:
             ([0, 0], [-limit, limit], [0, 0]),
             ([0, 0], [0, 0], [-limit, limit]),
         ]:
-            ax.plot(xs, ys, zs, color=style.TEXT, linewidth=1.2, linestyle="-", zorder=1)
-        ax.text(lbl, 0, 0, "x", color=style.TEXT, fontsize=11, fontfamily="monospace", ha="center", va="center")
-        ax.text(0, lbl, 0, "y", color=style.TEXT, fontsize=11, fontfamily="monospace", ha="center", va="center")
-        ax.text(0, 0, lbl, "z", color=style.TEXT, fontsize=11, fontfamily="monospace", ha="center", va="center")
+            ax.plot(
+                xs, ys, zs, color=style.TEXT, linewidth=1.2, linestyle="-", zorder=1
+            )
+        ax.text(
+            lbl,
+            0,
+            0,
+            "x",
+            color=style.TEXT,
+            fontsize=11,
+            fontfamily="monospace",
+            ha="center",
+            va="center",
+        )
+        ax.text(
+            0,
+            lbl,
+            0,
+            "y",
+            color=style.TEXT,
+            fontsize=11,
+            fontfamily="monospace",
+            ha="center",
+            va="center",
+        )
+        ax.text(
+            0,
+            0,
+            lbl,
+            "z",
+            color=style.TEXT,
+            fontsize=11,
+            fontfamily="monospace",
+            ha="center",
+            va="center",
+        )
         ax.scatter([0], [0], [0], color=style.TEXT_DIM, s=25, zorder=9)
 
         legend_patches = []
 
-        for i, (vec, label) in enumerate(zip(all_vectors, resolved_labels)):
+        for i, (vec, label) in enumerate(
+            zip(all_vectors, resolved_labels, strict=True)
+        ):
             color = style.PALETTE[i % len(style.PALETTE)]
 
             ax.quiver(
-                0, 0, 0, vec.x, vec.y, vec.z,
+                0,
+                0,
+                0,
+                vec.x,
+                vec.y,
+                vec.z,
                 color=color,
                 arrow_length_ratio=0.12,
                 linewidth=2.2,
             )
 
-            ax.plot([0, vec.x], [0, vec.y], [0, 0], color=color, lw=1.2, ls="--", alpha=0.6)
-            ax.plot([vec.x, vec.x], [vec.y, vec.y], [0, vec.z], color=color, lw=1.2, ls="--", alpha=0.6)
+            ax.plot(
+                [0, vec.x], [0, vec.y], [0, 0], color=color, lw=1.2, ls="--", alpha=0.6
+            )
+            ax.plot(
+                [vec.x, vec.x],
+                [vec.y, vec.y],
+                [0, vec.z],
+                color=color,
+                lw=1.2,
+                ls="--",
+                alpha=0.6,
+            )
 
             push = 0.12
             ax.text(
-                vec.x * (1 + push), vec.y * (1 + push), vec.z * (1 + push),
+                vec.x * (1 + push),
+                vec.y * (1 + push),
+                vec.z * (1 + push),
                 f"{label}  ({vec.x:g}, {vec.y:g}, {vec.z:g})",
-                color=color, fontsize=9, fontfamily="monospace",
+                color=color,
+                fontsize=9,
+                fontfamily="monospace",
             )
 
             legend_patches.append(
@@ -348,8 +406,7 @@ class Vector:
             return
         if self.dim != 2:
             raise NotImplementedError(
-                f"show() supports 2D and 3D vectors only. "
-                f"This is a {self.dim}D vector."
+                f"show() supports 2D and 3D vectors only. This is a {self.dim}D vector."
             )
         for v in others:
             if v.dim != 2:
@@ -362,7 +419,7 @@ class Vector:
 
         if fixed_limit is not None:
             view = fixed_limit * 1.05
-            fig, ax = style.make_axes(
+            _fig, ax = style.make_axes(
                 xlim=(-view, view), ylim=(-view, view), tick_limit=fixed_limit
             )
             limit = view
@@ -371,18 +428,20 @@ class Vector:
             max_extent = max(max(abs(x), abs(y)) for x, y in all_coords)
             padding = max(max_extent * 0.4, 1.5)
             limit = max_extent + padding
-            fig, ax = style.make_axes(xlim=(-limit, limit), ylim=(-limit, limit))
+            _fig, ax = style.make_axes(xlim=(-limit, limit), ylim=(-limit, limit))
 
         default_labels = [f"v{i}" for i in range(len(all_vectors))]
         resolved_labels: list[str]
         if labels is None:
             resolved_labels = default_labels
         else:
-            resolved_labels = list(labels) + default_labels[len(labels):]
+            resolved_labels = list(labels) + default_labels[len(labels) :]
 
         legend_patches = []
 
-        for i, (vec, label) in enumerate(zip(all_vectors, resolved_labels)):
+        for i, (vec, label) in enumerate(
+            zip(all_vectors, resolved_labels, strict=True)
+        ):
             color = style.PALETTE[i % len(style.PALETTE)]
             head = (vec.x, vec.y)
 
@@ -390,24 +449,43 @@ class Vector:
                 "",
                 xy=head,
                 xytext=origin,
-                arrowprops=dict(
-                    arrowstyle="-|>",
-                    color=color,
-                    lw=2.2,
-                    mutation_scale=18,
-                ),
+                arrowprops={
+                    "arrowstyle": "-|>",
+                    "color": color,
+                    "lw": 2.2,
+                    "mutation_scale": 18,
+                },
                 zorder=4,
                 annotation_clip=False,
             )
 
-            ax.plot([origin[0], head[0]], [origin[1], origin[1]], color=style.PALETTE[1], lw=1.2, linestyle="--", alpha=0.65, zorder=2)
-            ax.plot([head[0], head[0]], [origin[1], head[1]], color=style.PALETTE[2], lw=1.2, linestyle="--", alpha=0.65, zorder=2)
+            ax.plot(
+                [origin[0], head[0]],
+                [origin[1], origin[1]],
+                color=style.PALETTE[1],
+                lw=1.2,
+                linestyle="--",
+                alpha=0.65,
+                zorder=2,
+            )
+            ax.plot(
+                [head[0], head[0]],
+                [origin[1], head[1]],
+                color=style.PALETTE[2],
+                lw=1.2,
+                linestyle="--",
+                alpha=0.65,
+                zorder=2,
+            )
             ax.scatter([head[0]], [head[1]], color=color, s=40, zorder=8)
 
             style.label_near_tip(
-                ax, vec.x, vec.y,
+                ax,
+                vec.x,
+                vec.y,
                 f"{label}\n({vec.x:g}, {vec.y:g})",
-                limit=limit, color=color,
+                limit=limit,
+                color=color,
             )
 
             mag = vec.magnitude()
@@ -483,19 +561,29 @@ class Vector:
         padding = max(max_extent * 0.4, 1.5)
         limit = max_extent + padding
 
-        fig, ax = style.make_axes(xlim=(-limit, limit), ylim=(-limit, limit))
+        _fig, ax = style.make_axes(xlim=(-limit, limit), ylim=(-limit, limit))
 
         color_a = style.PALETTE[0]
         color_b = style.PALETTE[1]
         color_r = style.PALETTE[2]
         origin = (0.0, 0.0)
 
-        def draw_arrow(start: tuple[float, float], end: tuple[float, float], color: str, lw: float = 2.2) -> None:
+        def draw_arrow(
+            start: tuple[float, float],
+            end: tuple[float, float],
+            color: str,
+            lw: float = 2.2,
+        ) -> None:
             ax.annotate(
                 "",
                 xy=end,
                 xytext=start,
-                arrowprops=dict(arrowstyle="-|>", color=color, lw=lw, mutation_scale=16),
+                arrowprops={
+                    "arrowstyle": "-|>",
+                    "color": color,
+                    "lw": lw,
+                    "mutation_scale": 16,
+                },
                 zorder=4,
                 annotation_clip=False,
             )
@@ -505,15 +593,42 @@ class Vector:
         draw_arrow(origin, (result.x, result.y), color_r, lw=2.8)
 
         offset = limit * 0.035
-        ax.text(self.x / 2 - offset * 2, self.y / 2 + offset, "a", color=color_a, fontsize=12, fontfamily="monospace")
-        ax.text(self.x + other.x / 2 + offset, self.y + other.y / 2, "b", color=color_b, fontsize=12, fontfamily="monospace")
-        ax.text(result.x + offset, result.y + offset, "a + b", color=color_r, fontsize=12, fontfamily="monospace")
+        ax.text(
+            self.x / 2 - offset * 2,
+            self.y / 2 + offset,
+            "a",
+            color=color_a,
+            fontsize=12,
+            fontfamily="monospace",
+        )
+        ax.text(
+            self.x + other.x / 2 + offset,
+            self.y + other.y / 2,
+            "b",
+            color=color_b,
+            fontsize=12,
+            fontfamily="monospace",
+        )
+        ax.text(
+            result.x + offset,
+            result.y + offset,
+            "a + b",
+            color=color_r,
+            fontsize=12,
+            fontfamily="monospace",
+        )
 
         ax.legend(
             handles=[
-                mpatches.Patch(color=color_a, label=f"a = ({self.x:+.2f}, {self.y:+.2f})"),
-                mpatches.Patch(color=color_b, label=f"b = ({other.x:+.2f}, {other.y:+.2f})"),
-                mpatches.Patch(color=color_r, label=f"a + b = ({result.x:+.2f}, {result.y:+.2f})"),
+                mpatches.Patch(
+                    color=color_a, label=f"a = ({self.x:+.2f}, {self.y:+.2f})"
+                ),
+                mpatches.Patch(
+                    color=color_b, label=f"b = ({other.x:+.2f}, {other.y:+.2f})"
+                ),
+                mpatches.Patch(
+                    color=color_r, label=f"a + b = ({result.x:+.2f}, {result.y:+.2f})"
+                ),
             ],
             loc="upper left",
             framealpha=0.15,
@@ -524,7 +639,13 @@ class Vector:
             prop={"family": "monospace"},
         )
 
-        ax.set_title("Vector Addition: tip to tail", color=style.TEXT, fontsize=13, pad=12, fontfamily="monospace")
+        ax.set_title(
+            "Vector Addition: tip to tail",
+            color=style.TEXT,
+            fontsize=13,
+            pad=12,
+            fontfamily="monospace",
+        )
         plt.show()
 
     def show_dot_product(self, other: Vector) -> None:
@@ -546,19 +667,29 @@ class Vector:
         padding = max(max_extent * 0.4, 1.5)
         limit = max_extent + padding
 
-        fig, ax = style.make_axes(xlim=(-limit, limit), ylim=(-limit, limit))
+        _fig, ax = style.make_axes(xlim=(-limit, limit), ylim=(-limit, limit))
 
         color_a = style.PALETTE[0]
         color_b = style.PALETTE[1]
         color_p = style.PALETTE[4]
         origin = (0.0, 0.0)
 
-        def draw_arrow(start: tuple[float, float], end: tuple[float, float], color: str, lw: float = 2.2) -> None:
+        def draw_arrow(
+            start: tuple[float, float],
+            end: tuple[float, float],
+            color: str,
+            lw: float = 2.2,
+        ) -> None:
             ax.annotate(
                 "",
                 xy=end,
                 xytext=start,
-                arrowprops=dict(arrowstyle="-|>", color=color, lw=lw, mutation_scale=16),
+                arrowprops={
+                    "arrowstyle": "-|>",
+                    "color": color,
+                    "lw": lw,
+                    "mutation_scale": 16,
+                },
                 zorder=4,
                 annotation_clip=False,
             )
@@ -571,37 +702,81 @@ class Vector:
             ax.plot(
                 [self.x, projection.x],
                 [self.y, projection.y],
-                color=color_p, lw=1.0, linestyle="--", alpha=0.5, zorder=2,
+                color=color_p,
+                lw=1.0,
+                linestyle="--",
+                alpha=0.5,
+                zorder=2,
             )
 
         arc_r = limit * 0.18
-        ax.add_patch(mpatches.Arc(
-            origin, arc_r * 2, arc_r * 2,
-            angle=0,
-            theta1=min(self.angle(), other.angle()),
-            theta2=max(self.angle(), other.angle()),
-            color=style.TEXT_DIM, lw=1.0,
-        ))
+        ax.add_patch(
+            mpatches.Arc(
+                origin,
+                arc_r * 2,
+                arc_r * 2,
+                angle=0,
+                theta1=min(self.angle(), other.angle()),
+                theta2=max(self.angle(), other.angle()),
+                color=style.TEXT_DIM,
+                lw=1.0,
+            )
+        )
         mid_angle = np.radians((self.angle() + other.angle()) / 2)
         ax.text(
             arc_r * 1.4 * np.cos(mid_angle),
             arc_r * 1.4 * np.sin(mid_angle),
             f"{angle_deg:.1f}°",
-            color=style.TEXT_DIM, fontsize=8, ha="center", va="center", fontfamily="monospace",
+            color=style.TEXT_DIM,
+            fontsize=8,
+            ha="center",
+            va="center",
+            fontfamily="monospace",
         )
 
         offset = limit * 0.035
-        ax.text(self.x + offset, self.y + offset, "a", color=color_a, fontsize=12, fontfamily="monospace")
-        ax.text(other.x + offset, other.y + offset, "b", color=color_b, fontsize=12, fontfamily="monospace")
+        ax.text(
+            self.x + offset,
+            self.y + offset,
+            "a",
+            color=color_a,
+            fontsize=12,
+            fontfamily="monospace",
+        )
+        ax.text(
+            other.x + offset,
+            other.y + offset,
+            "b",
+            color=color_b,
+            fontsize=12,
+            fontfamily="monospace",
+        )
         if projection.magnitude() > 1e-10:
-            ax.text(projection.x / 2, projection.y / 2 - offset * 2, "proj", color=color_p, fontsize=9, fontfamily="monospace")
+            ax.text(
+                projection.x / 2,
+                projection.y / 2 - offset * 2,
+                "proj",
+                color=color_p,
+                fontsize=9,
+                fontfamily="monospace",
+            )
 
         ax.legend(
             handles=[
-                mpatches.Patch(color=color_a, label=f"a = ({self.x:+.2f}, {self.y:+.2f})"),
-                mpatches.Patch(color=color_b, label=f"b = ({other.x:+.2f}, {other.y:+.2f})"),
-                mpatches.Patch(color=color_p, label=f"proj of a onto b = ({projection.x:+.2f}, {projection.y:+.2f})"),
-                mpatches.Patch(color=style.TEXT_DIM, label=f"a · b = {result_dot:.3f}   angle = {angle_deg:.1f}°"),
+                mpatches.Patch(
+                    color=color_a, label=f"a = ({self.x:+.2f}, {self.y:+.2f})"
+                ),
+                mpatches.Patch(
+                    color=color_b, label=f"b = ({other.x:+.2f}, {other.y:+.2f})"
+                ),
+                mpatches.Patch(
+                    color=color_p,
+                    label=f"proj of a onto b = ({projection.x:+.2f}, {projection.y:+.2f})",
+                ),
+                mpatches.Patch(
+                    color=style.TEXT_DIM,
+                    label=f"a · b = {result_dot:.3f}   angle = {angle_deg:.1f}°",
+                ),
             ],
             loc="upper left",
             framealpha=0.15,
@@ -612,5 +787,11 @@ class Vector:
             prop={"family": "monospace"},
         )
 
-        ax.set_title("Dot Product: measuring alignment", color=style.TEXT, fontsize=13, pad=12, fontfamily="monospace")
+        ax.set_title(
+            "Dot Product: measuring alignment",
+            color=style.TEXT,
+            fontsize=13,
+            pad=12,
+            fontfamily="monospace",
+        )
         plt.show()
