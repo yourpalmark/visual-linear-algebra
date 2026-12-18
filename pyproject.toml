@@ -1,7 +1,7 @@
 [project]
 name = "visual-linear-algebra"
 version = "0.1.0"
-description = "A visual linear algebra playground — learn by seeing"
+description = "A visual linear algebra playground: learn by seeing"
 requires-python = ">=3.14"
 dependencies = [
     "ipykernel>=7.2.0",
@@ -14,8 +14,85 @@ dependencies = [
 
 [dependency-groups]
 dev = [
+    "mypy>=2.5.0",
+    "nbclient>=0.11.0",
+    "nbformat>=5.10.4",
+    "nbstripout>=0.9.2",
+    "pre-commit>=4.7.0",
     "pytest>=9.0.3",
+    "pytest-cov>=7.1.0",
+    "ruff>=0.17.8",
 ]
 
+
 [tool.pytest.ini_options]
+minversion = "9.0"
 testpaths = ["tests"]
+addopts = ["-ra", "--strict-config", "--strict-markers"]
+xfail_strict = true
+filterwarnings = ["error"]
+log_cli_level = "info"
+markers = [
+    "notebooks: executes every lesson notebook end to end (slow); deselect with -m 'not notebooks'",
+]
+
+[tool.coverage]
+run.source = ["linalg"]
+report.exclude_also = ["if TYPE_CHECKING:"]
+
+[tool.mypy]
+files = ["linalg", "tests", "notebooks/lib"]
+python_version = "3.14"
+strict = true
+warn_unreachable = true
+enable_error_code = ["ignore-without-code", "redundant-expr", "truthy-bool"]
+
+[[tool.mypy.overrides]]
+# These libraries ship no usable type information; numpy does.
+module = ["matplotlib.*", "mpl_toolkits.*", "nbformat.*", "nbclient.*"]
+ignore_missing_imports = true
+
+[tool.ruff]
+src = ["."]
+extend-include = ["*.ipynb"]
+extend-exclude = ["notebooks/archive"]
+
+[tool.ruff.format]
+# Lesson code is aligned by hand to read like the math it implements, and ruff
+# 0.17 would otherwise also reflow the code samples inside our markdown docs.
+exclude = ["*.ipynb", "*.md"]
+
+[tool.ruff.lint]
+ignore = ["RUF001", "RUF002", "RUF003"]
+extend-select = [
+    "ARG",  # unused arguments
+    "B",    # bugbear: likely bugs
+    "C4",   # idiomatic comprehensions
+    "EXE",  # executable bits
+    "FURB", # modern idioms
+    "I",    # sorted imports
+    "ICN",  # import conventions (np, plt)
+    "NPY",  # NumPy 2.x: no deprecated API
+    "PIE",
+    "PT",   # pytest style
+    "PTH",  # pathlib over os.path
+    "RET",
+    "RUF",
+    "SIM",
+    "UP",   # pyupgrade: modern syntax
+]
+
+[tool.ruff.lint.per-file-ignores]
+# Notebooks are lessons, not modules: imports sit beside the idea they serve,
+# bare expressions display their value, matplotlib callbacks receive an
+# argument they may not need, and teaching code favours the plain loop.
+"*.ipynb" = ["E402", "B018", "ARG", "SIM", "RET", "B905", "PT", "I001"]
+# Known lesson-code findings, tracked for a clean-up pass (see CONTRIBUTING.md):
+# remove each code from this list as its findings are fixed, so it can only ratchet down.
+"notebooks/**/*.ipynb" = ["C408", "F401", "E722", "S110", "F541", "F811", "ICN001", "F841", "RUF059"]
+
+[[tool.mypy.overrides]]
+# nbformat's functions are untyped, so calls into it cannot be checked.
+module = ["tests.test_notebooks"]
+disallow_untyped_calls = false
+warn_return_any = false

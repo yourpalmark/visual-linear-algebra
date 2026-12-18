@@ -1,0 +1,39 @@
+ci:
+  autoupdate_schedule: quarterly
+
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: "v6.0.0"
+    hooks:
+      - id: check-added-large-files
+        args: ["--maxkb=1024"]
+      - id: check-case-conflict
+      - id: check-merge-conflict
+      - id: check-toml
+      - id: check-yaml
+      - id: debug-statements
+      - id: end-of-file-fixer
+        exclude: '\.ipynb$'
+      - id: mixed-line-ending
+      - id: trailing-whitespace
+        exclude: '\.ipynb$'
+
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: "v0.17.8"
+    hooks:
+      - id: ruff-check
+        args: ["--fix"]
+      - id: ruff-format
+        # ruff 0.17 also formats code blocks inside markdown and notebooks by default;
+        # lesson code is aligned by hand and the docs are not ours to reflow.
+        types_or: [python, pyi]
+
+  # mypy runs from the project environment so it sees numpy's real type information.
+  - repo: local
+    hooks:
+      - id: mypy
+        name: mypy
+        entry: uv run mypy
+        language: system
+        types: [python]
+        pass_filenames: false
