@@ -171,7 +171,7 @@ If it uses library methods without tracing how they connect to the user-facing c
 ```
 src/linalg/    ; math + visualization library (numpy + matplotlib), an installable package
 notebooks/     ; the lessons. This is where learning happens.
-tests/         ; verify the math so the visuals can be trusted
+tests/         ; verify the math, and the structure of every figure
 ```
 
 `linalg` is a real, editable-installed package (`src/` layout, `uv_build` backend), so
@@ -537,7 +537,9 @@ notebook works correctly. Always run all cells after a kernel restart.
 - Docstrings lead with a nature/art/code analogy, math notation comes after
 - `show()` methods = standalone terminal use
 - Notebooks = the real learning environment (ipywidgets for interactivity)
-- Tests cover math correctness; if tests pass, the visuals can be trusted
+- Tests cover math correctness and figure structure (arrow tips on the right components,
+  legends that agree with the math, the documented layout rules). They cannot judge beauty;
+  that stays with the artist's review
 
 **Before adding any new code, ask:** would a student reading this in 2025+ recognise it
 as idiomatic Python? If not, fix it first.
@@ -559,6 +561,12 @@ uv run pytest -m "not notebooks"  # the fast tier (skips executing the lessons)
 - **Tests are part of the change.** New library behaviour ships with a test in the same
   edit. A new lesson ships with its file in `notebooks/NN_name.md`; the structural and
   execution tests pick it up automatically. Fix a bug by writing the failing test first.
+- **Drawing code is tested headless.** `tests/conftest.py` forces the Agg backend and stubs
+  `plt.show()`; a test calls `v.show()` then reads the figure back with `plt.gcf()` and
+  asserts on structure (arrow tips, legend text, limits, slider and button callbacks).
+  Never compare pixels: they differ across operating systems and matplotlib versions.
+- **Coverage has a floor** (`report.fail_under` in `pyproject.toml`, currently 95). Raise it
+  when coverage rises; never lower it to make a change pass.
 - **Lessons must run top to bottom.** A cell that fails on purpose (a teaching error) gets
   the `raises-exception` tag so the lesson still executes end to end.
 - **Pre-commit** runs ruff and mypy plus file hygiene; install once with

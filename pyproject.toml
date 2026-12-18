@@ -46,6 +46,8 @@ markers = [
 [tool.coverage]
 run.source = ["linalg"]
 report.exclude_also = ["if TYPE_CHECKING:"]
+# A floor, not a target: coverage may rise freely but a change that drops it fails CI.
+report.fail_under = 95
 
 [tool.mypy]
 files = ["src", "tests", "notebooks/lib"]
