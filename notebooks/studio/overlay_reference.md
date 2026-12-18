@@ -26,18 +26,12 @@ jupyter:
 ---
 %matplotlib widget
 
-import numpy as np
 import matplotlib.pyplot as plt
-import matplotlib.patches as mpatches
 import matplotlib.widgets as mwidgets
-import mpl_toolkits.mplot3d
 
-from linalg import Vector
 from linalg.style import (
-    make_axes, style_ax, configure_canvas, label_near_tip,
-    PALETTE, TEXT, TEXT_DIM, BACKGROUND, AXIS, GRID,
-    GRAPH_FIGSIZE, GRAPH_FIGSIZE_2ROW, GRAPH_FIGSIZE_3ROW, GRAPH_FIGSIZE_STATIC,
-    TITLE_KW, TITLE_3D_KW, TITLE_3D_Y,
+    style_ax, configure_canvas, PALETTE, TEXT, TEXT_DIM, BACKGROUND, GRID,
+    GRAPH_FIGSIZE, GRAPH_FIGSIZE_2ROW, TITLE_KW, TITLE_3D_KW, TITLE_3D_Y,
     slider_rect, slider_rect_3d, slider_y,
     text_overlay, checkbox_overlay, toggle_overlay,
 )
@@ -107,8 +101,7 @@ jupyter:
 ---
 # Overlay helpers are defined in linalg/style.py and imported in the setup cell above.
 # This cell verifies the anchor positions match the bottom gridline for each row count.
-import matplotlib.pyplot as _plt_check
-from linalg.style import slider_rect, slider_rect_3d, GRAPH_FIGSIZE, GRAPH_FIGSIZE_2ROW, _ovl_anchor, _GRAPH_W_IN
+from linalg.style import slider_rect, slider_rect_3d, _ovl_anchor, _GRAPH_W_IN
 for n in [1, 2]:
     r = slider_rect(n)
     fig_h = [GRAPH_FIGSIZE[1], GRAPH_FIGSIZE_2ROW[1]][n-1]

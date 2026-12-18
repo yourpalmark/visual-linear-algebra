@@ -35,20 +35,16 @@ jupyter:
 ---
 %matplotlib widget
 
-import numpy as np
+import contextlib
 import matplotlib.pyplot as plt
-import matplotlib.patches as mpatches
 import matplotlib.widgets as mwidgets
-import mpl_toolkits.mplot3d
 
 from linalg import Vector
 from linalg.style import (
     make_axes, style_ax, configure_canvas, label_near_tip,
-    PALETTE, TEXT, TEXT_DIM, BACKGROUND, AXIS, GRID,
-    GRAPH_FIGSIZE, GRAPH_FIGSIZE_2ROW, GRAPH_FIGSIZE_3ROW, GRAPH_FIGSIZE_STATIC,
-    TITLE_KW, TITLE_3D_KW, TITLE_3D_Y,
+    PALETTE, TEXT, TEXT_DIM, BACKGROUND, GRID,
+    GRAPH_FIGSIZE, GRAPH_FIGSIZE_2ROW, GRAPH_FIGSIZE_3ROW, TITLE_KW, TITLE_3D_KW, TITLE_3D_Y,
     slider_rect, slider_rect_3d, slider_y,
-    text_overlay, checkbox_overlay, toggle_overlay,
 )
 plt.rcParams['figure.max_open_warning'] = 0  # suppress: this notebook intentionally opens many figures
 
@@ -121,7 +117,7 @@ jupyter:
 fig, ax = make_axes(xlim=(-_LIMIT, _LIMIT), ylim=(-_LIMIT, _LIMIT), tick_limit=_TICK)
 v = Vector(3, 4)
 ax.annotate('', xy=(v.x, v.y), xytext=(0, 0),
-    arrowprops=dict(arrowstyle='-|>', color=PALETTE[0], lw=2.2, mutation_scale=18),
+    arrowprops={'arrowstyle': '-|>', 'color': PALETTE[0], 'lw': 2.2, 'mutation_scale': 18},
     annotation_clip=False)
 ax.plot([0, v.x], [0, 0], color=PALETTE[0], lw=1.2, ls='--', alpha=0.65)
 ax.plot([v.x, v.x], [0, v.y], color=PALETTE[0], lw=1.2, ls='--', alpha=0.65)
@@ -140,7 +136,7 @@ jupyter:
 fig, ax = make_axes(xlim=(-_LIMIT, _LIMIT), ylim=(-_LIMIT, _LIMIT), tick_limit=_TICK)
 v = Vector(-2, 5)
 ax.annotate('', xy=(v.x, v.y), xytext=(0, 0),
-    arrowprops=dict(arrowstyle='-|>', color=PALETTE[1], lw=2.2, mutation_scale=18),
+    arrowprops={'arrowstyle': '-|>', 'color': PALETTE[1], 'lw': 2.2, 'mutation_scale': 18},
     annotation_clip=False)
 ax.plot([0, v.x], [0, 0], color=PALETTE[1], lw=1.2, ls='--', alpha=0.65)
 ax.plot([v.x, v.x], [0, v.y], color=PALETTE[1], lw=1.2, ls='--', alpha=0.65)
@@ -169,7 +165,7 @@ def _draw1(val=None):
     v = Vector(x, y)
     if v.magnitude() > 0.01:
         ax.annotate('', xy=(x, y), xytext=(0, 0),
-            arrowprops=dict(arrowstyle='-|>', color=PALETTE[0], lw=2.2, mutation_scale=18),
+            arrowprops={'arrowstyle': '-|>', 'color': PALETTE[0], 'lw': 2.2, 'mutation_scale': 18},
             annotation_clip=False)
         ax.plot([0, x], [0, 0], color=PALETTE[0], lw=1.2, ls='--', alpha=0.65)
         ax.plot([x, x], [0, y], color=PALETTE[0], lw=1.2, ls='--', alpha=0.65)
@@ -209,7 +205,7 @@ def _draw2(val=None):
     for vec, col, lbl in [(a, PALETTE[0], 'a'), (b, PALETTE[1], 'b')]:
         if vec.magnitude() > 0.01:
             ax.annotate('', xy=(vec.x, vec.y), xytext=(0, 0),
-                arrowprops=dict(arrowstyle='-|>', color=col, lw=2.2, mutation_scale=18),
+                arrowprops={'arrowstyle': '-|>', 'color': col, 'lw': 2.2, 'mutation_scale': 18},
                 annotation_clip=False)
             ax.scatter([vec.x], [vec.y], color=col, s=40, zorder=8)
             label_near_tip(ax, vec.x, vec.y, lbl, limit=_LIMIT, color=col)
@@ -245,8 +241,8 @@ sl_c3y = _sl(fig.add_axes([0.56, slider_y(0), 0.34, 0.030]), 'c.y', PALETTE[2], 
 _art_2d3 = []
 def _draw2d3(val=None):
     for a in _art_2d3:
-        try: a.remove()
-        except: pass
+        with contextlib.suppress(ValueError):  # already removed by an earlier redraw
+            a.remove()
     _art_2d3.clear()
     for sx, sy, col, lbl in [
         (sl_a3x, sl_a3y, PALETTE[0], 'a'),
@@ -256,10 +252,10 @@ def _draw2d3(val=None):
         v = Vector(int(sx.val), int(sy.val))
         if v.magnitude() > 0.01:
             q = ax.annotate('', xy=(v.x, v.y), xytext=(0, 0),
-                arrowprops=dict(arrowstyle='-|>', color=col, lw=2.2, mutation_scale=18),
+                arrowprops={'arrowstyle': '-|>', 'color': col, 'lw': 2.2, 'mutation_scale': 18},
                 annotation_clip=False)
             s = ax.scatter([v.x], [v.y], color=col, s=40, zorder=8)
-            t = label_near_tip(ax, v.x, v.y, lbl, limit=_LIMIT, color=col)
+            label_near_tip(ax, v.x, v.y, lbl, limit=_LIMIT, color=col)
             _art_2d3.extend([q, s])
     ax.set_title('2D — 3 rows of controls', **TITLE_KW)
     fig.canvas.draw_idle()
@@ -326,8 +322,8 @@ sl_3z = _sl(fig.add_axes([0.56, slider_y(0), 0.34, 0.028]), 'z', PALETTE[2], -5,
 _art1 = []
 def _draw3_1(val=None):
     for a in _art1:
-        try: a.remove()
-        except: pass
+        with contextlib.suppress(ValueError):  # already removed by an earlier redraw
+            a.remove()
     _art1.clear()
     v = Vector(int(sl_3x.val), 2, int(sl_3z.val))
     if v.magnitude() > 0.01:
@@ -363,8 +359,8 @@ sl_b3z = _sl(fig.add_axes([0.56, slider_y(1), 0.34, 0.028]), 'b.z', PALETTE[1], 
 _art2 = []
 def _draw3_2(val=None):
     for a in _art2:
-        try: a.remove()
-        except: pass
+        with contextlib.suppress(ValueError):  # already removed by an earlier redraw
+            a.remove()
     _art2.clear()
     a = Vector(int(sl_a3x.val), 0, int(sl_a3z.val))
     b = Vector(int(sl_b3x.val), 0, int(sl_b3z.val))
@@ -403,8 +399,8 @@ sl_3r_z = _sl(fig.add_axes([0.10, slider_y(0), 0.34, 0.028]), 'z', _Z_COLOR, -5,
 _art_3d3 = []
 def _draw3d3(val=None):
     for a in _art_3d3:
-        try: a.remove()
-        except: pass
+        with contextlib.suppress(ValueError):  # already removed by an earlier redraw
+            a.remove()
     _art_3d3.clear()
     vx, vy, vz = int(sl_3r_x.val), int(sl_3r_y.val), int(sl_3r_z.val)
     v = Vector(vx, vy, vz)

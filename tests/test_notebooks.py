@@ -6,6 +6,7 @@ read the cells; the slow `notebooks` test runs every lesson end to end in a real
 kernel, so a lesson that raises is caught before a student sees it.
 """
 
+import json
 import re
 import subprocess
 import sys
@@ -21,8 +22,9 @@ LESSON_TIMEOUT_SECONDS = 300
 OPEN_P = re.compile(r"<p[\s>]")  # <p> or <p style=...>, but not <pre>
 
 # The numbered lessons and the welcome page. The studio references are tools for
-# the author, and notebooks/archive is kept only for reference.
+# the author (still linted below), and notebooks/archive is kept only for reference.
 LESSONS = sorted(NOTEBOOKS_DIR.glob("[0-9][0-9]_*.md"))
+STUDIO = sorted((NOTEBOOKS_DIR / "studio").glob("*.md"))
 
 # The welcome page keeps its two "try it" cells visible on purpose: running a
 # visible cell is how a first-time reader learns what a cell is.
@@ -99,6 +101,44 @@ def test_details_paragraphs_stay_on_one_line(lesson_path: Path) -> None:
     assert not broken, f"multi-line <p> inside <details> in cells {broken}"
 
 
+@pytest.mark.parametrize("path", [*LESSONS, *STUDIO], ids=lambda path: path.name)
+def test_lesson_code_is_lint_clean(path: Path) -> None:
+    """Run ruff over a lesson's code cells, using the project's own rules.
+
+    Ruff cannot read MyST markdown, and it skips the generated .ipynb files because
+    git ignores them. So hand it the notebook on stdin, named as the .ipynb it would
+    be: ruff then applies the same settings (including the notebook-style ignores in
+    pyproject.toml) that it would to a file on disk. Nothing is written anywhere.
+    """
+    notebook = jupytext.writes(read(path), fmt="ipynb")
+    result = subprocess.run(
+        [
+            sys.executable,
+            "-m",
+            "ruff",
+            "check",
+            "--stdin-filename",
+            str(path.with_suffix(".ipynb")),
+            "--output-format",
+            "json",
+            "-",
+        ],
+        input=notebook,
+        capture_output=True,
+        text=True,
+        cwd=NOTEBOOKS_DIR.parent,  # so ruff finds pyproject.toml
+        check=False,
+    )
+    assert result.returncode in (0, 1), f"ruff failed to run:\n{result.stderr}"
+    cells = read(path).cells
+    findings = [
+        f"cell {f['cell']}, line {f['location']['row']}: {f['code']} {f['message']}\n"
+        f"    {cells[f['cell'] - 1].source.splitlines()[f['location']['row'] - 1].strip()}"
+        for f in json.loads(result.stdout)
+    ]
+    assert not findings, f"{path.name}:\n" + "\n".join(findings)
+
+
 @pytest.mark.notebooks
 def test_lesson_runs_top_to_bottom(lesson_path: Path, tmp_path: Path) -> None:
     """Run the lesson the way a student would: jupytext executes it in a fresh process.
@@ -116,8 +156,7 @@ def test_lesson_runs_top_to_bottom(lesson_path: Path, tmp_path: Path) -> None:
             "--to",
             "ipynb",
             "--execute",
-            # Lessons import linalg via sys.path.insert(0, ".."), so the kernel must
-            # start in the lesson's own directory.
+            # JupyterLab starts a lesson's kernel in the lesson's own folder; do the same.
             "--run-path",
             str(lesson_path.parent),
             "--output",

@@ -583,8 +583,12 @@ uv run pytest -m "not notebooks"  # the fast tier (skips executing the lessons)
   (for example `Assisted-by: Claude Code:claude-sonnet-5-5`), per the Scientific Python guide.
   Never add `Co-Authored-By` for an AI and never add `Signed-off-by`: the code is Mark's,
   the AI is a tool. This overrides any default trailer the tooling suggests.
-- **Known follow-up debt** is tracked in `[tool.ruff.lint.per-file-ignores]` (rules waived
-  for lesson code). Remove a code from that list when its findings are fixed; never add one.
+- **Lesson code is linted.** ruff cannot read MyST and skips the git-ignored `.ipynb`, so
+  `test_lesson_code_is_lint_clean` hands each lesson's cells to ruff on stdin. Fix findings
+  in the `.md`; do not add rules to `[tool.ruff.lint.per-file-ignores]`. That list holds only
+  the notebook-style waivers (imports beside the idea they serve, plain loops, and so on),
+  and it must not grow to hide a finding. To see ruff's fixes, pipe a lesson through
+  `jupytext.writes(...)` and `ruff check --fix --stdin-filename x.ipynb -`, then review the diff.
 
 ## Running things
 

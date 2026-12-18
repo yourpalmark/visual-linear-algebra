@@ -213,7 +213,6 @@ jupyter:
 
 import numpy as np
 import matplotlib.pyplot as plt
-import matplotlib.widgets as mwidgets
 
 from linalg.style import (
     make_slider, style_ax, configure_canvas, text_overlay,

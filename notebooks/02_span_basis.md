@@ -38,11 +38,9 @@ import sys; print(sys.version)
 
 import numpy as np
 import matplotlib.pyplot as plt
-import matplotlib.patches as mpatches
-import matplotlib.widgets as mwidgets
 from linalg import Vector
 from linalg.style import (
-    make_axes, style_ax, configure_canvas, label_near_tip, seg_label,
+    make_axes, style_ax, configure_canvas, seg_label,
     text_overlay, make_slider,
     PALETTE, TEXT, TEXT_DIM, BACKGROUND,
     GRAPH_FIGSIZE, GRAPH_FIGSIZE_2ROW, TITLE_KW,
@@ -84,17 +82,17 @@ fig_tt, ax_tt = make_axes(
 
 # a from origin (solid, gold)
 ax_tt.annotate('', xy=(_a.x, _a.y), xytext=(0, 0),
-    arrowprops=dict(arrowstyle='-|>', color=PALETTE[0], lw=2.5, mutation_scale=18),
+    arrowprops={'arrowstyle': '-|>', 'color': PALETTE[0], 'lw': 2.5, 'mutation_scale': 18},
     annotation_clip=False)
 # b placed at tip of a (dashed - a moved copy)
 ax_tt.annotate('', xy=(_r.x, _r.y), xytext=(_a.x, _a.y),
     # linestyle passes through arrowprops to FancyArrowPatch - draws the shaft as dashed
-    arrowprops=dict(arrowstyle='-|>', color=PALETTE[1], lw=1.5, mutation_scale=16,
-                    linestyle='dashed'),
+    arrowprops={'arrowstyle': '-|>', 'color': PALETTE[1], 'lw': 1.5, 'mutation_scale': 16,
+                'linestyle': 'dashed'},
     annotation_clip=False)
 # a+b from origin (solid, terracotta)
 ax_tt.annotate('', xy=(_r.x, _r.y), xytext=(0, 0),
-    arrowprops=dict(arrowstyle='-|>', color=PALETTE[2], lw=2.5, mutation_scale=18),
+    arrowprops={'arrowstyle': '-|>', 'color': PALETTE[2], 'lw': 2.5, 'mutation_scale': 18},
     annotation_clip=False)
 
 seg_label(ax_tt, 0, 0, _a.x, _a.y, 'a', PALETTE[0], side=1)
@@ -156,22 +154,22 @@ def draw_add(val=None):
     # a from origin (solid)
     if not a_zero:
         ax_add.annotate('', xy=(ax_, ay_), xytext=(0.0, 0.0),
-            arrowprops=dict(arrowstyle='-|>', color=PALETTE[0], lw=2.5, mutation_scale=18),
+            arrowprops={'arrowstyle': '-|>', 'color': PALETTE[0], 'lw': 2.5, 'mutation_scale': 18},
             annotation_clip=False)
         seg_label(ax_add, 0, 0, ax_, ay_, 'a', PALETTE[0], side=1)
 
     # b at tip of a (dashed - moved copy)
     if not b_zero:
         ax_add.annotate('', xy=(rx, ry), xytext=(ax_, ay_),
-            arrowprops=dict(arrowstyle='-|>', color=PALETTE[1], lw=1.5, mutation_scale=16,
-                            linestyle='dashed'),
+            arrowprops={'arrowstyle': '-|>', 'color': PALETTE[1], 'lw': 1.5, 'mutation_scale': 16,
+                        'linestyle': 'dashed'},
             annotation_clip=False)
         seg_label(ax_add, ax_, ay_, rx, ry, 'b', PALETTE[1], side=-1)
 
     # a+b from origin (solid)
     if not r_zero:
         ax_add.annotate('', xy=(rx, ry), xytext=(0.0, 0.0),
-            arrowprops=dict(arrowstyle='-|>', color=PALETTE[2], lw=2.5, mutation_scale=18),
+            arrowprops={'arrowstyle': '-|>', 'color': PALETTE[2], 'lw': 2.5, 'mutation_scale': 18},
             annotation_clip=False)
         seg_label(ax_add, 0, 0, rx, ry, 'a+b', PALETTE[2], side=-1)
 
@@ -303,12 +301,12 @@ def draw_lc(val=None):
 
     # v1, v2 as faint reference arrows (unit appearance)
     ax_lc.annotate('', xy=(_V1.x, _V1.y), xytext=(0, 0),
-        arrowprops=dict(arrowstyle='-|>', color=PALETTE[0], lw=1.5, mutation_scale=14,
-                        alpha=0.3),
+        arrowprops={'arrowstyle': '-|>', 'color': PALETTE[0], 'lw': 1.5, 'mutation_scale': 14,
+                    'alpha': 0.3},
         annotation_clip=False)
     ax_lc.annotate('', xy=(_V2.x, _V2.y), xytext=(0, 0),
-        arrowprops=dict(arrowstyle='-|>', color=PALETTE[1], lw=1.5, mutation_scale=14,
-                        alpha=0.3),
+        arrowprops={'arrowstyle': '-|>', 'color': PALETTE[1], 'lw': 1.5, 'mutation_scale': 14,
+                    'alpha': 0.3},
         annotation_clip=False)
     ax_lc.text(_V1.x * 1.12, _V1.y + 0.2, 'v₁', color=PALETTE[0], fontsize=9,
         fontfamily='monospace', alpha=0.35)
@@ -318,22 +316,22 @@ def draw_lc(val=None):
     # c1·v1 from origin (solid)
     if sv1.magnitude() > 0.05:
         ax_lc.annotate('', xy=(sv1.x, sv1.y), xytext=(0, 0),
-            arrowprops=dict(arrowstyle='-|>', color=PALETTE[0], lw=2.5, mutation_scale=18),
+            arrowprops={'arrowstyle': '-|>', 'color': PALETTE[0], 'lw': 2.5, 'mutation_scale': 18},
             annotation_clip=False)
         seg_label(ax_lc, 0, 0, sv1.x, sv1.y, 'c₁v₁', PALETTE[0], side=1)
 
     # c2·v2 at tip of c1·v1 (dashed - moved copy)
     if sv2.magnitude() > 0.05:
         ax_lc.annotate('', xy=(res.x, res.y), xytext=(sv1.x, sv1.y),
-            arrowprops=dict(arrowstyle='-|>', color=PALETTE[1], lw=1.5, mutation_scale=16,
-                            linestyle='dashed'),
+            arrowprops={'arrowstyle': '-|>', 'color': PALETTE[1], 'lw': 1.5, 'mutation_scale': 16,
+                        'linestyle': 'dashed'},
             annotation_clip=False)
         seg_label(ax_lc, sv1.x, sv1.y, res.x, res.y, 'c₂v₂', PALETTE[1], side=-1)
 
     # result from origin (solid, terracotta)
     if res.magnitude() > 0.05:
         ax_lc.annotate('', xy=(res.x, res.y), xytext=(0, 0),
-            arrowprops=dict(arrowstyle='-|>', color=PALETTE[2], lw=2.5, mutation_scale=18),
+            arrowprops={'arrowstyle': '-|>', 'color': PALETTE[2], 'lw': 2.5, 'mutation_scale': 18},
             annotation_clip=False)
         seg_label(ax_lc, 0, 0, res.x, res.y, 'result', PALETTE[2], side=-1)
 
@@ -445,7 +443,7 @@ def draw_span(val=None):
 
     # v1 (fixed, solid gold)
     ax_sp.annotate('', xy=(_V1_SP[0], _V1_SP[1]), xytext=(0, 0),
-        arrowprops=dict(arrowstyle='-|>', color=PALETTE[0], lw=2.5, mutation_scale=18),
+        arrowprops={'arrowstyle': '-|>', 'color': PALETTE[0], 'lw': 2.5, 'mutation_scale': 18},
         annotation_clip=False)
     seg_label(ax_sp, 0, 0, _V1_SP[0], _V1_SP[1], 'v₁', PALETTE[0], side=1)
 
@@ -453,7 +451,7 @@ def draw_span(val=None):
     v2_mag = float(np.hypot(v2[0], v2[1]))
     if v2_mag > 0.05:
         ax_sp.annotate('', xy=(float(v2[0]), float(v2[1])), xytext=(0, 0),
-            arrowprops=dict(arrowstyle='-|>', color=PALETTE[1], lw=2.5, mutation_scale=18),
+            arrowprops={'arrowstyle': '-|>', 'color': PALETTE[1], 'lw': 2.5, 'mutation_scale': 18},
             annotation_clip=False)
         seg_label(ax_sp, 0, 0, float(v2[0]), float(v2[1]), 'v₂', PALETTE[1], side=-1)
 
@@ -625,12 +623,12 @@ def draw_basis(val=None):
 
     # Show î and ĵ as faint unit arrows
     ax_bs.annotate('', xy=(1, 0), xytext=(0, 0),
-        arrowprops=dict(arrowstyle='-|>', color=PALETTE[1], lw=1.2, mutation_scale=12,
-                        alpha=0.4),
+        arrowprops={'arrowstyle': '-|>', 'color': PALETTE[1], 'lw': 1.2, 'mutation_scale': 12,
+                    'alpha': 0.4},
         annotation_clip=False)
     ax_bs.annotate('', xy=(0, 1), xytext=(0, 0),
-        arrowprops=dict(arrowstyle='-|>', color=PALETTE[2], lw=1.2, mutation_scale=12,
-                        alpha=0.4),
+        arrowprops={'arrowstyle': '-|>', 'color': PALETTE[2], 'lw': 1.2, 'mutation_scale': 12,
+                    'alpha': 0.4},
         annotation_clip=False)
     ax_bs.text(1.12, 0.12, 'î', color=PALETTE[1], fontsize=10,
         fontfamily='monospace', alpha=0.45)
@@ -640,20 +638,20 @@ def draw_basis(val=None):
     # x·î component arrow (seafoam)
     if abs(x) > 0.01:
         ax_bs.annotate('', xy=(x, 0), xytext=(0, 0),
-            arrowprops=dict(arrowstyle='-|>', color=PALETTE[1], lw=2.5, mutation_scale=16),
+            arrowprops={'arrowstyle': '-|>', 'color': PALETTE[1], 'lw': 2.5, 'mutation_scale': 16},
             annotation_clip=False)
 
     # y·ĵ component arrow placed at tip of x·î (terracotta)
     if abs(y) > 0.01:
         ax_bs.annotate('', xy=(x, y), xytext=(x, 0),
-            arrowprops=dict(arrowstyle='-|>', color=PALETTE[2], lw=1.5, mutation_scale=16,
-                            linestyle='dashed'),
+            arrowprops={'arrowstyle': '-|>', 'color': PALETTE[2], 'lw': 1.5, 'mutation_scale': 16,
+                        'linestyle': 'dashed'},
             annotation_clip=False)
 
     # v = x·î + y·ĵ (the result - solid gold)
     if abs(x) > 0.01 or abs(y) > 0.01:
         ax_bs.annotate('', xy=(x, y), xytext=(0, 0),
-            arrowprops=dict(arrowstyle='-|>', color=PALETTE[0], lw=2.5, mutation_scale=18),
+            arrowprops={'arrowstyle': '-|>', 'color': PALETTE[0], 'lw': 2.5, 'mutation_scale': 18},
             annotation_clip=False)
         seg_label(ax_bs, 0, 0, x, y, 'v', PALETTE[0], side=1)
 
@@ -702,7 +700,7 @@ B  = np.column_stack([e1, e2])   # 2x2 matrix with e1, e2 as columns
 cs = np.linalg.solve(B, v)       # np.linalg.solve: finds x such that B @ x = v
 c1, c2 = cs[0], cs[1]
 
-print(f"v in standard basis: (3, 2)  → 3·î + 2·ĵ")
+print("v in standard basis: (3, 2)  → 3·î + 2·ĵ")
 print(f"v in custom basis:   (c1, c2) = ({c1:.4f}, {c2:.4f})")
 print(f"Verify: {c1:.4f}·e1 + {c2:.4f}·e2 = {c1*e1 + c2*e2}  ✓")
 print()
@@ -728,20 +726,20 @@ for k in np.arange(-2, 4):
 
 # Standard basis arrows (faint)
 ax_cb.annotate('', xy=(1, 0), xytext=(0, 0),
-    arrowprops=dict(arrowstyle='-|>', color=PALETTE[1], lw=1.2, mutation_scale=12, alpha=0.45),
+    arrowprops={'arrowstyle': '-|>', 'color': PALETTE[1], 'lw': 1.2, 'mutation_scale': 12, 'alpha': 0.45},
     annotation_clip=False)
 ax_cb.annotate('', xy=(0, 1), xytext=(0, 0),
-    arrowprops=dict(arrowstyle='-|>', color=PALETTE[2], lw=1.2, mutation_scale=12, alpha=0.45),
+    arrowprops={'arrowstyle': '-|>', 'color': PALETTE[2], 'lw': 1.2, 'mutation_scale': 12, 'alpha': 0.45},
     annotation_clip=False)
 ax_cb.text(1.08, 0.12, 'î', color=PALETTE[1], fontsize=9, fontfamily='monospace', alpha=0.5)
 ax_cb.text(0.1, 1.12, 'ĵ', color=PALETTE[2], fontsize=9, fontfamily='monospace', alpha=0.5)
 
 # Custom basis arrows (solid)
 ax_cb.annotate('', xy=(e1[0], e1[1]), xytext=(0, 0),
-    arrowprops=dict(arrowstyle='-|>', color=PALETTE[1], lw=2.0, mutation_scale=16),
+    arrowprops={'arrowstyle': '-|>', 'color': PALETTE[1], 'lw': 2.0, 'mutation_scale': 16},
     annotation_clip=False)
 ax_cb.annotate('', xy=(e2[0], e2[1]), xytext=(0, 0),
-    arrowprops=dict(arrowstyle='-|>', color=PALETTE[2], lw=2.0, mutation_scale=16),
+    arrowprops={'arrowstyle': '-|>', 'color': PALETTE[2], 'lw': 2.0, 'mutation_scale': 16},
     annotation_clip=False)
 ax_cb.text(e1[0] * 1.12, e1[1] + 0.12, 'e₁', color=PALETTE[1], fontsize=10,
     fontfamily='monospace')
@@ -750,9 +748,9 @@ ax_cb.text(e2[0] - 0.3, e2[1] * 1.15, 'e₂', color=PALETTE[2], fontsize=10,
 
 # v itself (gold)
 ax_cb.annotate('', xy=(v[0], v[1]), xytext=(0, 0),
-    arrowprops=dict(arrowstyle='-|>', color=PALETTE[0], lw=2.5, mutation_scale=18),
+    arrowprops={'arrowstyle': '-|>', 'color': PALETTE[0], 'lw': 2.5, 'mutation_scale': 18},
     annotation_clip=False)
-ax_cb.text(v[0] + 0.1, v[1] + 0.12, f'v = (3, 2)', color=PALETTE[0], fontsize=10,
+ax_cb.text(v[0] + 0.1, v[1] + 0.12, 'v = (3, 2)', color=PALETTE[0], fontsize=10,
     fontfamily='monospace')
 
 ax_cb.scatter([0], [0], color=TEXT_DIM, s=25, zorder=5)

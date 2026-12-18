@@ -54,9 +54,8 @@ import sys; print(sys.version)
 import numpy as np
 import matplotlib.pyplot as plt
 import matplotlib.patches as mpatches
-import matplotlib.widgets as mwidgets
 from linalg import Vector
-from linalg.style import make_axes, style_ax, configure_canvas, label_near_tip, seg_label, text_overlay, make_slider, PALETTE, TEXT, TEXT_DIM, BACKGROUND, AXIS, GRID, GRAPH_FIGSIZE, GRAPH_RECT, TITLE_KW, slider_rect, slider_y
+from linalg.style import style_ax, configure_canvas, seg_label, text_overlay, make_slider, PALETTE, TEXT, TEXT_DIM, BACKGROUND, GRAPH_FIGSIZE, TITLE_KW, slider_rect, slider_y
 ```
 
 ---
@@ -156,7 +155,7 @@ def draw_vector(val=None):
 
     if v.magnitude() > 0.01:
         ann = main_ax_v.annotate('', xy=(x, y), xytext=(0.0, 0.0),
-            arrowprops=dict(arrowstyle='-|>', color=PALETTE[0], lw=2.2, mutation_scale=18),
+            arrowprops={'arrowstyle': '-|>', 'color': PALETTE[0], 'lw': 2.2, 'mutation_scale': 18},
             annotation_clip=False)
         ann.set_clip_on(True)
         main_ax_v.plot([0, x], [0, 0], color=PALETTE[1], lw=1.2, ls='--', alpha=0.65, zorder=2)
@@ -289,7 +288,7 @@ def draw_scalar_angle(val=None):
 
     if abs(scalar) > 1e-10:
         ann = main_ax_sa.annotate('', xy=(x, y), xytext=(0.0, 0.0),
-            arrowprops=dict(arrowstyle='-|>', color=PALETTE[0], lw=2.2, mutation_scale=18),
+            arrowprops={'arrowstyle': '-|>', 'color': PALETTE[0], 'lw': 2.2, 'mutation_scale': 18},
             annotation_clip=False)
         ann.set_clip_on(True)
         main_ax_sa.plot([0, x], [0, 0], color=PALETTE[1], lw=1.2, ls='--', alpha=0.65, zorder=2)
@@ -376,7 +375,7 @@ ax_dd.plot([0, x], [0, 0], color=PALETTE[1], lw=1.2, linestyle='--', alpha=0.65)
 ax_dd.plot([x, x], [0, y], color=PALETTE[2], lw=1.2, linestyle='--', alpha=0.65)
 
 ax_dd.annotate('', xy=(x, y), xytext=(0, 0),
-    arrowprops=dict(arrowstyle='-|>', color=PALETTE[0], lw=2.5, mutation_scale=18),
+    arrowprops={'arrowstyle': '-|>', 'color': PALETTE[0], 'lw': 2.5, 'mutation_scale': 18},
     annotation_clip=False)
 
 sq = 0.14
@@ -493,7 +492,7 @@ def draw_direction(val=None):
 
     if not zero:
         ann = main_ax_dir.annotate('', xy=(float(x), float(y)), xytext=(0.0, 0.0),
-            arrowprops=dict(arrowstyle='-|>', color=PALETTE[0], lw=2.5, mutation_scale=18),
+            arrowprops={'arrowstyle': '-|>', 'color': PALETTE[0], 'lw': 2.5, 'mutation_scale': 18},
             annotation_clip=False)
         ann.set_clip_on(True)
         main_ax_dir.plot([0, x], [0, 0], color=PALETTE[1], lw=1.5, ls='--', alpha=0.7)
@@ -673,11 +672,11 @@ def draw_normalize(val=None):
         main_ax_norm.plot([0, x], [0, 0], color=PALETTE[1], lw=1.2, ls='--', alpha=0.65, zorder=2)
         main_ax_norm.plot([x, x], [0, y], color=PALETTE[2], lw=1.2, ls='--', alpha=0.65, zorder=2)
         ann = main_ax_norm.annotate('', xy=(float(x), float(y)), xytext=(0.0, 0.0),
-            arrowprops=dict(arrowstyle='-|>', color=PALETTE[0], lw=2.2, mutation_scale=14, alpha=0.65),
+            arrowprops={'arrowstyle': '-|>', 'color': PALETTE[0], 'lw': 2.2, 'mutation_scale': 14, 'alpha': 0.65},
             annotation_clip=False)
         ann.set_clip_on(True)
         main_ax_norm.annotate('', xy=(n.x, n.y), xytext=(0.0, 0.0),
-            arrowprops=dict(arrowstyle='-|>', color=PALETTE[4], lw=2.5, mutation_scale=16),
+            arrowprops={'arrowstyle': '-|>', 'color': PALETTE[4], 'lw': 2.5, 'mutation_scale': 16},
             annotation_clip=False)
         main_ax_norm.scatter([n.x], [n.y], color=PALETTE[4], s=70, zorder=8)
         val_v.set_text(f"v  = ({x}, {y})   |v| = {Vector(x, y).magnitude():.3f}")

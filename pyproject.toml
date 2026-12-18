@@ -63,7 +63,6 @@ ignore_missing_imports = true
 
 [tool.ruff]
 src = ["src"]
-extend-include = ["*.ipynb"]
 extend-exclude = ["notebooks/archive"]
 
 [tool.ruff.format]
@@ -96,9 +95,6 @@ extend-select = [
 # bare expressions display their value, matplotlib callbacks receive an
 # argument they may not need, and teaching code favours the plain loop.
 "*.ipynb" = ["E402", "B018", "ARG", "SIM", "RET", "B905", "PT", "I001"]
-# Known lesson-code findings, tracked for a clean-up pass (see CONTRIBUTING.md):
-# remove each code from this list as its findings are fixed, so it can only ratchet down.
-"notebooks/**/*.ipynb" = ["C408", "F401", "E722", "S110", "F541", "F811", "ICN001", "F841", "RUF059"]
 
 [[tool.mypy.overrides]]
 # nbformat's functions are untyped, so calls into it cannot be checked.
