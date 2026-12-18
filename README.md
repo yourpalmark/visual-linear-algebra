@@ -34,20 +34,20 @@ follows the geometric-first approach of 3Blue1Brown, grounded in the rigour of S
 
 | # | Notebook | Core idea |
 | --- | --- | --- |
-| 01 | `01_vectors.ipynb` | Direction, magnitude, components, unit vectors |
-| 02 | `02_span_basis.ipynb` | Span, linear combinations, basis - the coordinate system is built, not given |
-| 03 | `03_linear_transformations.ipynb` | Matrices as transformations - the central idea of the whole course |
-| 04 | `04_matrix_composition.ipynb` | Matrix multiplication as composing two transformations |
-| 05 | `05_determinants.ipynb` | What a transformation does to area and volume |
-| 06 | `06_systems.ipynb` | Solving Ax = b - column space, null space, three cases |
-| 07 | `07_four_subspaces.ipynb` | The four fundamental subspaces - the structural heart of linear algebra |
-| 08 | `08_dot_product.ipynb` | Dot product, projection, and duality |
-| 09 | `09_orthogonality.ipynb` | Orthogonality, Gram-Schmidt, least squares |
-| 10 | `10_cross_product.ipynb` | Cross product - fully grounded by the determinant |
-| 11 | `11_eigenvectors.ipynb` | Eigenvectors - directions a transformation doesn't rotate |
-| 12 | `12_change_of_basis.ipynb` | Change of basis - what eigenvectors and SVD are really doing |
-| 13 | `13_svd.ipynb` | Singular Value Decomposition - the capstone |
-| 14 | `14_abstract_vector_spaces.ipynb` | Abstract vector spaces - the bigger picture |
+| 01 | `01_vectors.md` | Direction, magnitude, components, unit vectors |
+| 02 | `02_span_basis.md` | Span, linear combinations, basis - the coordinate system is built, not given |
+| 03 | `03_linear_transformations.md` | Matrices as transformations - the central idea of the whole course |
+| 04 | `04_matrix_composition.md` | Matrix multiplication as composing two transformations |
+| 05 | `05_determinants.md` | What a transformation does to area and volume |
+| 06 | `06_systems.md` | Solving Ax = b - column space, null space, three cases |
+| 07 | `07_four_subspaces.md` | The four fundamental subspaces - the structural heart of linear algebra |
+| 08 | `08_dot_product.md` | Dot product, projection, and duality |
+| 09 | `09_orthogonality.md` | Orthogonality, Gram-Schmidt, least squares |
+| 10 | `10_cross_product.md` | Cross product - fully grounded by the determinant |
+| 11 | `11_eigenvectors.md` | Eigenvectors - directions a transformation doesn't rotate |
+| 12 | `12_change_of_basis.md` | Change of basis - what eigenvectors and SVD are really doing |
+| 13 | `13_svd.md` | Singular Value Decomposition - the capstone |
+| 14 | `14_abstract_vector_spaces.md` | Abstract vector spaces - the bigger picture |
 
 ---
 
@@ -59,6 +59,7 @@ You need [Python 3.14+](https://python.org) and [uv](https://docs.astral.sh/uv/)
 git clone <repo-url>
 cd visual-linear-algebra
 uv sync
+uv run jupytext --sync notebooks/*.md   # builds the notebooks JupyterLab opens
 uv run jupyter lab
 ```
 
@@ -91,6 +92,26 @@ can be trusted.
 ```bash
 uv run pytest
 ```
+
+The same command also checks every lesson's structure and runs each one top to bottom, so a
+lesson that breaks is caught before you meet it.
+
+---
+
+## For contributors
+
+The lessons are plain-text [MyST markdown](https://jupytext.readthedocs.io/en/latest/formats-markdown.html#myst-markdown)
+files in `notebooks/`; that is what you edit and review. The `.ipynb` files beside them are
+generated and ignored by git, so re-running a lesson never shows up as a change.
+
+Before sending a change, run the same checks CI runs:
+
+```bash
+uv run ruff check . && uv run ruff format --check . && uv run mypy && uv run pytest
+uv run pre-commit install   # once, to run the fast checks on every commit
+```
+
+The conventions follow the [Scientific Python Development Guide](https://learn.scientific-python.org/development/).
 
 ---
 

@@ -184,7 +184,7 @@ must understand first, and what code concepts are introduced.
 
 ### Lesson 01: Vectors
 
-`01_vectors.ipynb`
+`01_vectors.md`
 
 **After this lesson, a student can:**
 
@@ -208,7 +208,7 @@ must understand first, and what code concepts are introduced.
 
 ### Lesson 02: Span, Linear Combinations, Basis Vectors
 
-`02_span_basis.ipynb`
+`02_span_basis.md`
 
 **After this lesson, a student can:**
 
@@ -230,7 +230,7 @@ a meaning-space; the coordinate grid itself as a choice of basis
 
 ### Lesson 03: Linear Transformations and Matrices
 
-`03_linear_transformations.ipynb`
+`03_linear_transformations.md`
 
 **After this lesson, a student can:**
 
@@ -254,7 +254,7 @@ clip space is four matrix multiplications); CSS/SVG transforms; 3D rigging hiera
 
 ### Lesson 04: Matrix Multiplication as Composition
 
-`04_matrix_composition.ipynb`
+`04_matrix_composition.md`
 
 **After this lesson, a student can:**
 
@@ -277,7 +277,7 @@ transformations.
 
 ### Lesson 05: The Determinant
 
-`05_determinants.ipynb`
+`05_determinants.md`
 
 **After this lesson, a student can:**
 
@@ -302,7 +302,7 @@ why det = 0 breaks a game physics simulation (degenerate transforms).
 
 ### Lesson 06: Systems of Equations, Column Space, Null Space
 
-`06_systems.ipynb`
+`06_systems.md`
 
 **After this lesson, a student can:**
 
@@ -326,7 +326,7 @@ Ax = b?" has a satisfying geometric answer.
 
 ### Lesson 07: The Four Fundamental Subspaces
 
-`07_four_subspaces.ipynb`
+`07_four_subspaces.md`
 
 **After this lesson, a student can:**
 
@@ -350,7 +350,7 @@ the weight it deserves.
 
 ### Lesson 08: Dot Product and Projection
 
-`08_dot_product.ipynb`
+`08_dot_product.md`
 
 **After this lesson, a student can:**
 
@@ -380,7 +380,7 @@ in ML search; attention mechanisms in transformers.
 
 ### Lesson 09: Orthogonality, Gram-Schmidt, Least Squares
 
-`09_orthogonality.ipynb`
+`09_orthogonality.md`
 
 **After this lesson, a student can:**
 
@@ -407,7 +407,7 @@ and orthogonality was a pedagogical liability. Now they are adjacent.
 
 ### Lesson 10: Cross Product
 
-`10_cross_product.ipynb`
+`10_cross_product.md`
 
 **After this lesson, a student can:**
 
@@ -436,7 +436,7 @@ orientation vectors; the right-hand rule in electrical engineering.
 
 ### Lesson 11: Eigenvectors and Eigenvalues
 
-`11_eigenvectors.ipynb`
+`11_eigenvectors.md`
 
 **After this lesson, a student can:**
 
@@ -462,7 +462,7 @@ eigenvectors are the principal axes of rotation; the game developer has hit this
 
 ### Lesson 12: Change of Basis
 
-`12_change_of_basis.ipynb`
+`12_change_of_basis.md`
 
 **After this lesson, a student can:**
 
@@ -488,7 +488,7 @@ to another. Also directly relevant to the game developer: coordinate space trans
 
 ### Lesson 13: Singular Value Decomposition
 
-`13_svd.ipynb`
+`13_svd.md`
 
 **After this lesson, a student can:**
 
@@ -511,7 +511,7 @@ image compression; dimensionality reduction; the geometry of data in ML.
 
 ### Lesson 14: Abstract Vector Spaces
 
-`14_abstract_vector_spaces.ipynb`
+`14_abstract_vector_spaces.md`
 
 **After this lesson, a student can:**
 
@@ -555,7 +555,7 @@ Update it whenever a lesson is written or significantly revised.
 
 | Lesson | File | Status |
 | --- | --- | --- |
-| 01 | `notebooks/01_vectors.ipynb` | ✅ Current - matches curriculum |
+| 01 | `notebooks/01_vectors.md` | ✅ Current - matches curriculum |
 | 02 | `notebooks/02_vector_operations.ipynb` | ⚠️ Legacy - contains OLD lesson 02 content (vector operations: add, subtract, scale, dot, cross, projection). Must be rebuilt from scratch as the new lesson 02 (span, basis, linear combinations). Do not edit as if it were current. |
 | 03–14 | not yet created | 🔲 Not started |
 
