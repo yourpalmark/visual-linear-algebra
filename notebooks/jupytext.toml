@@ -1,0 +1,3 @@
+# Every lesson is a MyST markdown file; the .ipynb beside it is generated and ignored by git.
+# JupyterLab keeps the pair in sync when you save.
+formats = "ipynb,md:myst"

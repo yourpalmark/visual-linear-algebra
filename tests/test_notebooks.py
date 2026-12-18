@@ -1,12 +1,15 @@
 """Guard the rules in CLAUDE.md that a student would otherwise notice by accident.
 
-Fast checks read the notebook JSON. The slow `notebooks` test runs every lesson
-end to end in a real kernel, so a lesson that raises is caught before a student sees it.
+Lessons are MyST markdown files (the source of truth). jupytext reads each one as
+a notebook, so these tests see exactly the cells a student will run. Fast checks
+read the cells; the slow `notebooks` test runs every lesson end to end in a real
+kernel, so a lesson that raises is caught before a student sees it.
 """
 
 import re
 from pathlib import Path
 
+import jupytext
 import nbformat
 import pytest
 from nbclient import NotebookClient
@@ -15,57 +18,65 @@ NOTEBOOKS_DIR = Path(__file__).parent.parent / "notebooks"
 EM_DASH = "\N{EM DASH}"
 OPEN_P = re.compile(r"<p[\s>]")  # <p> or <p style=...>, but not <pre>
 
-# Lessons and the welcome page. The studio references and the archive are not lessons.
-LESSONS = sorted(NOTEBOOKS_DIR.glob("[0-9][0-9]_*.ipynb"))
+# The numbered lessons and the welcome page. The studio references are tools for
+# the author, and notebooks/archive is kept only for reference.
+LESSONS = sorted(NOTEBOOKS_DIR.glob("[0-9][0-9]_*.md"))
 
 # The welcome page keeps its two "try it" cells visible on purpose: running a
 # visible cell is how a first-time reader learns what a cell is.
-VISIBLE_CODE_CELLS_ALLOWED = {"00_welcome.ipynb"}
+VISIBLE_CODE_CELLS_ALLOWED = {"00_welcome.md"}
 
 
 def read(path: Path) -> nbformat.NotebookNode:
-    return nbformat.read(path, as_version=4)
+    return jupytext.read(path)
 
 
 @pytest.fixture(params=LESSONS, ids=lambda path: path.name)
-def notebook_path(request: pytest.FixtureRequest) -> Path:
+def lesson_path(request: pytest.FixtureRequest) -> Path:
     path: Path = request.param
     return path
 
 
 def test_lessons_were_found() -> None:
-    assert LESSONS, f"no lesson notebooks found under {NOTEBOOKS_DIR}"
+    assert LESSONS, f"no lesson files found under {NOTEBOOKS_DIR}"
 
 
-def test_notebook_is_valid_nbformat(notebook_path: Path) -> None:
-    nbformat.validate(read(notebook_path))
+def test_lesson_is_a_myst_notebook(lesson_path: Path) -> None:
+    """Front matter must name the myst format, or jupytext reads it as plain markdown."""
+    metadata = read(lesson_path).metadata
+    assert metadata["jupytext"]["text_representation"]["format_name"] == "myst"
+    assert metadata["kernelspec"]["name"] == "python3"
 
 
-def test_every_code_cell_hides_its_source(notebook_path: Path) -> None:
-    if notebook_path.name in VISIBLE_CODE_CELLS_ALLOWED:
+def test_lesson_is_valid_nbformat(lesson_path: Path) -> None:
+    nbformat.validate(nbformat.v4.upgrade(read(lesson_path)))
+
+
+def test_every_code_cell_hides_its_source(lesson_path: Path) -> None:
+    if lesson_path.name in VISIBLE_CODE_CELLS_ALLOWED:
         pytest.skip("welcome page shows its demo cells on purpose")
     visible = [
         index
-        for index, cell in enumerate(read(notebook_path).cells)
+        for index, cell in enumerate(read(lesson_path).cells)
         if cell.cell_type == "code"
         and not cell.metadata.get("jupyter", {}).get("source_hidden")
     ]
     assert not visible, f"code cells {visible} must set jupyter.source_hidden"
 
 
-def test_no_em_dashes(notebook_path: Path) -> None:
+def test_no_em_dashes(lesson_path: Path) -> None:
     offenders = [
-        index
-        for index, cell in enumerate(read(notebook_path).cells)
-        if EM_DASH in cell.source
+        number
+        for number, line in enumerate(lesson_path.read_text().splitlines(), start=1)
+        if EM_DASH in line
     ]
-    assert not offenders, f"em dash in cells {offenders}; use ' - ' or reword"
+    assert not offenders, f"em dash on lines {offenders}; use ' - ' or reword"
 
 
-def test_details_paragraphs_stay_on_one_line(notebook_path: Path) -> None:
+def test_details_paragraphs_stay_on_one_line(lesson_path: Path) -> None:
     """A <p> split across lines makes Jupyter's renderer open the <details> block."""
     broken: list[int] = []
-    for index, cell in enumerate(read(notebook_path).cells):
+    for index, cell in enumerate(read(lesson_path).cells):
         if cell.cell_type != "markdown" or "<details" not in cell.source:
             continue
         if any(
@@ -77,11 +88,10 @@ def test_details_paragraphs_stay_on_one_line(notebook_path: Path) -> None:
 
 
 @pytest.mark.notebooks
-def test_notebook_runs_top_to_bottom(notebook_path: Path) -> None:
-    notebook = read(notebook_path)
+def test_lesson_runs_top_to_bottom(lesson_path: Path) -> None:
     NotebookClient(
-        notebook,
+        read(lesson_path),
         timeout=120,
         kernel_name="python3",
-        resources={"metadata": {"path": str(notebook_path.parent)}},
+        resources={"metadata": {"path": str(lesson_path.parent)}},
     ).execute()

@@ -9,3 +9,8 @@ dist/
 .ipynb_checkpoints/
 .coverage
 htmlcov/
+
+# Lessons are MyST markdown (notebooks/**/*.md). The paired .ipynb files are generated
+# by jupytext and carry outputs, so they never belong in git. The archive is the exception.
+notebooks/*.ipynb
+notebooks/studio/*.ipynb

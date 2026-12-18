@@ -33,8 +33,6 @@ jobs:
         run: uv run ruff format --check .
       - name: Types
         run: uv run mypy
-      - name: Notebooks are committed without outputs
-        run: uv run nbstripout --verify notebooks/*.ipynb notebooks/studio/*.ipynb
       - name: Tests
         run: uv run pytest -m "not notebooks" --cov --cov-report=term-missing
 
@@ -49,5 +47,5 @@ jobs:
       - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v10
       - run: uv sync
-      - name: Execute every lesson top to bottom
+      - name: Execute every lesson (from its markdown source) top to bottom
         run: uv run pytest -m notebooks
