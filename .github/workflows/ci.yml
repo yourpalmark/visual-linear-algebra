@@ -23,6 +23,7 @@ jobs:
   checks:
     name: Lint, types, tests
     runs-on: ubuntu-latest
+    timeout-minutes: 15 # a hung job otherwise runs for up to 6 hours
     steps:
       - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v10.4.2
@@ -39,6 +40,7 @@ jobs:
   notebooks:
     name: Run lessons (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:

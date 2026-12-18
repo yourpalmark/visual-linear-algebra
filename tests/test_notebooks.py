@@ -7,15 +7,17 @@ kernel, so a lesson that raises is caught before a student sees it.
 """
 
 import re
+import subprocess
+import sys
 from pathlib import Path
 
 import jupytext
 import nbformat
 import pytest
-from nbclient import NotebookClient
 
 NOTEBOOKS_DIR = Path(__file__).parent.parent / "notebooks"
 EM_DASH = "\N{EM DASH}"
+LESSON_TIMEOUT_SECONDS = 300
 OPEN_P = re.compile(r"<p[\s>]")  # <p> or <p style=...>, but not <pre>
 
 # The numbered lessons and the welcome page. The studio references are tools for
@@ -88,10 +90,35 @@ def test_details_paragraphs_stay_on_one_line(lesson_path: Path) -> None:
 
 
 @pytest.mark.notebooks
-def test_lesson_runs_top_to_bottom(lesson_path: Path) -> None:
-    NotebookClient(
-        read(lesson_path),
-        timeout=120,
-        kernel_name="python3",
-        resources={"metadata": {"path": str(lesson_path.parent)}},
-    ).execute()
+def test_lesson_runs_top_to_bottom(lesson_path: Path, tmp_path: Path) -> None:
+    """Run the lesson the way a student would: jupytext executes it in a fresh process.
+
+    A separate process keeps the kernel's event loop and any warnings it raises out
+    of pytest (on Windows, Jupyter's messaging library warns about asyncio's default
+    loop, and this project's pytest settings turn warnings into errors). The timeout
+    turns a hung kernel into a failure instead of a stuck test run.
+    """
+    result = subprocess.run(
+        [
+            sys.executable,
+            "-m",
+            "jupytext",
+            "--to",
+            "ipynb",
+            "--execute",
+            # Lessons import linalg via sys.path.insert(0, ".."), so the kernel must
+            # start in the lesson's own directory.
+            "--run-path",
+            str(lesson_path.parent),
+            "--output",
+            str(tmp_path / f"{lesson_path.stem}.ipynb"),
+            str(lesson_path),
+        ],
+        capture_output=True,
+        text=True,
+        timeout=LESSON_TIMEOUT_SECONDS,
+        check=False,
+    )
+    assert result.returncode == 0, (
+        f"{lesson_path.name} failed:\n{result.stderr[-2000:]}"
+    )
