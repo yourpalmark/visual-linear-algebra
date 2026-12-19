@@ -18,3 +18,4 @@ notebooks/studio/*.ipynb
 # The reading site is built from the lessons; only its config is committed.
 site/lessons/
 site/_build/
+site/.jupyterlite.doit.db

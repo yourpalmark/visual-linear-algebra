@@ -36,6 +36,15 @@ lessons = [
     "jupyterlab>=4.6.0",
     "jupytext>=1.19.8",
 ]
+site = [
+    "ipympl>=0.10.0",
+    "ipywidgets>=8.1.8",
+    "jupyter-server>=2.19.0",
+    "jupyterlab-server>=2.29.0",
+    "jupyterlite-core>=0.9.0",
+    "jupyterlite-pyodide-kernel>=0.9.0",
+    "jupytext>=1.19.8",
+]
 
 
 [tool.pytest.ini_options]
@@ -56,7 +65,7 @@ report.exclude_also = ["if TYPE_CHECKING:"]
 report.fail_under = 95
 
 [tool.mypy]
-files = ["src", "tests", "notebooks/lib"]
+files = ["src", "tests", "notebooks/lib", "site/live_lessons.py"]
 python_version = "3.14"
 strict = true
 warn_unreachable = true
@@ -104,6 +113,6 @@ extend-select = [
 
 [[tool.mypy.overrides]]
 # nbformat's functions are untyped, so calls into it cannot be checked.
-module = ["tests.test_notebooks"]
+module = ["tests.test_notebooks", "tests.test_live_lessons", "live_lessons"]
 disallow_untyped_calls = false
 warn_return_any = false

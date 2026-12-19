@@ -172,6 +172,7 @@ If it uses library methods without tracing how they connect to the user-facing c
 src/linalg/    ; math + visualization library (numpy + matplotlib), an installable package
 notebooks/     ; the lessons. This is where learning happens.
 tests/         ; verify the math, and the structure of every figure
+site/          ; builds the reading site and its browser-run (JupyterLite) lessons: `site/build.sh`
 ```
 
 `linalg` is a real, editable-installed package (`src/` layout, `uv_build` backend), so

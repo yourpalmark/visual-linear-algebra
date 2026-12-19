@@ -483,6 +483,15 @@ wheels = [
 ]
 
 [[package]]
+name = "doit"
+version = "0.37.0"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/35/f6/3a817d438799bda4d4e5fd136175cf7c328c074fadc1422dec3b374907e7/doit-0.37.0.tar.gz", hash = "sha256:d3c72e0e46a8fa1ddabea8f830762402dee090caf33c30c2295ac7010db8f09c", size = 1450967, upload-time = "2026-02-09T07:02:15.578Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/9c/38/3d6dcbf8379cb86d71a2325210ca3469a33767d8254b74d8c343db26ce87/doit-0.37.0-py3-none-any.whl", hash = "sha256:a9f181566aa90faac515e276f85e6526019554ed7e13c12cf9dc094ffecf3e1b", size = 85780, upload-time = "2026-02-09T07:02:10.155Z" },
+]
+
+[[package]]
 name = "executing"
 version = "2.2.1"
 source = { registry = "https://pypi.org/simple" }
@@ -976,6 +985,33 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/26/2d/ef58fed122b268c69c0aa099da20bc67657cdfb2e222688d5731bd5b971d/jupyterlab_widgets-3.0.16.tar.gz", hash = "sha256:423da05071d55cf27a9e602216d35a3a65a3e41cdf9c5d3b643b814ce38c19e0", size = 897423, upload-time = "2025-11-01T21:11:29.724Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/ab/b5/36c712098e6191d1b4e349304ef73a8d06aed77e56ceaac8c0a306c7bda1/jupyterlab_widgets-3.0.16-py3-none-any.whl", hash = "sha256:45fa36d9c6422cf2559198e4db481aa243c7a32d9926b500781c830c80f7ecf8", size = 914926, upload-time = "2025-11-01T21:11:28.008Z" },
+]
+
+[[package]]
+name = "jupyterlite-core"
+version = "0.9.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "doit" },
+    { name = "jupyter-core" },
+    { name = "pycparser", marker = "platform_python_implementation == 'PyPy'" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/d9/04/80494a102958880d2d00f914536c1def39845b15bcf6decc163e83d38dd9/jupyterlite_core-0.9.0.tar.gz", hash = "sha256:db8afe953bda3eab91e86f0ed532f89d226bec9cf080371d6fef5edb78c6ab0e", size = 14879926, upload-time = "2026-12-14T18:01:07.354Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/cb/0a/241773b7f6b5b2f66604963cc95c90d366f676f76679125998469f26b3c3/jupyterlite_core-0.9.0-py3-none-any.whl", hash = "sha256:5bbcdff0515efcf495e91b96a4d69d40a619919a2f4ae2d946ad5a94d4f5c13d", size = 14895711, upload-time = "2026-12-14T18:01:04.054Z" },
+]
+
+[[package]]
+name = "jupyterlite-pyodide-kernel"
+version = "0.9.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "jupyterlite-core" },
+    { name = "pkginfo" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/d4/11/0d209d8f02a16ae5d815ba6888de0bca549d77b6b7e4aa5a74334f1d3136/jupyterlite_pyodide_kernel-0.9.0.tar.gz", hash = "sha256:e109ade03b58cab58e40e0014cb3af3e04fac020da4ff7788bf1e66abafc6840", size = 268008, upload-time = "2026-12-15T08:40:12.337Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/7c/c9/dcbeea34e1c4758e768768f19e7a734ca7a0248319f82f71ddbf33b0c39e/jupyterlite_pyodide_kernel-0.9.0-py3-none-any.whl", hash = "sha256:dc983a68e0e9f154e0f5e0b471e93015e1745c6e4b975b95261704378a2dcae3", size = 281012, upload-time = "2026-12-15T08:40:09.689Z" },
 ]
 
 [[package]]
@@ -1475,6 +1511,15 @@ wheels = [
     { url = "https://files.pythonhosted.org/packages/c9/e4/4b64a97d71b2a83158134abbb2f5bd3f8a2ea691361282f010998f339ec7/pillow-12.2.0-cp314-cp314t-win32.whl", hash = "sha256:6bb77b2dcb06b20f9f4b4a8454caa581cd4dd0643a08bacf821216a16d9c8354", size = 6482084, upload-time = "2026-04-01T14:45:47.568Z" },
     { url = "https://files.pythonhosted.org/packages/ba/13/306d275efd3a3453f72114b7431c877d10b1154014c1ebbedd067770d629/pillow-12.2.0-cp314-cp314t-win_amd64.whl", hash = "sha256:6562ace0d3fb5f20ed7290f1f929cae41b25ae29528f2af1722966a0a02e2aa1", size = 7225152, upload-time = "2026-04-01T14:45:50.032Z" },
     { url = "https://files.pythonhosted.org/packages/ff/6e/cf826fae916b8658848d7b9f38d88da6396895c676e8086fc0988073aaf8/pillow-12.2.0-cp314-cp314t-win_arm64.whl", hash = "sha256:aa88ccfe4e32d362816319ed727a004423aab09c5cea43c01a4b435643fa34eb", size = 2556579, upload-time = "2026-04-01T14:45:52.529Z" },
+]
+
+[[package]]
+name = "pkginfo"
+version = "2.0"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/30/37/7580f0accc77d450a53ff7856fe142a89fc11467c2f22105dd06e088a5d1/pkginfo-2.0.tar.gz", hash = "sha256:f7b4f267881785582c923631a0fa7e275b0d390a5cbab54aa4ec0ecc7eddb375", size = 449188, upload-time = "2026-10-28T15:36:42.469Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/ec/1b/08f1ee028bff827941c5f9a53e5160bb1c67b20f0c49dcc55d2287397c24/pkginfo-2.0-py3-none-any.whl", hash = "sha256:98c7aaa804dfe017b0de65d4b41a2f4649a656f43d3c21525b13e8075716fa1b", size = 16881, upload-time = "2026-10-28T15:36:41.096Z" },
 ]
 
 [[package]]
@@ -2063,6 +2108,15 @@ lessons = [
     { name = "jupyterlab" },
     { name = "jupytext" },
 ]
+site = [
+    { name = "ipympl" },
+    { name = "ipywidgets" },
+    { name = "jupyter-server" },
+    { name = "jupyterlab-server" },
+    { name = "jupyterlite-core" },
+    { name = "jupyterlite-pyodide-kernel" },
+    { name = "jupytext" },
+]
 
 [package.metadata]
 requires-dist = [
@@ -2084,6 +2138,15 @@ lessons = [
     { name = "ipympl", specifier = ">=0.10.0" },
     { name = "ipywidgets", specifier = ">=8.1.8" },
     { name = "jupyterlab", specifier = ">=4.6.0" },
+    { name = "jupytext", specifier = ">=1.19.8" },
+]
+site = [
+    { name = "ipympl", specifier = ">=0.10.0" },
+    { name = "ipywidgets", specifier = ">=8.1.8" },
+    { name = "jupyter-server", specifier = ">=2.19.0" },
+    { name = "jupyterlab-server", specifier = ">=2.29.0" },
+    { name = "jupyterlite-core", specifier = ">=0.9.0" },
+    { name = "jupyterlite-pyodide-kernel", specifier = ">=0.9.0" },
     { name = "jupytext", specifier = ">=1.19.8" },
 ]
 

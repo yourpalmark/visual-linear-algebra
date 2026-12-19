@@ -4,7 +4,10 @@
 #   1. Run each lesson top to bottom and save it as a notebook with its figures embedded
 #      (the same jupytext call the tests use). The lessons themselves stay plain MyST text.
 #   2. Turn those executed notebooks into HTML with MyST (Jupyter Book 2's engine).
-#   3. Pin the pages to the dark theme; the book theme has no setting for that.
+#   3. Build a JupyterLite copy of the lessons (Python running in the browser) into
+#      _build/html/live, so every page can offer "Run this lesson live".
+#   4. Pin the pages to the dark theme and add the live button; the book theme has no setting
+#      for either.
 #
 # Set BASE_URL to the sub-path the site is served from, e.g. BASE_URL=/visual-linear-algebra
 set -euo pipefail
@@ -21,6 +24,25 @@ for lesson in ../notebooks/[0-9][0-9]_*.md; do
 done
 
 npx --yes "mystmd@${MYST_VERSION}" build --html
+
+# JupyterLite gets its own environment: the full student environment carries JupyterLab and its
+# extensions, and one of them kept the Pyodide kernel from registering when I tried it.
+LITE_ENV="$PWD/_build/lite-env"
+lite() { UV_PROJECT_ENVIRONMENT="$LITE_ENV" uv run --no-default-groups --group site "$@"; }
+
+rm -rf _build/live-contents _build/live-wheel _build/lite
+lite python live_lessons.py _build/live-contents >/dev/null
+uv build --wheel .. --out-dir _build/live-wheel >/dev/null
+mkdir -p _build/lite/pypi && cp _build/live-wheel/*.whl _build/lite/pypi/
+cp overrides.json _build/lite/  # dark, like the rest of the site
+lite jupyter lite build --lite-dir "$PWD/_build/lite" --contents "$PWD/_build/live-contents" \
+  --output-dir "$PWD/_build/html/live"
+
+# The button's script sits beside the pages; every page loads it.
+cp live-button.js _build/html/live-button.js
+BASE="${BASE_URL:-}"
+find _build/html -maxdepth 2 -name '*.html' -not -path '_build/html/live/*' -exec \
+  perl -pi -e "s{</head>}{<script defer src=\"${BASE}/live-button.js\"></script></head>}" {} +
 
 # The theme only picks a colour scheme when <html> has no class yet.
 find _build/html -name '*.html' -exec perl -pi -e 's/<html lang="en" class=""/<html lang="en" class="dark"/' {} +
