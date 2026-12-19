@@ -32,6 +32,16 @@ By the end of this series you won't just be able to *use* linear algebra - you'l
 
 ---
 
+## How to take this course
+
+There are two ways.
+
+**On the website, with nothing to install.** Read each lesson as a page. The figures on the page are still pictures. To move the sliders, press **Run this lesson live** at the bottom right, then choose **Run → Run All Cells**.
+
+**On your own computer, which is optional.** Choose this if you want to change the code, keep your work or study offline. The project's README explains the setup.
+
+---
+
 ## Who this is for
 
 You're comfortable writing Python. You may not have a formal math background, but you're not afraid of one. You want to understand things deeply - not just pass a test or call a function.
@@ -43,6 +53,8 @@ If you find beauty in a well-written program, in a mathematical pattern, in the 
 ---
 
 ## How to use Jupyter
+
+This part applies when you are running a lesson, either live or on your own computer. If you are only reading, skip ahead to **What's in this series**.
 
 If you've used Jupyter before, run all cells and skip ahead. If not - this page is your orientation.
 
@@ -132,6 +144,7 @@ display(label, slider)
 
 Linear Algebra is the study of vectors and the transformations between them.
 The course is 14 lessons, ordered to build understanding rather than just cover topics.
+Lessons 01 and 02 are ready; the others are still being written.
 
 ```
 01  Vectors
@@ -285,9 +298,9 @@ plt.show()
 
 ## Ready?
 
-Start with **`notebooks/01_vectors.ipynb`**.
+Start with **[Lesson 1: Vectors](01_vectors.ipynb)**.
 
-Work through the notebooks in order - each one builds on the last. The sequence is
+Work through the lessons in order - each one builds on the last. The sequence is
 deliberate: resist the temptation to skip ahead.
 
-**Remember:** open a notebook, run all cells, then read and play.
+**When you run a lesson:** run all cells first, then read and play.

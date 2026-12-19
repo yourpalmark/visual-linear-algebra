@@ -10,6 +10,35 @@ calls, traced and explained, nothing is a black box).
 
 ---
 
+## Start learning
+
+There are two ways to take this course.
+
+### Read it on the website (nothing to install)
+
+**[Open the course](https://yourpalmark.github.io/visual-linear-algebra/)**
+
+Read each lesson in your browser. The figures on the page are still pictures. To move the sliders, press **Run this lesson live** at the bottom right, then choose **Run → Run All Cells**.
+
+### Run it on your own computer (optional)
+
+Choose this if you want to change the code, keep your work or study offline.
+
+You need [Python 3.14+](https://python.org) and [uv](https://docs.astral.sh/uv/).
+
+```bash
+git clone https://github.com/yourpalmark/visual-linear-algebra.git
+cd visual-linear-algebra
+uv sync
+uv run jupytext --sync notebooks/*.md   # builds the notebooks JupyterLab opens
+uv run jupyter lab
+```
+
+Open the notebooks in `notebooks/` in order. Each one builds on the last; the curriculum is sequenced
+deliberately and the ordering matters.
+
+---
+
 ## Who this is for
 
 Someone who wants to *genuinely understand* Linear Algebra, not just pass a test, not
@@ -32,39 +61,22 @@ an eigenvalue actually means, or used SVD without knowing why. This is where you
 14 lessons, ordered to build understanding rather than just coverage. The structure
 follows the geometric-first approach of 3Blue1Brown, grounded in the rigour of Strang.
 
-| # | Notebook | Core idea |
-| --- | --- | --- |
-| 01 | `01_vectors.md` | Direction, magnitude, components, unit vectors |
-| 02 | `02_span_basis.md` | Span, linear combinations, basis - the coordinate system is built, not given |
-| 03 | `03_linear_transformations.md` | Matrices as transformations - the central idea of the whole course |
-| 04 | `04_matrix_composition.md` | Matrix multiplication as composing two transformations |
-| 05 | `05_determinants.md` | What a transformation does to area and volume |
-| 06 | `06_systems.md` | Solving Ax = b - column space, null space, three cases |
-| 07 | `07_four_subspaces.md` | The four fundamental subspaces - the structural heart of linear algebra |
-| 08 | `08_dot_product.md` | Dot product, projection, and duality |
-| 09 | `09_orthogonality.md` | Orthogonality, Gram-Schmidt, least squares |
-| 10 | `10_cross_product.md` | Cross product - fully grounded by the determinant |
-| 11 | `11_eigenvectors.md` | Eigenvectors - directions a transformation doesn't rotate |
-| 12 | `12_change_of_basis.md` | Change of basis - what eigenvectors and SVD are really doing |
-| 13 | `13_svd.md` | Singular Value Decomposition - the capstone |
-| 14 | `14_abstract_vector_spaces.md` | Abstract vector spaces - the bigger picture |
-
----
-
-## Quick start
-
-You need [Python 3.14+](https://python.org) and [uv](https://docs.astral.sh/uv/).
-
-```bash
-git clone <repo-url>
-cd visual-linear-algebra
-uv sync
-uv run jupytext --sync notebooks/*.md   # builds the notebooks JupyterLab opens
-uv run jupyter lab
-```
-
-Open the notebooks in order. Each one builds on the last; the curriculum is sequenced
-deliberately and the ordering matters.
+| # | Notebook | Core idea | Ready |
+| --- | --- | --- | --- |
+| 01 | `01_vectors.md` | Direction, magnitude, components, unit vectors | Yes |
+| 02 | `02_span_basis.md` | Span, linear combinations, basis - the coordinate system is built, not given | Yes |
+| 03 | `03_linear_transformations.md` | Matrices as transformations - the central idea of the whole course |  |
+| 04 | `04_matrix_composition.md` | Matrix multiplication as composing two transformations |  |
+| 05 | `05_determinants.md` | What a transformation does to area and volume |  |
+| 06 | `06_systems.md` | Solving Ax = b - column space, null space, three cases |  |
+| 07 | `07_four_subspaces.md` | The four fundamental subspaces - the structural heart of linear algebra |  |
+| 08 | `08_dot_product.md` | Dot product, projection, and duality |  |
+| 09 | `09_orthogonality.md` | Orthogonality, Gram-Schmidt, least squares |  |
+| 10 | `10_cross_product.md` | Cross product - fully grounded by the determinant |  |
+| 11 | `11_eigenvectors.md` | Eigenvectors - directions a transformation doesn't rotate |  |
+| 12 | `12_change_of_basis.md` | Change of basis - what eigenvectors and SVD are really doing |  |
+| 13 | `13_svd.md` | Singular Value Decomposition - the capstone |  |
+| 14 | `14_abstract_vector_spaces.md` | Abstract vector spaces - the bigger picture |  |
 
 ---
 

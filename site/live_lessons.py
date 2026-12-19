@@ -17,9 +17,7 @@ LESSONS = sorted(Path(__file__).parent.parent.glob("notebooks/[0-9][0-9]_*.md"))
 
 # The lesson opens unrun, so without this a student sees no figures and no reason why. The menu is
 # named, not the toolbar's double arrow: that one restarts the kernel and asks to confirm first.
-RUN_NOTE = """\
-**▶ To see the figures and move the sliders, choose Run → Run All Cells.**
-The first run takes a little while: Python is loading inside your browser."""
+RUN_NOTE = "**▶ To see the figures and move the sliders, choose Run → Run All Cells.**"
 
 # piplite is JupyterLite's installer. It finds `visual-linear-algebra` in the site's own `pypi/`
 # folder, and takes numpy and matplotlib from Pyodide, which ships both.

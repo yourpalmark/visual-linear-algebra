@@ -20,7 +20,7 @@
         button = document.createElement("a");
         button.id = BUTTON_ID;
         button.textContent = "Run this lesson live";
-        button.title = "Opens this lesson in your browser with working sliders. The first load takes about 20 seconds.";
+        button.title = "Opens this lesson in your browser with working sliders. Python loads inside your browser the first time.";
         button.target = "_blank";
         button.rel = "noopener";
         document.body.appendChild(button);
