@@ -14,3 +14,7 @@ htmlcov/
 # by jupytext and carry outputs, so they never belong in git. The archive is the exception.
 notebooks/*.ipynb
 notebooks/studio/*.ipynb
+
+# The reading site is built from the lessons; only its config is committed.
+site/lessons/
+site/_build/

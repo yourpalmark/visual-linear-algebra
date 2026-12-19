@@ -1,0 +1,15 @@
+# The reading site: every lesson, executed once, published as static HTML.
+# Build it with `site/build.sh`; see that script for how the pieces fit together.
+version: 1
+project:
+  title: Visual Linear Algebra
+  toc:
+    - pattern: lessons/*.ipynb
+site:
+  template: book-theme
+  options:
+    logo_text: Visual Linear Algebra
+    hide_footer_links: false
+    style: style.css
+  parts:
+    primary_sidebar_footer: footer.md

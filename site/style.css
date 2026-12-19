@@ -1,0 +1,19 @@
+/* The site is dark only: the figures are drawn for a dark page, so no theme switch. */
+button[aria-label="Toggle theme between light and dark mode"] {
+  display: none;
+}
+
+/* ipympl titles every saved figure "Figure"; the figure already has its own title. */
+.thebe-output .widget-label {
+  display: none;
+}
+
+/* The saved figure shows its sliders, but a static page cannot move them. Say so. */
+.thebe-output::after {
+  content: "Static preview: the sliders are interactive when you run the lesson live.";
+  display: block;
+  margin-top: 0.5rem;
+  font-size: 0.8rem;
+  font-style: italic;
+  opacity: 0.65;
+}
