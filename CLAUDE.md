@@ -575,8 +575,10 @@ uv run pytest -m "not notebooks"  # the fast tier (skips executing the lessons)
 - **Never run `pre-commit run --all-files` or `ruff format .` over docs or lessons
   without checking `git diff` first**; ruff 0.17 reflows code inside markdown.
 - **Dependencies**: change them with `uv add` / `uv remove`, never by editing
-  `pyproject.toml` by hand. Student-facing needs go in `dependencies`; tooling goes in
-  `--dev`. CI runs with a frozen lockfile.
+  `pyproject.toml` by hand. `dependencies` is only what `import linalg` needs (numpy and
+  matplotlib), so the library installs in a browser kernel; student tooling (JupyterLab, jupytext,
+  ipympl, ...) goes in `--group lessons`, developer tooling in `--dev`. `uv sync` installs both
+  groups (`default-groups`). CI runs with a frozen lockfile.
 - **Commits**: commit only when asked, never push, and never stash or reset working-tree
   changes to "try something". Read `git status` before and after any bulk tool run.
 - **AI attribution**: credit AI assistance with a trailer, `Assisted-by: Claude Code:<model-id>`

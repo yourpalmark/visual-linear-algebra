@@ -4,18 +4,17 @@ version = "0.1.0"
 description = "A visual linear algebra playground: learn by seeing"
 requires-python = ">=3.14"
 dependencies = [
-    "ipykernel>=7.2.0",
-    "ipympl>=0.10.0",
-    "ipywidgets>=8.1.8",
-    "jupyterlab>=4.6.0",
-    "jupytext>=1.19.8",
-    "matplotlib>=3.10.9",
+    "matplotlib>=3.10.0",
     "numpy>=2.4.6",
 ]
 
 [build-system]
 requires = ["uv_build>=0.14.0,<0.15"]
 build-backend = "uv_build"
+
+[tool.uv]
+# `uv sync` installs the student tooling too; the library itself needs only numpy and matplotlib.
+default-groups = ["dev", "lessons"]
 
 [tool.uv.build-backend]
 # The import name differs from the distribution name (visual-linear-algebra).
@@ -29,6 +28,13 @@ dev = [
     "pytest>=9.0.3",
     "pytest-cov>=7.1.0",
     "ruff>=0.17.8",
+]
+lessons = [
+    "ipykernel>=7.2.0",
+    "ipympl>=0.10.0",
+    "ipywidgets>=8.1.8",
+    "jupyterlab>=4.6.0",
+    "jupytext>=1.19.8",
 ]
 
 
