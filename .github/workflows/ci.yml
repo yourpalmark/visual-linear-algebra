@@ -14,7 +14,8 @@ permissions:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  # Superseded runs are cancelled, except on main: cancelling there could cut off a deployment.
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 env:
   UV_FROZEN: "1" # test exactly what uv.lock says; fail if it is out of date
@@ -62,7 +63,25 @@ jobs:
       - run: uv sync
       - name: Run the lessons and build the static site (Node is preinstalled on the runner)
         run: site/build.sh
-      - uses: actions/upload-artifact@v7.0.2
+        env:
+          # GitHub Pages serves a project site from a sub-path named after the repository.
+          BASE_URL: /${{ github.event.repository.name }}
+      - uses: actions/upload-pages-artifact@v5.0.1
         with:
-          name: reading-site
           path: site/_build/html
+
+  deploy:
+    name: Publish to GitHub Pages
+    needs: [checks, notebooks, site] # nothing is published unless everything passes
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write # publish the site
+      id-token: write # lets Pages verify the deployment came from this workflow
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5.0.1
